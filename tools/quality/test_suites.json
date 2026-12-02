@@ -13,6 +13,8 @@
         "tests/test_tradecore_package_boundary.py",
         "tests/test_account_session_sharding.py",
         "tests/test_journal.py",
+        "tests/test_group_commit_capacity.py",
+        "tests/test_group_commit_baseline.py",
         "tests/test_journal_archive.py",
         "tests/test_segmented_archive.py",
         "tests/test_tradecore_codec.py",
@@ -32,6 +34,11 @@
         "tests/test_retained_order_book.py",
         "tests/test_cold_aware_oms_runtime.py"
       ]
+    },
+    "journal_batch": {
+      "backend": "native",
+      "description": "Bounded synchronous group commit, admission and compatibility with existing gateway.",
+      "files": ["tests/test_journal.py", "tests/test_group_commit_capacity.py", "tests/test_group_commit_baseline.py", "tests/test_gateway.py"]
     },
     "python_reference": {
       "backend": "python",
