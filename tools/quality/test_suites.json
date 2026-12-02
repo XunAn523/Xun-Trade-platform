@@ -91,6 +91,18 @@
         "tests/test_cold_covered_restore.py",
         "tests/test_cold_intent_index.py"
       ]
+    },
+    "hybrid_shards": {
+      "backend": "native",
+      "description": "Fixed spawn FileJournal account shards and retained legacy IPC isolation contracts.",
+      "files": [
+        "tests/test_account_shard_composition.py",
+        "tests/test_owner_reactor_ipc.py",
+        "tests/test_owner_ipc_v1.py",
+        "tests/test_process_oms_owner.py",
+        "tests/test_m5_multi_account_runtime.py",
+        "tests/test_multi_frontend_candidate.py"
+      ]
     }
   }
 }

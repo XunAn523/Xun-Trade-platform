@@ -24,8 +24,9 @@ xuntrade-omsems = "xuntrade_omsems.cli:main"
 xuanling-tradecore = "xuanling_tradecore.cli:main"
 
 [project.optional-dependencies]
-ci = ["pytest>=8,<10", "hypothesis>=6.100,<7", "ruff>=0.14,<1"]
+ci = ["pytest>=8,<10", "hypothesis>=6.100,<7", "ruff>=0.14,<1", "psutil>=7,<8"]
 tooling = [
+    "psutil>=7,<8",
     "fastapi>=0.115,<1",
     "uvicorn[standard]>=0.32,<1",
     "hdrhistogram>=0.10,<1",

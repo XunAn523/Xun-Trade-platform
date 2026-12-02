@@ -26,6 +26,7 @@ jobs:
       - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_journal --output-dir build/acceptance/hybrid_journal
         env:
           XUNTRADE_FAULT_EVIDENCE: build/acceptance/hybrid_journal/crash
+      - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_shards --output-dir build/acceptance/hybrid_shards
       - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --catalog build/acceptance/test-catalog.json
       - run: uv run --locked --extra ci python -m tools.quality.wheel_smoke --output-dir build/acceptance/wheel
       - run: uv run --locked --extra ci python -m ruff check .
