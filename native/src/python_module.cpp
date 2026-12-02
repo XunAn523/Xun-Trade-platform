@@ -189,8 +189,21 @@ PyObject* assessments(PyObject*, PyObject* args) {
 
 PyObject* backend_info(PyObject*, PyObject*) {
     try {
+#if defined(__clang__)
+    constexpr const char* compiler = "Clang " __clang_version__;
+#elif defined(_MSC_VER)
+#define XUNTRADE_STRING_IMPL(value) #value
+#define XUNTRADE_STRING(value) XUNTRADE_STRING_IMPL(value)
+    constexpr const char* compiler = "MSVC " XUNTRADE_STRING(_MSC_FULL_VER);
+#undef XUNTRADE_STRING
+#undef XUNTRADE_STRING_IMPL
+#elif defined(__GNUC__)
+    constexpr const char* compiler = "GCC " __VERSION__;
+#else
+    constexpr const char* compiler = "unknown";
+#endif
     const auto capacity = xuntrade::compute_capacity();
-    return Py_BuildValue("{s:s,s:s,s:i,s:i,s:l,s:K,s:K,s:I,s:I,s:I,s:K,s:I}", "engine", "cpp20", "crc32c",
+    return Py_BuildValue("{s:s,s:s,s:i,s:i,s:l,s:K,s:K,s:I,s:I,s:I,s:K,s:I,s:s}", "engine", "cpp20", "crc32c",
                         xuntrade::crc32c_implementation(), "api_version", 1,
                         "maximum_workers", xuntrade::maximum_workers,
                         "cxx_standard", static_cast<long>(__cplusplus),
@@ -199,7 +212,8 @@ PyObject* backend_info(PyObject*, PyObject*) {
                         "maximum_compute_calls", xuntrade::maximum_compute_calls,
                         "active_calls", capacity.calls, "active_workers", capacity.workers,
                         "active_bytes", static_cast<unsigned long long>(capacity.bytes),
-                        "worker_pool_threads", xuntrade::worker_pool_thread_count());
+                        "worker_pool_threads", xuntrade::worker_pool_thread_count(),
+                        "compiler", compiler);
     } catch (...) { translate_exception(); return nullptr; }
 }
 

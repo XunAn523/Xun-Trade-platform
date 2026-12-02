@@ -15,6 +15,12 @@ def test_offline_pipeline_accounts_for_every_order_and_durable_callback():
     assert result["rejected"] == 0
     assert result["gateway_c0_c7"]["count"] == 12
     assert result["journal_flush"]["count"] >= 24
+    assert result["journal_call_wait"]["count"] == result["journal_flush"]["count"]
+    assert result["simulated_sdk_call"]["count"] == 12
+    assert result["composition"]["dispatch_threads"] == 1
+    assert result["composition"]["group_commit"] is False
+    assert result["composition"]["production_owner_count"] == 0
+    assert result["composition"]["clock"]["monotonic"] is True
 
 
 def test_backpressure_rejects_without_fake_broker_retry():
@@ -31,6 +37,16 @@ def test_backpressure_rejects_without_fake_broker_retry():
 
 def test_arrivals_keep_fixed_schedule_even_when_previous_work_is_late():
     assert [arrival_ns(100, i, 4) for i in range(4)] == [100, 250000100, 500000100, 750000100]
+
+
+def test_injected_late_generator_and_slow_broker_remain_in_measurement():
+    result = run_pipeline(
+        orders=4, target_rate=1000000, generator_delay_us=2000, broker_delay_us=2000
+    )
+    assert result["generator_lateness"]["p50_ns"] >= 2_000_000
+    assert result["simulated_sdk_call"]["p50_ns"] >= 2_000_000
+    assert result["actual_offer_window_ns"] > result["last_scheduled_arrival_ns"]
+    assert result["latency"]["p50_ns"] >= 2_000_000
 
 
 def test_paced_pipeline_measures_schedule_lateness_and_completion_separately(tmp_path):

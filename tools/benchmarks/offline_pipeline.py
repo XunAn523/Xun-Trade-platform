@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
-from time import perf_counter_ns, process_time_ns, sleep
+from time import get_clock_info, perf_counter_ns, process_time_ns, sleep
 
 from emt_gateway.gateway import CommandState, OrderGateway, OrderIntent
 from emt_gateway.journal import FileJournal
@@ -187,9 +187,12 @@ class _Journal:
         self.delegate = journal
         self.last = None
         self.flush: list[int] = []
+        self.wait: list[int] = []
 
     def append(self, **fields):
+        started = perf_counter_ns()
         record = self.delegate.append(**fields)
+        self.wait.append(perf_counter_ns() - started)
         self.last = record
         self.flush.append(self.delegate.last_append_timing.flush_ns)
         return record
@@ -240,11 +243,14 @@ def run_pipeline(
     target_rate=0.0,
     deadline_ms=None,
     journal_root=None,
+    generator_delay_us=0,
 ):
     if not 1 <= orders <= 100000 or not 1 <= batch_size <= 4096 or not 1 <= capacity <= 100000:
         raise ValueError("invalid offline workload bounds")
     if not 0 <= broker_delay_us <= 1000000 or type(workers) is not int or not 1 <= workers <= 32:
         raise ValueError("invalid broker delay or workers")
+    if type(generator_delay_us) is not int or not 0 <= generator_delay_us <= 1000000:
+        raise ValueError("invalid generator delay")
     if not math.isfinite(target_rate) or not 0 <= target_rate <= 10**6:
         raise ValueError("target rate must be finite and between zero and 1000000")
     if deadline_ms is not None and (not math.isfinite(deadline_ms) or deadline_ms <= 0):
@@ -350,6 +356,8 @@ def run_pipeline(
                             if remaining > 0:
                                 sleep(remaining / 10**9)
                         starts[item.execution_id] = scheduled
+                        if generator_delay_us:
+                            sleep(generator_delay_us / 10**6)
                         now = perf_counter_ns()
                         lateness.append(max(0, now - scheduled))
                         decision = lane.scheduler.admit_and_commit_new_order(
@@ -391,6 +399,32 @@ def run_pipeline(
                 if hasattr(os, "sched_getaffinity")
                 else None,
                 "source": source,
+                "composition": {
+                    "schema_version": 1,
+                    "name": "offline_sync_file_v1",
+                    "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+                    "journal": "FileJournal",
+                    "durability": "os.fsync before append returns",
+                    "group_commit": False,
+                    "mmap": False,
+                    "spsc": False,
+                    "sdk": "simulated broker",
+                    "production_owner_count": 0,
+                    "dispatch_threads": 1,
+                    "writer_threads": 0,
+                    "sdk_call_thread": "offline-dispatch",
+                    "journal_call_thread": "offline-dispatch",
+                    "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+                    "scheduler_lanes": 3,
+                    "lane_pending_limit": capacity,
+                    "lane_inflight_limit": capacity,
+                    "callback_capacity": 16,
+                    "input_distribution": "one synthetic account; sequential deterministic IDs",
+                    "input_seed": None,
+                    "clock": vars(get_clock_info("perf_counter")),
+                    "production_sla": "not specified",
+                    "routing_execution": "synchronous on producer; GIL release is not async completion",
+                },
                 "native_binary_sha256": native_sha256,
                 "environment_kind": "wsl"
                 if "microsoft" in platform.release().lower()
@@ -441,15 +475,20 @@ def run_pipeline(
                 / orders
                 if deadline_ms is not None
                 else None,
-                "latency_population": "completed only; scheduled arrival through durable callback ACK; rejected requests excluded",
+                "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
                 "latency": distribution(latency),
                 "generator_lateness": distribution(lateness),
                 "rejection_latency": distribution(rejection_latency),
                 "queue_wait": distribution(queue_wait),
                 "routing_and_domain_batch": distribution(routing),
                 "journal_flush": distribution(commands.flush + events.flush),
+                "journal_call_wait": distribution(commands.wait + events.wait),
+                "simulated_sdk_call": distribution(
+                    [row["C4"] - row["C3"] for row in trace.stages.values() if "C4" in row]
+                ),
                 "gateway_c0_c7": distribution(c0_c7),
                 "broker_delay_us": broker_delay_us,
+                "generator_delay_us": generator_delay_us,
             }
 
 
@@ -459,6 +498,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--capacity", type=int, default=128)
     parser.add_argument("--broker-delay-us", type=int, default=0)
+    parser.add_argument("--generator-delay-us", type=int, default=0, help="inject producer lateness")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument(
         "--target-rate", type=float, default=0, help="orders/s; zero is unpaced burst"
@@ -480,6 +520,7 @@ def main():
         target_rate=args.target_rate,
         deadline_ms=args.deadline_ms,
         journal_root=args.journal_root,
+        generator_delay_us=args.generator_delay_us,
     )
     payload = json.dumps(result, indent=2) + "\n"
     if args.output:
