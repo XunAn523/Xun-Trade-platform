@@ -1,0 +1,994 @@
+{
+  "linux": {
+    "source": {
+      "commit": "a1f4d044ee8b16139924171914f48a2c5e6a2c8c",
+      "working_tree_dirty": false,
+      "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+      "test_manifest_sha256": "8518d92b9fe8ee84f8f73b9cf5d958cb3df91bbc19fb96ec2d9eaefb0c2e877b"
+    },
+    "summary_sha256": "e461a3f4cc7d09b831c48b062fb42b27fb07802cf9d20f54a0e505c32ad8e070",
+    "path": "build/acceptance/S02/linux/summary.json",
+    "counts": {
+      "passed": 86,
+      "skipped": 3
+    },
+    "skips": [
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+        "duration_seconds": 0.0003320290707051754,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+        "duration_seconds": 0.0002810766454786062,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+        "duration_seconds": 0.00037713791243731976,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      }
+    ],
+    "tests": [
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_append_is_recovered_with_identical_identity_and_monotonic_lsn",
+        "duration_seconds": 0.025431022280827165,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_batch_append_uses_monotonic_lsns_and_recovers_all_records",
+        "duration_seconds": 0.014415335841476917,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_crc32c_uses_castagnoli_reference_value",
+        "duration_seconds": 0.00045691104605793953,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_can_flush_ready_fifo_without_a_collection_wait",
+        "duration_seconds": 0.014317420311272144,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_can_use_a_durable_idle_direct_path",
+        "duration_seconds": 0.014423240907490253,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_prioritises_pre_native_evidence_without_dropping_outcome",
+        "duration_seconds": 0.014362821355462074,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_returns_only_durable_records",
+        "duration_seconds": 0.014486616011708975,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_open_truncates_a_crc_corrupt_frame",
+        "duration_seconds": 0.02261326601728797,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_open_truncates_an_incomplete_tail_and_keeps_verified_prefix",
+        "duration_seconds": 0.022228447953239083,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_rejects_non_digest_and_oversized_identity_before_writing",
+        "duration_seconds": 0.006158120231702924,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_timing_history_is_bounded_and_disabled_by_default",
+        "duration_seconds": 0.038885224144905806,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_inflight_requests]",
+        "duration_seconds": 0.0005283609498292208,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_inflight_records]",
+        "duration_seconds": 0.00037217698991298676,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_inflight_bytes]",
+        "duration_seconds": 0.0005372450686991215,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_record_bytes]",
+        "duration_seconds": 0.00044163106940686703,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_batch_size]",
+        "duration_seconds": 0.0005621570162475109,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_inflight_requests]",
+        "duration_seconds": 0.0005294079892337322,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_inflight_records]",
+        "duration_seconds": 0.00048502208665013313,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_inflight_bytes]",
+        "duration_seconds": 0.00039554107934236526,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_record_bytes]",
+        "duration_seconds": 0.00036683003418147564,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_batch_size]",
+        "duration_seconds": 0.0003167358227074146,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_inflight_requests]",
+        "duration_seconds": 0.0002928932663053274,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_inflight_records]",
+        "duration_seconds": 0.00039238412864506245,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_inflight_bytes]",
+        "duration_seconds": 0.00040555396117269993,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_record_bytes]",
+        "duration_seconds": 0.0004465118981897831,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_batch_size]",
+        "duration_seconds": 0.0005539609119296074,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_inflight_requests]",
+        "duration_seconds": 0.0006167336832731962,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_inflight_records]",
+        "duration_seconds": 0.0003271771129220724,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_inflight_bytes]",
+        "duration_seconds": 0.0002962271682918072,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_record_bytes]",
+        "duration_seconds": 0.00033552292734384537,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_batch_size]",
+        "duration_seconds": 0.00031757308170199394,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_inflight_requests]",
+        "duration_seconds": 0.0003351201303303242,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_inflight_records]",
+        "duration_seconds": 0.0006312918849289417,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_inflight_bytes]",
+        "duration_seconds": 0.0004360009916126728,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_record_bytes]",
+        "duration_seconds": 0.0003536888398230076,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_batch_size]",
+        "duration_seconds": 0.00043427501805126667,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_oversize_request_is_rejected_atomically[options0-entries0]",
+        "duration_seconds": 0.000817151041701436,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_oversize_request_is_rejected_atomically[options1-entries1]",
+        "duration_seconds": 0.0005443629343062639,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_oversize_request_is_rejected_atomically[options2-entries2]",
+        "duration_seconds": 0.000640589278191328,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_last_credit_has_exactly_one_winner_for_the_entire_batch",
+        "duration_seconds": 0.0035079510416835546,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_writing_and_direct_calls_share_capacity[False]",
+        "duration_seconds": 0.002188679063692689,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_writing_and_direct_calls_share_capacity[True]",
+        "duration_seconds": 0.0011639648582786322,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_completed_but_not_delivered_result_retains_capacity",
+        "duration_seconds": 0.0018234688322991133,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_pending_allocation_failure_releases_whole_reservation",
+        "duration_seconds": 0.000515892868861556,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_direct_and_worker_never_enter_delegate_concurrently",
+        "duration_seconds": 0.0014330062549561262,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_other_dimensions_reject_even_with_request_slots_remaining[records]",
+        "duration_seconds": 0.0023265841882675886,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_other_dimensions_reject_even_with_request_slots_remaining[bytes]",
+        "duration_seconds": 0.00198885309509933,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_byte_budget_counts_utf8_bytes_not_characters",
+        "duration_seconds": 0.0004986370913684368,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_wait_timeout_keeps_credit_until_real_completion[False]",
+        "duration_seconds": 0.01117332885041833,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_wait_timeout_keeps_credit_until_real_completion[True]",
+        "duration_seconds": 0.011356453876942396,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_close_timeout_is_not_success_and_can_be_retried[False]",
+        "duration_seconds": 0.004790393868461251,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_close_timeout_is_not_success_and_can_be_retried[True]",
+        "duration_seconds": 0.0036479320842772722,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[partial]",
+        "duration_seconds": 0.0013019267935305834,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[exception]",
+        "duration_seconds": 0.0008090450428426266,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[incomplete]",
+        "duration_seconds": 0.0006467748899012804,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[base_exception]",
+        "duration_seconds": 0.000714191235601902,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[missing_record]",
+        "duration_seconds": 0.0008422131650149822,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[wrong_identity]",
+        "duration_seconds": 0.0008833110332489014,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_failure_before_delegate_is_provably_not_written",
+        "duration_seconds": 0.0021512280218303204,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_fsync_failure_has_no_durability_claim_but_recovery_keeps_valid_prefix",
+        "duration_seconds": 0.01670648669824004,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_partial_file_write_recovers_only_the_verified_prefix",
+        "duration_seconds": 0.014712947886437178,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_close_timeout_retains_the_real_file_lease",
+        "duration_seconds": 0.014551141066476703,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_direct_failure_is_unknown_and_fences_future_requests",
+        "duration_seconds": 0.000729456078261137,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_byte_limit_splits_flushes_without_dropping_records",
+        "duration_seconds": 0.0018342151306569576,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_priority_cannot_starve_ordinary_or_overtake_same_command[1]",
+        "duration_seconds": 0.0015029439236968756,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_priority_cannot_starve_ordinary_or_overtake_same_command[8]",
+        "duration_seconds": 0.0014402871020138264,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_oldest_admission_deadline_is_not_restarted_after_slow_flush",
+        "duration_seconds": 0.012482485733926296,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[-1]",
+        "duration_seconds": 0.0007000928744673729,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[nan]",
+        "duration_seconds": 0.000717903021723032,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[inf]",
+        "duration_seconds": 0.0005813601892441511,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[True]",
+        "duration_seconds": 0.0006471106316894293,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[1]",
+        "duration_seconds": 0.0005624908953905106,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[3601]",
+        "duration_seconds": 0.0007275778334587812,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624224137216]",
+        "duration_seconds": 0.0007022230420261621,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_baseline.py::test_group_commit_benchmark_reconciles_durable_records_and_credits",
+        "duration_seconds": 7.390055292053148,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_admission_rejection_never_reaches_the_journal_or_native_boundary",
+        "duration_seconds": 0.0005222070030868053,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+        "duration_seconds": 0.0003320290707051754,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_call_started_exception_is_unknown_and_same_id_is_not_called_again",
+        "duration_seconds": 0.0003807353787124157,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_batch_preserves_order_and_each_delivery_can_be_acked",
+        "duration_seconds": 0.0005422751419246197,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_creates_c5_to_c7_for_order_and_spi_paths",
+        "duration_seconds": 0.0005222868639975786,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_overflow_disarms_instead_of_silent_drop",
+        "duration_seconds": 0.0006208170671015978,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_cancel_requires_native_mapping_and_uses_its_own_callback_correlation",
+        "duration_seconds": 0.00046494510024785995,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_duplicate_order_notifications_keep_one_command_c5_to_c7_path",
+        "duration_seconds": 0.00045362813398241997,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+        "duration_seconds": 0.0002810766454786062,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_journal_failure_fails_closed_before_the_native_boundary",
+        "duration_seconds": 0.0003417239058762789,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_native_zero_return_is_a_recorded_local_rejection",
+        "duration_seconds": 0.00040253414772450924,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_order_is_durable_before_native_and_same_id_never_replays",
+        "duration_seconds": 0.00032708304934203625,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unavailable_postgres_does_not_block_command_or_callback_ack",
+        "duration_seconds": 0.04420853988267481,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+        "duration_seconds": 0.00037713791243731976,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      }
+    ]
+  },
+  "windows": {
+    "source": {
+      "commit": "a1f4d044ee8b16139924171914f48a2c5e6a2c8c",
+      "working_tree_dirty": false,
+      "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+      "test_manifest_sha256": "8518d92b9fe8ee84f8f73b9cf5d958cb3df91bbc19fb96ec2d9eaefb0c2e877b"
+    },
+    "summary_sha256": "6be77182cd9cdfda241eb1238c1a96af2b5822712ddadee597ecbce1d32f4e11",
+    "path": "build/acceptance/S02/windows/summary.json",
+    "counts": {
+      "passed": 86,
+      "skipped": 3
+    },
+    "skips": [
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+        "duration_seconds": 0.0005000999663025141,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+        "duration_seconds": 0.0003332998603582382,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+        "duration_seconds": 0.00046680052764713764,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      }
+    ],
+    "tests": [
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_append_is_recovered_with_identical_identity_and_monotonic_lsn",
+        "duration_seconds": 0.08811260014772415,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_batch_append_uses_monotonic_lsns_and_recovers_all_records",
+        "duration_seconds": 0.024195700185373425,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_crc32c_uses_castagnoli_reference_value",
+        "duration_seconds": 0.000340400030836463,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_can_flush_ready_fifo_without_a_collection_wait",
+        "duration_seconds": 0.04763330006971955,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_can_use_a_durable_idle_direct_path",
+        "duration_seconds": 0.012833700282499194,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_prioritises_pre_native_evidence_without_dropping_outcome",
+        "duration_seconds": 0.06882970035076141,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_returns_only_durable_records",
+        "duration_seconds": 0.009696300141513348,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_open_truncates_a_crc_corrupt_frame",
+        "duration_seconds": 0.06273969984613359,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_open_truncates_an_incomplete_tail_and_keeps_verified_prefix",
+        "duration_seconds": 0.023510299855843186,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_rejects_non_digest_and_oversized_identity_before_writing",
+        "duration_seconds": 0.00892850011587143,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_journal.py::FileJournalTests::test_timing_history_is_bounded_and_disabled_by_default",
+        "duration_seconds": 0.07812270009890199,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_inflight_requests]",
+        "duration_seconds": 0.05429819994606078,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_inflight_records]",
+        "duration_seconds": 0.0004476001486182213,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_inflight_bytes]",
+        "duration_seconds": 0.000399499898776412,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_record_bytes]",
+        "duration_seconds": 0.00032420014031231403,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_batch_size]",
+        "duration_seconds": 0.0003094002604484558,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_inflight_requests]",
+        "duration_seconds": 0.0003171998541802168,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_inflight_records]",
+        "duration_seconds": 0.0003814001102000475,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_inflight_bytes]",
+        "duration_seconds": 0.0003301000688225031,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_record_bytes]",
+        "duration_seconds": 0.00040239980444312096,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_batch_size]",
+        "duration_seconds": 0.0005130001809448004,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_inflight_requests]",
+        "duration_seconds": 0.0004912998992949724,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_inflight_records]",
+        "duration_seconds": 0.00038259965367615223,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_inflight_bytes]",
+        "duration_seconds": 0.0004779000300914049,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_record_bytes]",
+        "duration_seconds": 0.00035479990765452385,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_batch_size]",
+        "duration_seconds": 0.0003675001207739115,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_inflight_requests]",
+        "duration_seconds": 0.00042090006172657013,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_inflight_records]",
+        "duration_seconds": 0.00043100002221763134,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_inflight_bytes]",
+        "duration_seconds": 0.0004057998303323984,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_record_bytes]",
+        "duration_seconds": 0.00035019987262785435,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_batch_size]",
+        "duration_seconds": 0.00038570002652704716,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_inflight_requests]",
+        "duration_seconds": 0.0003856997936964035,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_inflight_records]",
+        "duration_seconds": 0.0003939000889658928,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_inflight_bytes]",
+        "duration_seconds": 0.00031949998810887337,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_record_bytes]",
+        "duration_seconds": 0.00038579991087317467,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_batch_size]",
+        "duration_seconds": 0.0003488999791443348,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_oversize_request_is_rejected_atomically[options0-entries0]",
+        "duration_seconds": 0.0006625002715736628,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_oversize_request_is_rejected_atomically[options1-entries1]",
+        "duration_seconds": 0.0007796999998390675,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_oversize_request_is_rejected_atomically[options2-entries2]",
+        "duration_seconds": 0.0006656001787632704,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_last_credit_has_exactly_one_winner_for_the_entire_batch",
+        "duration_seconds": 0.002514299936592579,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_writing_and_direct_calls_share_capacity[False]",
+        "duration_seconds": 0.0023162001743912697,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_writing_and_direct_calls_share_capacity[True]",
+        "duration_seconds": 0.001004400197416544,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_completed_but_not_delivered_result_retains_capacity",
+        "duration_seconds": 0.0018239000346511602,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_pending_allocation_failure_releases_whole_reservation",
+        "duration_seconds": 0.0005407999269664288,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_direct_and_worker_never_enter_delegate_concurrently",
+        "duration_seconds": 0.0009885001927614212,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_other_dimensions_reject_even_with_request_slots_remaining[records]",
+        "duration_seconds": 0.0019725000020116568,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_other_dimensions_reject_even_with_request_slots_remaining[bytes]",
+        "duration_seconds": 0.0019088999833911657,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_capacity.py::test_byte_budget_counts_utf8_bytes_not_characters",
+        "duration_seconds": 0.0004811000544577837,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_wait_timeout_keeps_credit_until_real_completion[False]",
+        "duration_seconds": 0.017493899911642075,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_wait_timeout_keeps_credit_until_real_completion[True]",
+        "duration_seconds": 0.014610200189054012,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_close_timeout_is_not_success_and_can_be_retried[False]",
+        "duration_seconds": 0.02976720011793077,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_close_timeout_is_not_success_and_can_be_retried[True]",
+        "duration_seconds": 0.03060099994763732,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[partial]",
+        "duration_seconds": 0.0009556999430060387,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[exception]",
+        "duration_seconds": 0.0006896001286804676,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[incomplete]",
+        "duration_seconds": 0.0005922999698668718,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[base_exception]",
+        "duration_seconds": 0.0007303999736905098,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[missing_record]",
+        "duration_seconds": 0.0008286999072879553,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[wrong_identity]",
+        "duration_seconds": 0.0020407000556588173,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_failure_before_delegate_is_provably_not_written",
+        "duration_seconds": 0.001800999976694584,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_fsync_failure_has_no_durability_claim_but_recovery_keeps_valid_prefix",
+        "duration_seconds": 0.054865200305357575,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_partial_file_write_recovers_only_the_verified_prefix",
+        "duration_seconds": 0.01633540028706193,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_close_timeout_retains_the_real_file_lease",
+        "duration_seconds": 0.07889359979890287,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_direct_failure_is_unknown_and_fences_future_requests",
+        "duration_seconds": 0.0008950999472290277,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_byte_limit_splits_flushes_without_dropping_records",
+        "duration_seconds": 0.0016242999117821455,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_priority_cannot_starve_ordinary_or_overtake_same_command[1]",
+        "duration_seconds": 0.0010858997702598572,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_priority_cannot_starve_ordinary_or_overtake_same_command[8]",
+        "duration_seconds": 0.0010359999723732471,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_oldest_admission_deadline_is_not_restarted_after_slow_flush",
+        "duration_seconds": 0.014409500174224377,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[-1]",
+        "duration_seconds": 0.0005973996594548225,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[nan]",
+        "duration_seconds": 0.000552500132471323,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[inf]",
+        "duration_seconds": 0.0005931996274739504,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[True]",
+        "duration_seconds": 0.0007788999937474728,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[1]",
+        "duration_seconds": 0.0006215001922100782,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[3601]",
+        "duration_seconds": 0.0005699999164789915,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624224137216]",
+        "duration_seconds": 0.0006337997037917376,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_group_commit_baseline.py::test_group_commit_benchmark_reconciles_durable_records_and_credits",
+        "duration_seconds": 0.22780780005268753,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_admission_rejection_never_reaches_the_journal_or_native_boundary",
+        "duration_seconds": 0.0006503001786768436,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+        "duration_seconds": 0.0005000999663025141,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_call_started_exception_is_unknown_and_same_id_is_not_called_again",
+        "duration_seconds": 0.0004930002614855766,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_batch_preserves_order_and_each_delivery_can_be_acked",
+        "duration_seconds": 0.000579100102186203,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_creates_c5_to_c7_for_order_and_spi_paths",
+        "duration_seconds": 0.0003524001222103834,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_overflow_disarms_instead_of_silent_drop",
+        "duration_seconds": 0.0004124999977648258,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_cancel_requires_native_mapping_and_uses_its_own_callback_correlation",
+        "duration_seconds": 0.0004496998153626919,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_duplicate_order_notifications_keep_one_command_c5_to_c7_path",
+        "duration_seconds": 0.00039519998244941235,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+        "duration_seconds": 0.0003332998603582382,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_journal_failure_fails_closed_before_the_native_boundary",
+        "duration_seconds": 0.0003852001391351223,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_native_zero_return_is_a_recorded_local_rejection",
+        "duration_seconds": 0.00034009991213679314,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_order_is_durable_before_native_and_same_id_never_replays",
+        "duration_seconds": 0.000548400217667222,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unavailable_postgres_does_not_block_command_or_callback_ack",
+        "duration_seconds": 2.0172632997855544,
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+        "duration_seconds": 0.00046680052764713764,
+        "outcome": "skipped",
+        "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+        "category": "postgres",
+        "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+      }
+    ]
+  }
+}
