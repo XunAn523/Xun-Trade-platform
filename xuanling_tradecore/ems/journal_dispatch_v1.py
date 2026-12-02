@@ -1,0 +1,652 @@
+"""Explicit single-owner async FileJournal composition, disabled by default.
+
+Only the owner mutates command state and publishes journal work. The fixed
+writer never invokes a broker. No public API accepts a caller-supplied durable
+receipt or bypasses CALL_STARTED. This is separate from UDS/mmap runtimes.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass
+from enum import Enum
+from threading import get_ident
+from time import perf_counter_ns
+from typing import Callable, Protocol
+
+from xuntrade_omsems.journal_channel import JournalCompletion
+
+from xuanling_tradecore.persistence.async_journal_v1 import (
+    AsyncJournalFailure,
+    AsyncJournalV1,
+    JournalEntryV1,
+)
+
+
+def _text(value: str) -> None:
+    if type(value) is not str or not value or len(value.encode("utf-8")) > 256:
+        raise ValueError("identity must be 1..256 UTF-8 bytes")
+
+
+def _positive(value: int, maximum: int = 2**63 - 1) -> None:
+    if type(value) is not int or not 1 <= value <= maximum:
+        raise ValueError("integer is outside the configured bounds")
+
+
+class DispatchStateV1(str, Enum):
+    QUEUED = "QUEUED"
+    WAIT_CALL_STARTED = "WAIT_CALL_STARTED"
+    READY_NATIVE = "READY_NATIVE"
+    RESULT_PENDING = "RESULT_PENDING"
+    WAIT_RESULT = "WAIT_RESULT"
+    ACCEPTED = "ACCEPTED"
+    REJECTED = "REJECTED"
+    NOT_EXECUTED = "NOT_EXECUTED"
+    RECONCILE = "RECONCILE"
+
+
+@dataclass(frozen=True)
+class DispatchCommandV1:
+    command_id: str
+    correlation_id: str
+    account_id: str
+    epoch: int
+    client_id: str
+    payload_hash: str
+    deadline_ns: int
+    target_command_id: str | None = None
+
+    def __post_init__(self) -> None:
+        for text in (self.command_id, self.correlation_id, self.account_id, self.client_id):
+            _text(text)
+        _positive(self.epoch)
+        _positive(self.deadline_ns)
+        if (
+            type(self.payload_hash) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", self.payload_hash) is None
+        ):
+            raise ValueError("payload_hash must be lowercase SHA-256")
+        if self.target_command_id is not None:
+            _text(self.target_command_id)
+
+
+@dataclass(frozen=True)
+class ExecutionAuthorityV1:
+    account_id: str
+    epoch: int
+    fence_held: bool = False
+    armed: bool = False
+    kill_switch_clear: bool = False
+    reservation_valid: bool = False
+
+    def __post_init__(self) -> None:
+        _text(self.account_id)
+        _positive(self.epoch)
+        if any(
+            type(value) is not bool
+            for value in (
+                self.fence_held,
+                self.armed,
+                self.kill_switch_clear,
+                self.reservation_valid,
+            )
+        ):
+            raise TypeError("execution authority flags must be explicit bools")
+
+
+@dataclass(frozen=True)
+class NativeOutcomeV1:
+    native_id: int | None
+    error_code: int | None = None
+    unknown: bool = False
+
+
+@dataclass(frozen=True)
+class CallbackFactV1:
+    account_id: str
+    venue_id: str
+    session_id: str
+    epoch: int
+    command_id: str
+    native_id: int
+    producer_id: str
+    sequence: int
+    payload_hash: str
+    terminal: bool = False
+    ring_enqueue_ns: int = 0
+
+    def __post_init__(self) -> None:
+        for value in (
+            self.account_id,
+            self.venue_id,
+            self.session_id,
+            self.command_id,
+            self.producer_id,
+        ):
+            _text(value)
+        for value in (self.epoch, self.sequence):
+            _positive(value)
+        _positive(self.native_id, 2**64 - 1)
+        if (
+            type(self.terminal) is not bool
+            or re.fullmatch(r"[0-9a-f]{64}", self.payload_hash) is None
+        ):
+            raise ValueError("invalid callback payload")
+        if type(self.ring_enqueue_ns) is not int or self.ring_enqueue_ns < 0:
+            raise ValueError("invalid callback timestamp")
+
+
+class CallbackIngressV1(Protocol):
+    def pop(self) -> CallbackFactV1 | None: ...
+    def gap_detected(self) -> bool: ...
+
+
+class _NativeExecutionV1(Protocol):
+    def _invoke(
+        self, command: DispatchCommandV1, target_native_id: int | None
+    ) -> NativeOutcomeV1: ...
+
+
+@dataclass(frozen=True)
+class JournalDispatchConfigV1:
+    account_id: str
+    venue_id: str
+    session_id: str
+    epoch: int = 1
+    command_journal: int = 1
+    event_journal: int = 2
+    new_order_capacity: int = 128
+    cancel_capacity: int = 16
+    callback_capacity: int = 128
+    completion_budget: int = 32
+    callback_budget: int = 16
+    cancel_budget: int = 4
+    new_order_budget: int = 4
+    result_budget: int = 16
+    round_budget_ns: int = 2_000_000
+    producer_ids: tuple[str, ...] = ("sdk",)
+
+    def __post_init__(self) -> None:
+        for value in (self.account_id, self.venue_id, self.session_id):
+            _text(value)
+        for value in (self.epoch, self.command_journal, self.event_journal, self.round_budget_ns):
+            _positive(value)
+        for value in (
+            self.new_order_capacity,
+            self.cancel_capacity,
+            self.callback_capacity,
+            self.completion_budget,
+            self.callback_budget,
+            self.cancel_budget,
+            self.new_order_budget,
+            self.result_budget,
+        ):
+            _positive(value, 4096)
+        if self.command_journal == self.event_journal:
+            raise ValueError("command and callback journals must have distinct identities")
+        if (
+            type(self.producer_ids) is not tuple
+            or not 1 <= len(self.producer_ids) <= 64
+            or len(set(self.producer_ids)) != len(self.producer_ids)
+        ):
+            raise ValueError("provide 1..64 fixed callback producers")
+        for value in self.producer_ids:
+            _text(value)
+
+
+@dataclass(frozen=True)
+class DispatchSnapshotV1:
+    command: DispatchCommandV1
+    state: DispatchStateV1
+    entered_native: bool
+    native_id: int | None
+    reason: str | None
+    durable_terminal_callback: bool
+
+
+@dataclass
+class _OwnedCommand:
+    command: DispatchCommandV1
+    admitted_ns: int
+    state: DispatchStateV1 = DispatchStateV1.QUEUED
+    entered: bool = False
+    native_id: int | None = None
+    reason: str | None = None
+    result_kind: str | None = None
+    terminal: bool = False
+
+
+@dataclass
+class _Pending:
+    journal: int
+    kind: str
+    entry: JournalEntryV1
+    command: _OwnedCommand
+    callback: CallbackFactV1 | None = None
+    ticket: int | None = None
+    published_ns: int = 0
+
+
+class JournalDispatchV1:
+    def __init__(
+        self,
+        *,
+        config: JournalDispatchConfigV1,
+        journal: AsyncJournalV1,
+        native: _NativeExecutionV1,
+        callbacks: CallbackIngressV1,
+        authority: Callable[[DispatchCommandV1], ExecutionAuthorityV1],
+        enabled: bool = False,
+        clock: Callable[[], int] = perf_counter_ns,
+    ) -> None:
+        if type(enabled) is not bool:
+            raise TypeError("enabled must be a bool")
+        if not {config.command_journal, config.event_journal}.issubset(journal.journal_ids):
+            raise ValueError("owner journal identities are not bound to this writer")
+        self.config, self.journal = config, journal
+        self._native, self._callbacks, self._authority = native, callbacks, authority
+        self._enabled, self._clock = enabled, clock
+        self._owner, self._pid = get_ident(), os.getpid()
+        self._commands: dict[str, _OwnedCommand] = {}
+        self._pending: list[_Pending] = []
+        self._callback_work: list[_Pending] = []
+        self._sequences = {producer: 0 for producer in config.producer_ids}
+        self._closed_reason: str | None = None
+        self._in_tick = False
+        self._last_lsn = {config.command_journal: 0, config.event_journal: 0}
+        self._metrics = dict(
+            rounds=0,
+            max_round_ns=0,
+            max_native_ns=0,
+            budget_overruns=0,
+            max_queue_age_ns=0,
+            max_callback_age_ns=0,
+            duplicate_callbacks=0,
+            ignored_completions=0,
+            native_calls=0,
+            durable_callbacks=0,
+            max_journal_wait_ns=0,
+        )
+        journal.channel.stats()  # Enforce the same owner before accepting work.
+        journal._claim_completion_consumer(self)
+
+    def _check_owner(self) -> None:
+        if self._pid != os.getpid() or self._owner != get_ident():
+            raise RuntimeError("dispatch requires its original process and owner thread")
+
+    def close_admission(self, reason: str = "shutdown") -> None:
+        self._check_owner()
+        _text(reason)
+        if self._closed_reason is None:
+            self._closed_reason = reason
+
+    def admit(self, command: DispatchCommandV1) -> bool:
+        self._check_owner()
+        if self._in_tick:
+            raise RuntimeError("reentrant admission from native execution is forbidden")
+        if type(command) is not DispatchCommandV1:
+            raise TypeError("immutable DispatchCommandV1 required")
+        if (command.account_id, command.epoch) != (self.config.account_id, self.config.epoch):
+            raise ValueError("command scope does not match owner")
+        existing = self._commands.get(command.command_id)
+        if existing is not None:
+            if existing.command != command:
+                raise ValueError("command idempotency conflict")
+            return True
+        journal_health = self.journal.health()
+        if (
+            not self._enabled
+            or self._closed_reason is not None
+            or self._callbacks.gap_detected()
+            or journal_health["failed"]
+            or journal_health["closing"]
+        ):
+            return False
+        is_cancel = command.target_command_id is not None
+        limit = self.config.cancel_capacity if is_cancel else self.config.new_order_capacity
+        if (
+            sum(
+                (r.command.target_command_id is not None) == is_cancel
+                for r in self._commands.values()
+            )
+            >= limit
+        ):
+            return False
+        # No unbounded client-id index. Bounded scan also rejects a second ID for
+        # the same client id within this account/epoch and operation lane.
+        if any(
+            r.command.client_id == command.client_id
+            and (r.command.target_command_id is not None) == is_cancel
+            for r in self._commands.values()
+        ):
+            raise ValueError("client identity already belongs to another command")
+        if command.target_command_id is not None:
+            target = self._commands.get(command.target_command_id)
+            if target is None or target.state is not DispatchStateV1.ACCEPTED or target.terminal:
+                return False
+        self._commands[command.command_id] = _OwnedCommand(command, self._clock())
+        return True
+
+    def snapshot(self, command_id: str) -> DispatchSnapshotV1:
+        self._check_owner()
+        record = self._commands[command_id]
+        return DispatchSnapshotV1(
+            record.command,
+            record.state,
+            record.entered,
+            record.native_id,
+            record.reason,
+            record.terminal,
+        )
+
+    def health(self) -> dict[str, object]:
+        self._check_owner()
+        return {
+            **self._metrics,
+            "enabled": self._enabled,
+            "closed_reason": self._closed_reason,
+            "retained_commands": len(self._commands),
+            "pending_journals": len(self._pending),
+            "callback_work": len(self._callback_work),
+            "journal": self.journal.health(),
+            "oldest_pending_ns": max(
+                (self._clock() - w.published_ns for w in self._pending), default=0
+            ),
+        }
+
+    def _publish(self, work: _Pending) -> bool:
+        # Reserve the Python association BEFORE native publication. No growing
+        # ticket dict or allocation is needed after try_submit returns a ticket.
+        if len(self._pending) >= self.journal.channel.config.inflight:
+            return False
+        work.published_ns = self._clock()
+        self._pending.append(work)
+        try:
+            ticket = self.journal.try_submit(work.journal, (work.entry,))
+        except AsyncJournalFailure:
+            self._pending.pop()
+            self.close_admission("journal-failed")
+            work.command.state = DispatchStateV1.RECONCILE
+            work.command.reason = "journal-failed"
+            return False
+        except BaseException:
+            self._pending.pop()
+            raise
+        if ticket is None:
+            self._pending.pop()
+            return False
+        work.ticket = ticket
+        return True
+
+    def _work(self, record: _OwnedCommand, kind: str) -> _Pending:
+        command = record.command
+        return _Pending(
+            self.config.command_journal,
+            kind,
+            JournalEntryV1(kind, command.command_id, command.correlation_id, command.payload_hash),
+            record,
+        )
+
+    def _on_completion(self, completion: JournalCompletion) -> None:
+        self._check_owner()
+        work = next((w for w in self._pending if w.ticket == completion.ticket), None)
+        if work is None:
+            self._metrics["ignored_completions"] += 1
+            return
+        if (
+            completion.generation != self.journal.channel.config.generation
+            or completion.journal != work.journal
+        ):
+            self.close_admission("completion-identity")
+            work.command.state = DispatchStateV1.RECONCILE
+            work.command.reason = "completion-identity"
+            return
+        self._pending.remove(work)
+        self._metrics["max_journal_wait_ns"] = max(
+            self._metrics["max_journal_wait_ns"], self._clock() - work.published_ns
+        )
+        record = work.command
+        if completion.outcome != 0:
+            self.close_admission("journal-outcome")
+            record.state, record.reason = DispatchStateV1.RECONCILE, "journal-outcome"
+            return
+        if (
+            completion.first_lsn != completion.last_lsn
+            or completion.first_lsn <= self._last_lsn[work.journal]
+        ):
+            self.close_admission("completion-lsn")
+            record.state, record.reason = DispatchStateV1.RECONCILE, "completion-lsn"
+            return
+        self._last_lsn[work.journal] = completion.last_lsn
+        if work.callback is not None:
+            self._metrics["durable_callbacks"] += 1
+            record.terminal = record.terminal or work.callback.terminal
+        elif work.kind == "CALL_STARTED":
+            if record.state is DispatchStateV1.WAIT_CALL_STARTED:
+                record.state = DispatchStateV1.READY_NATIVE
+        elif record.state is DispatchStateV1.WAIT_RESULT:
+            record.state = {
+                "NATIVE_ACCEPTED": DispatchStateV1.ACCEPTED,
+                "LOCAL_SEND_REJECTED": DispatchStateV1.REJECTED,
+                "SUBMIT_UNKNOWN": DispatchStateV1.RECONCILE,
+            }[work.kind]
+
+    def _collect_callbacks(self) -> None:
+        if self._callbacks.gap_detected():
+            self.close_admission("callback-gap")
+        for _ in range(self.config.callback_budget):
+            # Includes callbacks already published but not yet acknowledged.
+            if (
+                len(self._callback_work) + sum(w.callback is not None for w in self._pending)
+                >= self.config.callback_capacity
+            ):
+                break
+            callback = self._callbacks.pop()
+            if callback is None:
+                break
+            if (
+                type(callback) is not CallbackFactV1
+                or (callback.account_id, callback.venue_id, callback.session_id, callback.epoch)
+                != (
+                    self.config.account_id,
+                    self.config.venue_id,
+                    self.config.session_id,
+                    self.config.epoch,
+                )
+                or callback.producer_id not in self._sequences
+            ):
+                self.close_admission("callback-identity")
+                continue
+            record = self._commands.get(callback.command_id)
+            if (
+                record is None
+                or not record.entered
+                or (record.native_id is not None and record.native_id != callback.native_id)
+            ):
+                self.close_admission("callback-command")
+                continue
+            previous = self._sequences[callback.producer_id]
+            if callback.sequence <= previous:
+                self._metrics["duplicate_callbacks"] += 1
+                continue
+            if callback.sequence != previous + 1:
+                self.close_admission("callback-sequence-gap")
+            self._sequences[callback.producer_id] = callback.sequence
+            self._metrics["max_callback_age_ns"] = max(
+                self._metrics["max_callback_age_ns"],
+                max(0, self._clock() - callback.ring_enqueue_ns),
+            )
+            self._callback_work.append(
+                _Pending(
+                    self.config.event_journal,
+                    "NATIVE_CALLBACK",
+                    JournalEntryV1(
+                        "NATIVE_CALLBACK",
+                        callback.command_id,
+                        record.command.correlation_id,
+                        callback.payload_hash,
+                    ),
+                    record,
+                    callback,
+                )
+            )
+
+    def _allowed(self, record: _OwnedCommand) -> bool:
+        if self._closed_reason is not None or self._callbacks.gap_detected():
+            return False
+        authority = self._authority(record.command)
+        return (
+            type(authority) is ExecutionAuthorityV1
+            and (authority.account_id, authority.epoch)
+            == (self.config.account_id, self.config.epoch)
+            and all(
+                value is True
+                for value in (
+                    authority.fence_held,
+                    authority.armed,
+                    authority.kill_switch_clear,
+                    authority.reservation_valid,
+                )
+            )
+            and self._clock() < record.command.deadline_ns
+        )
+
+    def _execute(self, record: _OwnedCommand) -> None:
+        try:
+            allowed = self._allowed(record)
+        except Exception:
+            allowed = False
+            self.close_admission("authority-unavailable")
+        if not allowed:
+            record.state, record.reason = DispatchStateV1.NOT_EXECUTED, "authority-or-deadline"
+            return
+        target_id = None
+        if record.command.target_command_id is not None:
+            target = self._commands[record.command.target_command_id]
+            if target.state is not DispatchStateV1.ACCEPTED or target.terminal:
+                record.state, record.reason = DispatchStateV1.NOT_EXECUTED, "cancel-target-invalid"
+                return
+            target_id = target.native_id
+        # Mark the one-way boundary before calling external code. Even an
+        # exception or early callback cannot put this command back in READY.
+        record.entered, record.state = True, DispatchStateV1.RESULT_PENDING
+        self._metrics["native_calls"] += 1
+        started = self._clock()
+        try:
+            outcome = self._native._invoke(record.command, target_id)
+            if type(outcome) is not NativeOutcomeV1 or type(outcome.unknown) is not bool:
+                raise ValueError("invalid native outcome")
+            if outcome.unknown:
+                record.result_kind, record.reason = "SUBMIT_UNKNOWN", "native-unknown"
+            elif type(outcome.native_id) is not int or not 0 <= outcome.native_id < 2**64:
+                raise ValueError("invalid native ID")
+            elif outcome.native_id == 0:
+                if type(outcome.error_code) is not int:
+                    raise ValueError("missing native rejection code")
+                record.result_kind = "LOCAL_SEND_REJECTED"
+            else:
+                if any(
+                    other is not record
+                    and other.native_id == outcome.native_id
+                    and (other.command.target_command_id is None)
+                    == (record.command.target_command_id is None)
+                    for other in self._commands.values()
+                ):
+                    raise ValueError("native identity is already assigned to another command")
+                record.native_id, record.result_kind = outcome.native_id, "NATIVE_ACCEPTED"
+        except BaseException as exc:
+            record.result_kind, record.reason = "SUBMIT_UNKNOWN", type(exc).__name__[:128]
+            self.close_admission("native-unknown")
+        finally:
+            self._metrics["max_native_ns"] = max(
+                self._metrics["max_native_ns"], self._clock() - started
+            )
+        if record.result_kind == "SUBMIT_UNKNOWN":
+            self.close_admission("native-unknown")
+
+    def tick(self) -> None:
+        self._check_owner()
+        if self._in_tick:
+            raise RuntimeError("owner tick is not reentrant")
+        self._in_tick = True
+        try:
+            self._tick()
+        except BaseException:
+            self.close_admission("owner-failure")
+            raise
+        finally:
+            self._in_tick = False
+
+    def _tick(self) -> None:
+        started = self._clock()
+        journal_health = self.journal.health()
+        if journal_health["failed"]:
+            self.close_admission("journal-failed")
+        if journal_health["closing"]:
+            self.close_admission("journal-closing")
+        self.journal.drain_completions(self._on_completion, limit=self.config.completion_budget)
+        self._collect_callbacks()
+        # Rotating publication priority is required even at I=1. Merely having
+        # per-lane budgets can otherwise let callbacks fill every free slot.
+        publication_lanes = ("callback", "result", "cancel", "new")
+        offset = self._metrics["rounds"] % len(publication_lanes)
+        for lane in publication_lanes[offset:] + publication_lanes[:offset]:
+            self._publish_lane(lane)
+        # Alternate the first native lane each round. A slow SDK invocation may
+        # exhaust this round's time budget; it must not starve the other lane
+        # on every subsequent round. SDK calls themselves cannot be preempted.
+        execution_lanes = ((True, self.config.cancel_budget), (False, self.config.new_order_budget))
+        if self._metrics["rounds"] % 2:
+            execution_lanes = tuple(reversed(execution_lanes))
+        for cancel, budget in execution_lanes:
+            processed = 0
+            for record in self._commands.values():
+                if (
+                    record.command.target_command_id is not None
+                ) != cancel or record.state is not DispatchStateV1.READY_NATIVE:
+                    continue
+                if processed >= budget or self._clock() - started >= self.config.round_budget_ns:
+                    break
+                self._execute(record)
+                processed += 1
+        elapsed = self._clock() - started
+        self._metrics["rounds"] += 1
+        self._metrics["max_round_ns"] = max(self._metrics["max_round_ns"], elapsed)
+        self._metrics["budget_overruns"] += elapsed > self.config.round_budget_ns
+
+    def _publish_lane(self, lane: str) -> None:
+        if lane == "callback":
+            for work in tuple(self._callback_work[: self.config.callback_budget]):
+                if not self._publish(work):
+                    break
+                self._callback_work.remove(work)
+            return
+        limit = {
+            "result": self.config.result_budget,
+            "cancel": self.config.cancel_budget,
+            "new": self.config.new_order_budget,
+        }[lane]
+        count = 0
+        for record in self._commands.values():
+            if lane == "result":
+                if record.state is not DispatchStateV1.RESULT_PENDING:
+                    continue
+                assert record.result_kind is not None
+                if self._publish(self._work(record, record.result_kind)):
+                    record.state = DispatchStateV1.WAIT_RESULT
+            else:
+                if record.state is not DispatchStateV1.QUEUED or (
+                    record.command.target_command_id is not None
+                ) != (lane == "cancel"):
+                    continue
+                self._metrics["max_queue_age_ns"] = max(
+                    self._metrics["max_queue_age_ns"], self._clock() - record.admitted_ns
+                )
+                if self._closed_reason is not None or self._clock() >= record.command.deadline_ns:
+                    record.state, record.reason = DispatchStateV1.NOT_EXECUTED, "closed-or-expired"
+                elif self._publish(self._work(record, "CALL_STARTED")):
+                    record.state = DispatchStateV1.WAIT_CALL_STARTED
+            count += 1
+            if count == limit:
+                break

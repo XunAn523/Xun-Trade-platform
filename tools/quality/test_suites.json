@@ -42,7 +42,13 @@
       "files": [
         "tests/test_async_journal_channel.py",
         "tests/test_tradecore_package_boundary.py",
-        "tests/test_journal_channel_benchmark.py"
+        "tests/test_journal_channel_benchmark.py",
+        "tests/test_async_journal_dispatch.py",
+        "tests/test_gateway.py",
+        "tests/test_execution_session_runtime.py",
+        "tests/test_consumer_execution_runtime_v1.py",
+        "tests/test_execution_scheduler.py",
+        "tests/test_account_ownership_fence.py"
       ]
     },
     "journal_batch": {

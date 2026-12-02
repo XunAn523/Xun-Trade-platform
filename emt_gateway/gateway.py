@@ -35,6 +35,14 @@ class UnknownOrderError(GatewayError):
     """A cancel target has no proven, owned EMT order mapping."""
 
 
+def _invoke_native_once(native_call: Callable[[], int]) -> tuple[int | None, str | None]:
+    """Shared private invocation primitive; callers own the durable execution barrier."""
+    try:
+        return int(native_call()), None
+    except Exception as exc:
+        return None, type(exc).__name__
+
+
 class CommandState(str, Enum):
     RECEIVED = "RECEIVED"
     REJECTED_LOCAL = "REJECTED_LOCAL"
@@ -754,13 +762,12 @@ class OrderGateway:
         self._enqueue_ledger_call_started(command)
         self._trace.mark(command.correlation_id, "C2")
         self._trace.mark(command.correlation_id, "C3")
-        try:
-            native_id = int(native_call())
-        except Exception as exc:
-            self._trace.mark(command.correlation_id, "C4")
-            self._record_submit_unknown(command, type(exc).__name__)
-            return command.result()
+        native_id, native_failure = _invoke_native_once(native_call)
         self._trace.mark(command.correlation_id, "C4")
+        if native_failure is not None:
+            self._record_submit_unknown(command, native_failure)
+            return command.result()
+        assert native_id is not None
         if native_id == 0:
             try:
                 error_code = int(self._native.get_last_error_code())

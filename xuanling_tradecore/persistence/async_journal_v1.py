@@ -115,6 +115,7 @@ class AsyncJournalV1:
         self._ready, self._failed = Event(), Event()
         self._failure: str | None = None
         self._closed = False
+        self._completion_consumer: object | None = None
         self._thread = Thread(target=self._run, name="xuntrade-file-journal-writer", daemon=True)
         self._thread.start()
 
@@ -148,6 +149,11 @@ class AsyncJournalV1:
     def drain_completions(
         self, handler: Callable[[JournalCompletion], None], *, limit: int = 64
     ) -> int:
+        if (
+            self._completion_consumer is not None
+            and getattr(handler, "__self__", None) is not self._completion_consumer
+        ):
+            raise AsyncJournalFailure("completion consumer is claimed by an owner")
         if type(limit) is not int or not 1 <= limit <= 65536:
             raise ValueError("completion budget must be in 1..65536")
         count = 0
@@ -168,6 +174,17 @@ class AsyncJournalV1:
             "failure": self._failure,
             "writer_alive": self._thread.is_alive(),
         }
+
+    @property
+    def journal_ids(self) -> tuple[int, ...]:
+        self.channel.stats()
+        return tuple(self._sinks)
+
+    def _claim_completion_consumer(self, consumer: object) -> None:
+        self.channel.stats()
+        if self._completion_consumer is not None:
+            raise AsyncJournalFailure("journal completion consumer already claimed")
+        self._completion_consumer = consumer
 
     @staticmethod
     def _validate_timeout(value: float) -> None:
