@@ -7,6 +7,7 @@ name = "xuntrade-omsems"
 version = "0.1.0"
 description = "XunTradeOMSEMS C++20 and Python hybrid OMS/EMS trading platform"
 requires-python = ">=3.10,<3.11"
+license-files = ["native/third_party/rigtorp/LICENSE"]
 dependencies = [
     "cryptography>=50,<51",
     "h2>=4.1,<5",

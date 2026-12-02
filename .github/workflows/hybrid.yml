@@ -23,12 +23,14 @@ jobs:
           XUNTRADE_BACKEND: native
       - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --suite native_core --output-dir build/acceptance/native_core
       - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --suite python_reference --output-dir build/acceptance/python_reference
+      - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_journal --output-dir build/acceptance/hybrid_journal
       - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --catalog build/acceptance/test-catalog.json
       - run: uv run --locked --extra ci python -m tools.quality.wheel_smoke --output-dir build/acceptance/wheel
       - run: uv run --locked --extra ci python -m ruff check .
       - run: uv run --locked --extra ci python tools/quality/check_tradecore_boundary.py
       - run: uv run --locked --extra ci python tools/quality/check_type_ignore_reasons.py
       - run: uv run --locked --extra ci python tools/quality/check_sensitive_content.py
+      - run: uv run --locked --extra ci python tools/quality/check_native_dependencies.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -38,8 +40,33 @@ jobs:
             build/acceptance/**/*.xml
             build/acceptance/**/*.log
             build/acceptance/wheel/dist/*.whl
+            build/acceptance/wheel/dist/*.tar.gz
             build/acceptance/wheel/runtime.txt
+            native/third_party/dependencies.json
+            native/third_party/rigtorp/LICENSE
             !build/acceptance/**/wheel-env-*/**
             !build/acceptance/**/clean-source-*/**
             !build/acceptance/**/cache/**
+          retention-days: 14
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitizer: [address, thread]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m tools.quality.run_native_sanitizers --sanitizer ${{ matrix.sanitizer }} --disable-aslr --output-dir build/acceptance/sanitizer-${{ matrix.sanitizer }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sanitizer-${{ matrix.sanitizer }}
+          path: |
+            build/acceptance/**/*.json
+            build/acceptance/**/*.log
           retention-days: 14

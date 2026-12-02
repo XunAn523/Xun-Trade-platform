@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 from pathlib import Path
 from zipfile import ZipFile
@@ -58,7 +59,7 @@ def smoke(output: Path) -> dict:
             "--output-file",
             str(output / "runtime.txt"),
         ],
-        [*uv, "build", "--wheel", "--python", sys.executable, "--out-dir", str(output / "dist")],
+        [*uv, "build", "--sdist", "--python", sys.executable, "--out-dir", str(output / "dist")],
     ]
     source = revision()
     fresh_source = Path(tempfile.mkdtemp(prefix="clean-source-", dir=output)).resolve()
@@ -69,6 +70,41 @@ def smoke(output: Path) -> dict:
         result = run_bounded(command, output / f"prepare-{i}.log", 300)
         if result["status"] != "passed":
             raise RuntimeError(f"wheel preparation failed: {result}")
+    sdists = list((output / "dist").glob("*.tar.gz"))
+    if len(sdists) != 1:
+        raise RuntimeError("sdist directory must contain exactly one artifact")
+    sdist = sdists[0]
+    required = [
+        "native/third_party/rigtorp/SPSCQueue.h",
+        "native/third_party/rigtorp/LICENSE",
+        "native/third_party/dependencies.json",
+        "native/src/journal_channel_python.cpp",
+        "native/benchmarks/journal_queue.cpp",
+    ]
+    with tarfile.open(sdist) as archive:
+        for suffix in required:
+            matches = [m for m in archive.getmembers() if m.name.endswith("/" + suffix)]
+            if len(matches) != 1 or not matches[0].isfile():
+                raise RuntimeError(f"sdist missing or duplicating {suffix}")
+            stream = archive.extractfile(matches[0])
+            if stream is None or stream.read() != (fresh_source / suffix).read_bytes():
+                raise RuntimeError(f"sdist source mismatch: {suffix}")
+    result = run_bounded(
+        [
+            *uv,
+            "build",
+            "--wheel",
+            "--python",
+            sys.executable,
+            "--out-dir",
+            str(output / "dist"),
+            str(sdist),
+        ],
+        output / "build-from-sdist.log",
+        300,
+    )
+    if result["status"] != "passed":
+        raise RuntimeError(f"wheel build from sdist failed: {result}")
     wheels = list((output / "dist").glob("*.whl"))
     if len(wheels) != 1:
         raise RuntimeError("wheel directory must contain exactly one artifact")
@@ -79,6 +115,14 @@ def smoke(output: Path) -> dict:
             raise RuntimeError("wheel contains stale pre-migration Consumer modules")
         if "xuanling_tradecore/compatibility/emt_consumer/emt_submit_worker_v1.py" not in names:
             raise RuntimeError("wheel is missing the current EMT composition namespace")
+        licenses = [
+            name for name in names if name.endswith("/licenses/native/third_party/rigtorp/LICENSE")
+        ]
+        if (
+            len(licenses) != 1
+            or archive.read(licenses[0]) != (fresh_source / required[1]).read_bytes()
+        ):
+            raise RuntimeError("wheel must include the exact upstream SPSC MIT license")
     environment = Path(tempfile.mkdtemp(prefix="wheel-env-", dir=output)).resolve()
     assert environment.is_relative_to(output)
     result = run_bounded(
@@ -106,7 +150,7 @@ def smoke(output: Path) -> dict:
         raise RuntimeError(f"wheel installation failed: {result}")
     script = output / "verify_installed.py"
     script.write_text(
-        """import importlib, json, pathlib, sys
+        """import importlib, json, pathlib, sys, tempfile
 from xuntrade_omsems import compute
 from xuntrade_omsems.cli import main
 environment=pathlib.Path(sys.prefix).resolve()
@@ -118,6 +162,22 @@ assert compute.backend_info()["engine"] == "cpp20"
 importlib.import_module("emt_gateway._fastspi")
 if sys.platform == "linux": importlib.import_module("xuanling_tradecore._fastspi_v2")
 assert main(["self-check", "--require-native"]) == 0
+from xuanling_tradecore.compatibility.file_journal_sink import FileJournalSink
+from xuanling_tradecore.persistence.async_journal_v1 import AsyncJournalV1, JournalEntryV1
+from emt_gateway.journal import FileJournal
+with tempfile.TemporaryDirectory() as directory:
+    path=pathlib.Path(directory)/"wheel.emtj"
+    with FileJournalSink(path) as sink:
+        journal=AsyncJournalV1({1:sink})
+        assert journal.wait_ready(5)
+        ticket=journal.try_submit(1,(JournalEntryV1("CALL_STARTED","wheel-c","wheel-t","a"*64),))
+        assert ticket is not None
+        completed=[]
+        journal.close(timeout_seconds=10,handler=completed.append)
+        assert len(completed)==1 and completed[0].ticket==ticket and completed[0].outcome==0
+        assert journal.health()["inflight"]==0
+    with FileJournal(path) as recovered:
+        assert len(recovered.records())==1 and recovered.records()[0].command_id=="wheel-c"
 print(json.dumps({"installed_native":module.__file__,"prefix":sys.prefix,"compiler_standard":202002}))
 """,
         encoding="utf-8",
@@ -135,6 +195,10 @@ print(json.dumps({"installed_native":module.__file__,"prefix":sys.prefix,"compil
         "source_snapshot_sha256": source_fingerprint,
         "wheel": wheel.name,
         "wheel_sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
+        "sdist": sdist.name,
+        "sdist_sha256": hashlib.sha256(sdist.read_bytes()).hexdigest(),
+        "build_input": "verified sdist, not the source checkout",
+        "vendored_license_verified": True,
         "status": result["status"],
         "isolated_environment": str(environment),
         "runtime_requirements_sha256": hashlib.sha256(
