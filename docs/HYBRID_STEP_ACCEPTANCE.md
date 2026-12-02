@@ -3,7 +3,7 @@
 本文件对应[代码修改实施清单](HYBRID_IMPLEMENTATION_PLAN.md)的 S00 至 S10，
 以[架构优化方案](LOW_LATENCY_OPTIMIZATION.md)为合同依据。日期为 2026 年 12 月 2 日，
 核对基线为 `1214c8519fdc01b3debfb86477a4fc73518c2601`。
-当前 S00 已完成本地预验收，见 [S00 报告](benchmarks/hybrid-step-S00-2026-12-02.md)。S01 已通过本地预验收，见 [S01 报告](benchmarks/hybrid-step-S01-2026-12-02.md)；S02 已通过本地预验收，见 [S02 报告](benchmarks/hybrid-step-S02-2026-12-02.md)；S03 已通过本地预验收，见 [S03 报告](benchmarks/hybrid-step-S03-2026-12-02.md)；S04 已通过本地组件预验收，见 [S04 报告](benchmarks/hybrid-step-S04-2026-12-02.md)；S05 已通过两平台 CI 和组件预验收，性能未验收，见 [S05 报告](benchmarks/hybrid-step-S05-2026-12-02.md)；S06 显式文件组合已通过组件预验收，见 [S06 报告](benchmarks/hybrid-step-S06-2026-12-02.md)；S07 故障恢复与生命周期已通过组件预验收，见 [S07 报告](benchmarks/hybrid-step-S07-2026-12-02.md)；S08 固定文件分片已通过组件预验收，见 [S08 报告](benchmarks/hybrid-step-S08-2026-12-02.md)；S09 经剖析决定当前不实施新增 C++ 迁移，见 [S09 报告](benchmarks/hybrid-step-S09-2026-12-02.md)；S10 待执行；后续计划名称不表示已实现或验收。
+当前执行状态与各步提交、报告见[交付状态总表](HYBRID_DELIVERY_STATUS.md)：S00–S08 完成相应范围预验收，S09 有证据地不实施新增迁移，S10 功能/资源通过但本地性能未通过；生产外部项仍待补验。
 
 ## 验收状态与共同规则
 
@@ -117,7 +117,7 @@ sanitizer 报告无未解释告警才能通过；检测器未覆盖的原子协�
 
 ## S03 C++20 双向 SPSC 通道
 
-**测试入口：** 拟新增 `native/tests/test_journal_channel.cpp`，注册 CTest；Windows MSVC 与 Linux GCC/Clang 验证。
+**测试入口：** 已登记 `native/tests/test_journal_channel.cpp` 和 CTest；Windows MSVC 与 Linux GCC/Clang 验证。
 
 | 编号 | 场景与操作 | 必须观察到的结果 |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ sanitizer 报告无未解释告警才能通过；检测器未覆盖的原子协�
 
 ## S05 对照基准与构建交付
 
-**测试入口：** 待新增通道基准、`hybrid_journal` 套件，以及增强后的现有 `wheel_smoke`。
+**测试入口：** `tools.benchmarks.journal_channel`、`hybrid_journal` 套件，以及增强后的 `wheel_smoke`。
 
 | 编号 | 场景与操作 | 必须观察到的结果 |
 | --- | --- | --- |
@@ -217,7 +217,7 @@ sanitizer 报告无未解释告警才能通过；检测器未覆盖的原子协�
 
 ## S10 查询隔离与发布验收
 
-**测试入口：** 待新增混合负载驱动，回归[归档](../tests/test_journal_archive.py)、
+**测试入口：** `tools.benchmarks.hybrid_mixed_load`、`tools.benchmarks.hybrid_rollback` 和 `hybrid_release` 套件，回归[归档](../tests/test_journal_archive.py)、
 [分段存储](../tests/test_segmented_archive.py)、[owner 读预算](../tests/test_owner_read_service_budget.py)等用例。
 
 | 编号 | 场景与操作 | 必须观察到的结果 |
@@ -233,7 +233,7 @@ sanitizer 报告无未解释告警才能通过；检测器未覆盖的原子协�
 ## 每步验收记录模板
 
 每步一个独立记录，建议存为 `docs/benchmarks/hybrid-step-SXX-YYYY-MM-DD.md`。
-这是待创建的记录命名约定；原始数据保存在本轮独立 `build/acceptance/` 子目录或受控归档。
+这是后续轮次沿用的记录命名约定；原始数据保存在本轮独立 `build/acceptance/` 子目录或受控归档。
 
 | 字段 | 必填内容 |
 | --- | --- |

@@ -3,7 +3,7 @@
 本清单把[架构优化方案](LOW_LATENCY_OPTIMIZATION.md)拆为 S00 至 S10 的代码交付步骤，
 与[逐步验收文档](HYBRID_STEP_ACCEPTANCE.md)使用相同编号。编写日期为 2026 年 12 月 2 日，
 核对基线为 `1214c8519fdc01b3debfb86477a4fc73518c2601`。
-当前 S00 已完成本地预验收，见 [S00 报告](benchmarks/hybrid-step-S00-2026-12-02.md)。S01 已通过本地预验收，见 [S01 报告](benchmarks/hybrid-step-S01-2026-12-02.md)；S02 已通过本地预验收，见 [S02 报告](benchmarks/hybrid-step-S02-2026-12-02.md)；S03 已通过本地预验收，见 [S03 报告](benchmarks/hybrid-step-S03-2026-12-02.md)；S04 已通过本地组件预验收，见 [S04 报告](benchmarks/hybrid-step-S04-2026-12-02.md)；S05 已通过两平台 CI 和组件预验收，性能未验收，见 [S05 报告](benchmarks/hybrid-step-S05-2026-12-02.md)；S06 显式文件组合已通过组件预验收，见 [S06 报告](benchmarks/hybrid-step-S06-2026-12-02.md)；S07 故障恢复与生命周期已通过组件预验收，见 [S07 报告](benchmarks/hybrid-step-S07-2026-12-02.md)；S08 固定文件分片已通过组件预验收，见 [S08 报告](benchmarks/hybrid-step-S08-2026-12-02.md)；S09 经剖析决定当前不实施新增 C++ 迁移，见 [S09 报告](benchmarks/hybrid-step-S09-2026-12-02.md)；S10 待执行；后续计划名称不表示已实现或验收。
+当前执行状态与各步提交、报告见[交付状态总表](HYBRID_DELIVERY_STATUS.md)：S00–S08 完成相应范围预验收，S09 有证据地不实施新增迁移，S10 功能/资源通过但本地性能未通过；生产外部项仍待补验。
 
 已选架构保持不变：日志请求和确认使用两条 `rigtorp/SPSCQueue`，回报入口保留现有 C11 MPSC ring，
 计算池保留 C++20 有界 MPMC 锁队列。阶段 B 首版由固定 Python 写者调用现有同步文件日志，
@@ -69,7 +69,7 @@ S09 只有发现热点才实施；“未发现值得迁移的热点”需有剖�
 ## S01 批提交准入与容量记账
 
 **修改位置：** [GroupCommitJournal](../emt_gateway/journal.py)、
-[现有日志测试](../tests/test_journal.py)。拟新增 `tests/test_group_commit_capacity.py`。
+[现有日志测试](../tests/test_journal.py)。已新增 `tests/test_group_commit_capacity.py`。
 
 1. 在创建待提交对象和事件前，原子预留请求数、记录数与字节额度；预算覆盖排队、刷盘、空闲直写和未交付结果。
 2. 整个 `append_batch` 要么准入，要么拒绝；处理超大单条、批次超额、整数边界及分配异常。
@@ -82,7 +82,7 @@ S09 只有发现热点才实施；“未发现值得迁移的热点”需有剖�
 ## S02 等待期限与关闭排空
 
 **修改位置：** [journal.py](../emt_gateway/journal.py)、[恢复入口](../emt_gateway/recovery.py)。
-拟新增 `tests/test_group_commit_lifecycle.py`；恢复代码仅在发现合同缺口时修改。
+已新增 `tests/test_group_commit_lifecycle.py`；恢复代码仅在发现合同缺口时修改。
 
 1. 将调用方等待期限与后台写入生命周期分开；超时不释放仍被写者访问的载荷或日志所有权。
 2. 为可证明未写入、同步成功、部分写入/同步结果不确定定义可诊断结局；不因超时再提交一次。
@@ -96,9 +96,9 @@ S09 只有发现热点才实施；“未发现值得迁移的热点”需有剖�
 ## S03 C++20 双向 SPSC 通道
 
 **修改位置：** [CMakeLists.txt](../CMakeLists.txt)、[setup.py](../setup.py)、[MANIFEST.in](../MANIFEST.in)。
-拟新增文件如下；具体落点若调整，必须同步更新本清单。
+已新增文件如下；后续落点调整时同步更新本清单。
 
-| 拟新增路径 | 职责 |
+| 实现路径 | 职责 |
 | --- | --- |
 | `native/third_party/rigtorp/` | 锁定的上游头文件及许可证，保持与自有代码分开 |
 | `native/third_party/dependencies.json` | 上游完整 SHA、内容哈希、版本、许可证和本地补丁记录 |
@@ -110,7 +110,7 @@ S09 只有发现热点才实施；“未发现值得迁移的热点”需有剖�
 2. 保证 `P + Q + W + C <= I`，完成队列有效容量至少为 `I`；记录额度与载荷字节也受限。
 3. 载荷构造/移动/析构不依赖 Python、不动态扩容、不抛出；槽位仅在最后访问结束后回收。
 4. 原生库、扩展和测试强制 C++20。同步更新 setuptools 与 CMake 的源文件/头文件路径，sdist 包含上游头文件和许可证。
-   当前 `MANIFEST.in` 只收集原生 `.hpp/.cpp/.c`，需要显式加入所选上游 `.h`、依赖 JSON 与许可证文件。
+   `MANIFEST.in` 已包含原生 `.hpp/.cpp/.c`、上游 `.h`、依赖 JSON 与许可证；隔离 wheel 从核验后的 sdist 构建。
 
 **交付：** 原生通道与依赖清单；尚不进行 SDK 调用。
 [S03 验收](HYBRID_STEP_ACCEPTANCE.md#s03-c20-双向-spsc-通道)包含 CTest 和并发检查。
@@ -119,7 +119,7 @@ S09 只有发现热点才实施；“未发现值得迁移的热点”需有剖�
 
 **修改位置：** [python_module.cpp](../native/src/python_module.cpp)、[_native.pyi](../xuntrade_omsems/_native.pyi)。
 
-| 拟新增路径 | 职责 |
+| 实现路径 | 职责 |
 | --- | --- |
 | `native/src/journal_channel_python.cpp` | CPython 3.10 生命周期、参数验证与通道绑定 |
 | `xuntrade_omsems/journal_channel.py` | 类型化的原生通道包装；不会自动切换至 Python 队列 |
@@ -138,7 +138,7 @@ S09 只有发现热点才实施；“未发现值得迁移的热点”需有剖�
 ## S05 对照基准与构建交付
 
 **修改位置：** [wheel_smoke.py](../tools/quality/wheel_smoke.py)、[hybrid.yml](../.github/workflows/hybrid.yml)、
-[套件清单](../tools/quality/test_suites.json)。拟新增 `tools/benchmarks/journal_channel.py`、
+[套件清单](../tools/quality/test_suites.json)。已新增 `tools/benchmarks/journal_channel.py`、
 `tests/test_journal_channel_benchmark.py`，以及专用验收套件 `hybrid_journal`。
 
 1. 用相同接口、有效容量和唤醒策略比较有界锁队列与已选 SPSC；分别测纯 C++、Python 边界、同步文件日志。
@@ -174,7 +174,7 @@ S09 只有发现热点才实施；“未发现值得迁移的热点”需有剖�
 
 **修改位置：** S02/S04/S06 模块、[恢复逻辑](../emt_gateway/recovery.py)、
 [生命周期](../xuanling_tradecore/runtime/lifecycle.py)、[故障监督](../xuanling_tradecore/runtime/fault_supervisor.py)。
-拟新增 `tests/test_async_journal_recovery.py`、`tests/test_hybrid_journal_lifecycle.py`。
+已新增 `tests/test_async_journal_recovery.py`、`tests/test_hybrid_journal_lifecycle.py`。
 
 1. 在发布、写入、同步、确认、SDK 进入和返回各边界设置测试注入点，测试钩子不得成为生产绕过入口。
 2. 进程崩溃后仅依日志有效前缀、执行权和核对结果恢复，不把旧内存队列、超时或心跳缺失作为重发依据。
@@ -189,7 +189,7 @@ S09 只有发现热点才实施；“未发现值得迁移的热点”需有剖�
 **修改位置：** [多账户运行时](../xuanling_tradecore/runtime/multi_account_v1.py)、
 [多前端候选](../xuanling_tradecore/consumer/multi_frontend_runtime.py)、
 [owner IPC](../xuanling_tradecore/consumer/owner_reactor_ipc.py)、[账户路由](../xuanling_tradecore/ems/routing.py)。
-拟新增固定分片编排模块 `xuanling_tradecore/runtime/account_shards_v1.py` 与 `tests/test_account_shard_composition.py`。
+已新增固定分片编排模块 `xuanling_tradecore/runtime/account_shards_v1.py` 与 `tests/test_account_shard_composition.py`。
 
 1. 新增多实例组合，每个资金/风控一致性域唯一 owner；每个分片配置独立的 journal 身份和双向 SPSC。
 2. 保持 IPC 身份与 generation 核对，接入额度覆盖传输、owner 在途、日志等待及未交付回复。
@@ -217,7 +217,8 @@ S09 只有发现热点才实施；“未发现值得迁移的热点”需有剖�
 **修改位置：** [进程查询投影](../xuanling_tradecore/read_model/process_order_projector.py)、
 [owner 读面](../xuanling_tradecore/consumer/process_owner_read_plane.py)、
 [归档](../emt_gateway/journal_archive.py)、[分段存储](../emt_gateway/segmented_archive.py)和对应部署配置。
-拟新增混合负载验收驱动 `tools/benchmarks/hybrid_mixed_load.py`。
+已新增 `tools/benchmarks/hybrid_mixed_load.py`、独立后台 `mixed_background.py`、旧 wheel 格式交接 `hybrid_rollback.py`，并登记 `hybrid_release` 套件。
+现有查询/投影模块通过回归覆盖；本步生产代码修改集中在归档总额度，未将新文件身份日志接成完整 OMS 投影。
 
 1. 定档交易、查询、归档和发压器的 CPU/内存/I/O 预算，测量查询洪峰、快照固定与归档轮转。
 2. 只在实测收益成立时调整核绑定、NUMA、预热或唤醒策略；不复制其他主机核编号。

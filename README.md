@@ -272,6 +272,7 @@ CI 对全仓库执行 Ruff、模块边界、type-ignore 原因和敏感内容扫
 - [高并发低延迟架构优化方案：已选混合式方案 A](docs/LOW_LATENCY_OPTIMIZATION.md)
 - [方案 A 代码修改实施清单](docs/HYBRID_IMPLEMENTATION_PLAN.md)
 - [方案 A 逐步验收文档](docs/HYBRID_STEP_ACCEPTANCE.md)
+- [S00–S10 代码与预验收交付状态](docs/HYBRID_DELIVERY_STATUS.md)
 - [固定账户分片与端到端额度](docs/ACCOUNT_SHARDS_V1.md)
 - [混合负载与发布预验收配置](docs/HYBRID_RELEASE_QUALIFICATION.md)
 - [验证报告与已知问题](docs/VALIDATION.md)
