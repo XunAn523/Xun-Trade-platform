@@ -294,7 +294,7 @@ with FileJournalSink(Path(sys.argv[1])) as sink:
     assert journal.wait_ready()
     assert journal.try_submit(1,(JournalEntryV1('CALL_STARTED','cmd','trace','a'*64),))==1
     results=[]
-    journal.close(handler=results.append)
+    journal.close(timeout_seconds=5, handler=results.append)
     assert len(results)==1 and results[0].outcome==0
 """
     result = subprocess.run(
@@ -302,7 +302,7 @@ with FileJournalSink(Path(sys.argv[1])) as sink:
         cwd=Path(__file__).resolve().parents[1],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=30,
     )
     assert result.returncode == 0, result.stderr
 

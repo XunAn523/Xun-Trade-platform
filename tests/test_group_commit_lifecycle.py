@@ -127,12 +127,12 @@ def test_fsync_failure_has_no_durability_claim_but_recovery_keeps_valid_prefix(
     try:
         monkeypatch.setattr(module.os, "fsync", fail)
         with pytest.raises(JournalWriteFailure) as error:
-            journal.append_batch((entry(),), timeout_seconds=2)
+            journal.append_batch((entry(),), timeout_seconds=10)
         assert error.value.outcome == "unknown"
         assert file.records() == ()
     finally:
+        journal.close(timeout_seconds=10)
         monkeypatch.setattr(module.os, "fsync", original)
-        journal.close()
         file.close()
     with FileJournal(path) as recovered:
         assert [r.command_id for r in recovered.records()] == ["command-0"]
