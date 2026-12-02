@@ -3,7 +3,7 @@
 本文件对应[代码修改实施清单](HYBRID_IMPLEMENTATION_PLAN.md)的 S00 至 S10，
 以[架构优化方案](LOW_LATENCY_OPTIMIZATION.md)为合同依据。日期为 2026 年 12 月 2 日，
 核对基线为 `1214c8519fdc01b3debfb86477a4fc73518c2601`。
-当前 S00 已完成本地预验收，见 [S00 报告](benchmarks/hybrid-step-S00-2026-12-02.md)。S01 已通过本地预验收，见 [S01 报告](benchmarks/hybrid-step-S01-2026-12-02.md)；S02 已通过本地预验收，见 [S02 报告](benchmarks/hybrid-step-S02-2026-12-02.md)；S03 已通过本地预验收，见 [S03 报告](benchmarks/hybrid-step-S03-2026-12-02.md)；S04 至 S10 待执行；后续计划名称不表示已实现或验收。
+当前 S00 已完成本地预验收，见 [S00 报告](benchmarks/hybrid-step-S00-2026-12-02.md)。S01 已通过本地预验收，见 [S01 报告](benchmarks/hybrid-step-S01-2026-12-02.md)；S02 已通过本地预验收，见 [S02 报告](benchmarks/hybrid-step-S02-2026-12-02.md)；S03 已通过本地预验收，见 [S03 报告](benchmarks/hybrid-step-S03-2026-12-02.md)；S04 已通过本地组件预验收，见 [S04 报告](benchmarks/hybrid-step-S04-2026-12-02.md)；S05 至 S10 待执行；后续计划名称不表示已实现或验收。
 
 ## 验收状态与共同规则
 
@@ -62,11 +62,11 @@ uv run --locked --extra ci python -m tools.benchmarks.capacity_baseline --rates 
 
 ## 待新增的验收入口
 
-下表中同步批提交入口已在 S01 实现，其余仍是计划。已实现接口见 [批提交合同](GROUP_COMMIT_CONTRACT.md)，包含真实命令和输出说明。
+下表中同步批提交入口已在 S01 实现，hybrid_journal 已在 S04 登记，其余仍是计划。已实现接口见 [批提交合同](GROUP_COMMIT_CONTRACT.md)，包含真实命令和输出说明。
 
 | 新增入口 | 加入时间 | 作用 |
 | --- | --- | --- |
-| `hybrid_journal` 验收套件 | S04 开始登记，S05 完成 CI 接入 | 通道、绑定、写者；S06/S07 继续追加集成与恢复测试 |
+| `hybrid_journal` 验收套件（已登记） | S04 完成登记，S05 完成 CI 接入 | 通道、绑定、写者；S06/S07 继续追加集成与恢复测试 |
 | `tools.benchmarks.journal_channel` | S05 | 锁队列/SPSC、纯原生/跨语言/含日志的同契约对照 |
 | `tools.benchmarks.group_commit_baseline`（已实现） | S01 | 与现有逐笔基线区分，提供多个受限提交者 |
 | 固定分片测试组合 | S08 | 1/2/4 分片、热点账户、IPC 和资源守恒 |

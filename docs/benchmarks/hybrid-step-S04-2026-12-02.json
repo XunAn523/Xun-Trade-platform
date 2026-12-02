@@ -1,0 +1,1840 @@
+{
+  "runtime_commit": "6eb92661e268bb717ef01a817cd21c0ec93d2a9d",
+  "verification_fixture_commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+  "formal": {
+    "windows-core-final": {
+      "source": {
+        "commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+      },
+      "status": "passed",
+      "path": "build/acceptance/S04/windows-core-final/summary.json",
+      "sha256": "5e97090e8482ab9ed8dc4e8405d47c5f4d246c0710949d03568dceb7b9c4dd5c",
+      "counts": {
+        "passed": 282,
+        "skipped": 34
+      },
+      "skips": [
+        {
+          "nodeid": "tests/test_hybrid_compute.py::test_forked_child_rejects_inherited_pool_without_hanging",
+          "duration_seconds": 0.00018059974536299706,
+          "outcome": "skipped",
+          "reason": "Skipped: POSIX fork boundary",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+          "duration_seconds": 0.0005368001293390989,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+          "duration_seconds": 0.00045669986866414547,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+          "duration_seconds": 0.0005187999922782183,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_abnormal_holder_exit_releases_lock_but_successor_remains_disarmed",
+          "duration_seconds": 0.0003159001935273409,
+          "outcome": "skipped",
+          "reason": "Skipped: production ownership fence requires Linux",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_different_journal_generations_contend_on_the_same_stable_lock",
+          "duration_seconds": 0.0002905998844653368,
+          "outcome": "skipped",
+          "reason": "Skipped: production ownership fence requires Linux",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_holder_gets_process_bound_proof_but_never_ready_authorization",
+          "duration_seconds": 0.00027419975958764553,
+          "outcome": "skipped",
+          "reason": "Skipped: production ownership fence requires Linux",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_layout_permission_symlink_and_journal_overlap_fail_closed",
+          "duration_seconds": 0.00025170017033815384,
+          "outcome": "skipped",
+          "reason": "Skipped: production ownership fence requires Linux",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_second_process_is_rejected_without_overwriting_holder_diagnostic",
+          "duration_seconds": 0.00022540008649230003,
+          "outcome": "skipped",
+          "reason": "Skipped: production ownership fence requires Linux",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::ConsumerOmsOperationsV2Tests::test_absent_event_observer_does_not_build_discarded_projection",
+          "duration_seconds": 0.000179799972102046,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::ConsumerOmsOperationsV2Tests::test_cancel_evidence_wakeup_failure_fences_after_committed_fact",
+          "duration_seconds": 0.00018209987320005894,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::ConsumerOmsOperationsV2Tests::test_cancel_remains_pending_until_callback_and_wakes_ems_once",
+          "duration_seconds": 0.00020379992201924324,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::ConsumerOmsOperationsV2Tests::test_committed_execution_wake_is_once_and_never_changes_journal_acceptance",
+          "duration_seconds": 0.00014759995974600315,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::ConsumerOmsOperationsV2Tests::test_local_feature_flag_rejects_before_context_or_oms_and_requires_bundle_evidence",
+          "duration_seconds": 0.00020740018226206303,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::ConsumerOmsOperationsV2Tests::test_submit_cancel_read_and_audit_are_derived_from_orderbook_journal_facts",
+          "duration_seconds": 0.00019260006956756115,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::ConsumerOmsOperationsV2Tests::test_submit_trace_has_ordered_non_sensitive_admission_boundaries",
+          "duration_seconds": 0.00017369980923831463,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::test_real_oms_fact_becomes_signed_scope_prepared_route_without_native_call",
+          "duration_seconds": 0.0002267998643219471,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::test_closed_gate_fails_before_reference_allocation",
+          "duration_seconds": 0.00019289995543658733,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::test_invalid_evidence_or_expiry_never_allocates[foreign-commit]",
+          "duration_seconds": 0.00017259991727769375,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::test_invalid_evidence_or_expiry_never_allocates[expired-order]",
+          "duration_seconds": 0.00018899980932474136,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::test_invalid_evidence_or_expiry_never_allocates[expired-lease]",
+          "duration_seconds": 0.0001783999614417553,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_route_preparer_v1.py::test_failure_after_reference_commit_latches_and_never_retries",
+          "duration_seconds": 0.00016449997201561928,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_post_commit_wakeup_is_not_inline_and_single_owner_dispatches",
+          "duration_seconds": 0.00016210018657147884,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_worker_commits_disposition_to_file_backed_sink",
+          "duration_seconds": 0.00015789992175996304,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_consumer_oms_wakeup_reaches_managed_ems_owner_with_fake_native",
+          "duration_seconds": 0.00016709999181330204,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_disarmed_or_unstarted_managed_owner_rejects_before_oms_commit",
+          "duration_seconds": 0.0001610000617802143,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_unready_account_rejects_even_when_worker_gate_is_open",
+          "duration_seconds": 0.0001767999492585659,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_disposition_failure_after_fake_native_call_fences_and_never_retries",
+          "duration_seconds": 0.00017609982751309872,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_unproven_native_acceptance_records_unknown_and_fences[client-ref]",
+          "duration_seconds": 0.0002026997972279787,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_unproven_native_acceptance_records_unknown_and_fences[missing-native-id]",
+          "duration_seconds": 0.0001830998808145523,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_full_bounded_wakeup_queue_fences_before_any_native_call",
+          "duration_seconds": 0.00017120013944804668,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_real_pre_native_journals_commit_before_fake_emt_call[none]",
+          "duration_seconds": 0.0001538996584713459,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_real_pre_native_journals_commit_before_fake_emt_call[call-started]",
+          "duration_seconds": 0.00013550021685659885,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_consumer_emt_submit_worker_v1.py::test_real_pre_native_journals_commit_before_fake_emt_call[expired]",
+          "duration_seconds": 0.00013159983791410923,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux namespace Journal",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        }
+      ]
+    },
+    "windows-verified": {
+      "source": {
+        "commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+      },
+      "status": "passed",
+      "path": "build/acceptance/S04/windows-verified/summary.json",
+      "sha256": "4a437a1c9329d319fb3fd8e28f0c14d5d9cd01eac365a9669e312df5d2fe9997",
+      "counts": {
+        "passed": 34,
+        "skipped": 1
+      },
+      "skips": [
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_inherited_native_channel_rejects_use_after_fork",
+          "duration_seconds": 0.00032769981771707535,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux/POSIX fork",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[True]",
+          "duration_seconds": 0.0436553000472486,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[-1]",
+          "duration_seconds": 0.00043100002221763134,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[1208925819614629174706176]",
+          "duration_seconds": 0.0005646997597068548,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[4]",
+          "duration_seconds": 0.00036239996552467346,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[0]",
+          "duration_seconds": 0.00047799968160688877,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_payload_requires_owned_immutable_bytes",
+          "duration_seconds": 0.0003971001133322716,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_inputs_are_copied_and_multiple_journal_ranges_stay_separate",
+          "duration_seconds": 0.026211299933493137,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_async_and_sync_files_have_identical_logical_records_and_old_codec",
+          "duration_seconds": 0.02304269978776574,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_bad_inputs_and_full_capacity_do_not_publish_partial_requests",
+          "duration_seconds": 0.0007114000618457794,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_handler_failure_keeps_completion_and_credit",
+          "duration_seconds": 0.0006599000189453363,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_close_requires_completion_handling",
+          "duration_seconds": 0.0017549996264278889,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_close_releases_gil_and_timeout_retains_file_lease",
+          "duration_seconds": 0.016818900126963854,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_sink_failure_fences_and_settles_later_requests_without_writing",
+          "duration_seconds": 0.0020491001196205616,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_python_receive_allocation_failure_settles_and_fences",
+          "duration_seconds": 0.002121799858286977,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_malformed_wire_payload_cannot_reach_the_sink",
+          "duration_seconds": 0.001875199843198061,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_second_writer_cannot_claim_a_file_sink",
+          "duration_seconds": 0.0076917000114917755,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_wrong_owner_thread_cannot_publish",
+          "duration_seconds": 0.0017357999458909035,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_codec_exact_byte_boundary_and_roundtrip",
+          "duration_seconds": 0.0003026002086699009,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_explicit_shutdown_allows_normal_interpreter_exit",
+          "duration_seconds": 0.574559299973771,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_compatibility_public_exports_remain_available_on_first_import",
+          "duration_seconds": 0.7642587998416275,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_missing_native_channel_cannot_fall_back_to_python",
+          "duration_seconds": 0.1085230999160558,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_inherited_native_channel_rejects_use_after_fork",
+          "duration_seconds": 0.00032769981771707535,
+          "outcome": "skipped",
+          "reason": "Skipped: requires Linux/POSIX fork",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[None]",
+          "duration_seconds": 0.0021575000137090683,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt1]",
+          "duration_seconds": 0.0021550001110881567,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt2]",
+          "duration_seconds": 0.002736700000241399,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt3]",
+          "duration_seconds": 0.002021899912506342,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_adapter_layer_may_import_vendor_sdk_but_not_legacy_gateway",
+          "duration_seconds": 0.011325200088322163,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_distribution_or_cli_identity_drift_is_rejected",
+          "duration_seconds": 0.012494799913838506,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_emt_and_qmt_cannot_import_each_other",
+          "duration_seconds": 0.054149300092831254,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_core_cannot_bypass_adapter_contract",
+          "duration_seconds": 0.021435500122606754,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_layer_cannot_import_vendor_or_compatibility_layer",
+          "duration_seconds": 0.010286199860274792,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_identity_cli_has_no_filesystem_or_legacy_import_side_effect",
+          "duration_seconds": 0.0055858001578599215,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_allowed_only_in_compatibility_package",
+          "duration_seconds": 0.01059580035507679,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_rejected_outside_compatibility",
+          "duration_seconds": 0.004660299979150295,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_repository_satisfies_versioned_package_boundary",
+          "duration_seconds": 0.8350185002200305,
+          "outcome": "passed"
+        }
+      ]
+    },
+    "linux-native-core": {
+      "source": {
+        "commit": "6eb92661e268bb717ef01a817cd21c0ec93d2a9d",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+      },
+      "status": "passed",
+      "path": "build/acceptance/S04/linux-native-core/summary.json",
+      "sha256": "c7a73aaae414ba3f0636e8176e50fedfbbc545bf56a8f658c4e7412bade122d0",
+      "counts": {
+        "passed": 312,
+        "skipped": 4
+      },
+      "skips": [
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+          "duration_seconds": 0.00040409108623862267,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+          "duration_seconds": 0.0007595368660986423,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+          "duration_seconds": 0.000489233061671257,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_account_ownership_fence.py::AccountFenceScopeTests::test_non_linux_acquisition_is_explicitly_unsupported",
+          "duration_seconds": 0.000740803312510252,
+          "outcome": "skipped",
+          "reason": "Skipped: Linux exercises the real flock contract below",
+          "category": "platform",
+          "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+        }
+      ]
+    },
+    "linux-verified": {
+      "source": {
+        "commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+      },
+      "status": "passed",
+      "path": "build/acceptance/S04/linux-verified/summary.json",
+      "sha256": "f951ed332b1a39de980dfd0196c9788f32cc70c9cba123984d339aa0f030cddd",
+      "counts": {
+        "passed": 35
+      },
+      "skips": [],
+      "tests": [
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[True]",
+          "duration_seconds": 0.0005829930305480957,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[-1]",
+          "duration_seconds": 0.0005082138814032078,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[1208925819614629174706176]",
+          "duration_seconds": 0.0002599090803414583,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[4]",
+          "duration_seconds": 0.0003237691707909107,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[0]",
+          "duration_seconds": 0.0012077020946890116,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_native_payload_requires_owned_immutable_bytes",
+          "duration_seconds": 0.00031098490580916405,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_inputs_are_copied_and_multiple_journal_ranges_stay_separate",
+          "duration_seconds": 0.017928337212651968,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_async_and_sync_files_have_identical_logical_records_and_old_codec",
+          "duration_seconds": 0.011332276975736022,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_bad_inputs_and_full_capacity_do_not_publish_partial_requests",
+          "duration_seconds": 0.0007773151155561209,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_handler_failure_keeps_completion_and_credit",
+          "duration_seconds": 0.0005282287020236254,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_close_requires_completion_handling",
+          "duration_seconds": 0.0007938777562230825,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_close_releases_gil_and_timeout_retains_file_lease",
+          "duration_seconds": 0.007754923775792122,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_sink_failure_fences_and_settles_later_requests_without_writing",
+          "duration_seconds": 0.0009543418418616056,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_python_receive_allocation_failure_settles_and_fences",
+          "duration_seconds": 0.0007127861026674509,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_malformed_wire_payload_cannot_reach_the_sink",
+          "duration_seconds": 0.0006497111171483994,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_second_writer_cannot_claim_a_file_sink",
+          "duration_seconds": 0.009199281921610236,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_wrong_owner_thread_cannot_publish",
+          "duration_seconds": 0.002959321951493621,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_codec_exact_byte_boundary_and_roundtrip",
+          "duration_seconds": 0.00029249698854982853,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_explicit_shutdown_allows_normal_interpreter_exit",
+          "duration_seconds": 2.709246722050011,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_compatibility_public_exports_remain_available_on_first_import",
+          "duration_seconds": 2.1697966549545527,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_missing_native_channel_cannot_fall_back_to_python",
+          "duration_seconds": 0.07995158084668219,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_inherited_native_channel_rejects_use_after_fork",
+          "duration_seconds": 0.005986243020743132,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[None]",
+          "duration_seconds": 0.0029768990352749825,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt1]",
+          "duration_seconds": 0.0013005321379750967,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt2]",
+          "duration_seconds": 0.0009461829904466867,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt3]",
+          "duration_seconds": 0.0007892681751400232,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_adapter_layer_may_import_vendor_sdk_but_not_legacy_gateway",
+          "duration_seconds": 0.005130906123667955,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_distribution_or_cli_identity_drift_is_rejected",
+          "duration_seconds": 0.0017366239335387945,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_emt_and_qmt_cannot_import_each_other",
+          "duration_seconds": 0.0055480708833783865,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_core_cannot_bypass_adapter_contract",
+          "duration_seconds": 0.004547266056761146,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_layer_cannot_import_vendor_or_compatibility_layer",
+          "duration_seconds": 0.0013021950144320726,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_identity_cli_has_no_filesystem_or_legacy_import_side_effect",
+          "duration_seconds": 0.0021075806580483913,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_allowed_only_in_compatibility_package",
+          "duration_seconds": 0.0009483480826020241,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_rejected_outside_compatibility",
+          "duration_seconds": 0.001277182949706912,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_repository_satisfies_versioned_package_boundary",
+          "duration_seconds": 1.3892476670444012,
+          "outcome": "passed"
+        }
+      ]
+    },
+    "linux-journal-verified": {
+      "source": {
+        "commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+      },
+      "status": "passed",
+      "path": "build/acceptance/S04/linux-journal-verified/summary.json",
+      "sha256": "66e5b35c7aa70a2b578ae75a630bea2c53ddad7a1c94115a3a21a215c71a3949",
+      "counts": {
+        "passed": 86,
+        "skipped": 3
+      },
+      "skips": [
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+          "duration_seconds": 0.00028538494370877743,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+          "duration_seconds": 0.00039508379995822906,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+          "duration_seconds": 0.0004484299570322037,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        }
+      ],
+      "tests": [
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_append_is_recovered_with_identical_identity_and_monotonic_lsn",
+          "duration_seconds": 0.06306901178322732,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_batch_append_uses_monotonic_lsns_and_recovers_all_records",
+          "duration_seconds": 0.009769849013537169,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_crc32c_uses_castagnoli_reference_value",
+          "duration_seconds": 0.00035800784826278687,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_can_flush_ready_fifo_without_a_collection_wait",
+          "duration_seconds": 0.005411944119259715,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_can_use_a_durable_idle_direct_path",
+          "duration_seconds": 0.007766148075461388,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_prioritises_pre_native_evidence_without_dropping_outcome",
+          "duration_seconds": 0.013262609019875526,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_group_commit_returns_only_durable_records",
+          "duration_seconds": 0.11441042996011674,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_open_truncates_a_crc_corrupt_frame",
+          "duration_seconds": 0.01074308529496193,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_open_truncates_an_incomplete_tail_and_keeps_verified_prefix",
+          "duration_seconds": 0.011879103723913431,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_rejects_non_digest_and_oversized_identity_before_writing",
+          "duration_seconds": 0.002984965918585658,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_journal.py::FileJournalTests::test_timing_history_is_bounded_and_disabled_by_default",
+          "duration_seconds": 0.10396089404821396,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_inflight_requests]",
+          "duration_seconds": 0.00046883290633559227,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_inflight_records]",
+          "duration_seconds": 0.0003425292670726776,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_inflight_bytes]",
+          "duration_seconds": 0.00037184520624578,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_record_bytes]",
+          "duration_seconds": 0.000403350917622447,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[0-max_batch_size]",
+          "duration_seconds": 0.0003382759168744087,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_inflight_requests]",
+          "duration_seconds": 0.0003592558205127716,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_inflight_records]",
+          "duration_seconds": 0.0003437001723796129,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_inflight_bytes]",
+          "duration_seconds": 0.00032278173603117466,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_record_bytes]",
+          "duration_seconds": 0.0003712491597980261,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[-1-max_batch_size]",
+          "duration_seconds": 0.0004885680973529816,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_inflight_requests]",
+          "duration_seconds": 0.0003407299518585205,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_inflight_records]",
+          "duration_seconds": 0.0003230541478842497,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_inflight_bytes]",
+          "duration_seconds": 0.00030368310399353504,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_record_bytes]",
+          "duration_seconds": 0.0003050439991056919,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[True-max_batch_size]",
+          "duration_seconds": 0.000348441069945693,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_inflight_requests]",
+          "duration_seconds": 0.00041785184293985367,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_inflight_records]",
+          "duration_seconds": 0.00029339175671339035,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_inflight_bytes]",
+          "duration_seconds": 0.00029638619162142277,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_record_bytes]",
+          "duration_seconds": 0.0004103630781173706,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[18446744073709551616-max_batch_size]",
+          "duration_seconds": 0.0003458710853010416,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_inflight_requests]",
+          "duration_seconds": 0.0003405669704079628,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_inflight_records]",
+          "duration_seconds": 0.00028613070026040077,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_inflight_bytes]",
+          "duration_seconds": 0.0003434650134295225,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_record_bytes]",
+          "duration_seconds": 0.00028535909950733185,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_invalid_limits_never_start_a_writer[1.5-max_batch_size]",
+          "duration_seconds": 0.0003713599871844053,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_oversize_request_is_rejected_atomically[options0-entries0]",
+          "duration_seconds": 0.0007199922110885382,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_oversize_request_is_rejected_atomically[options1-entries1]",
+          "duration_seconds": 0.000619473634287715,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_oversize_request_is_rejected_atomically[options2-entries2]",
+          "duration_seconds": 0.0005788970738649368,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_last_credit_has_exactly_one_winner_for_the_entire_batch",
+          "duration_seconds": 0.002845653099939227,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_writing_and_direct_calls_share_capacity[False]",
+          "duration_seconds": 0.001949226250872016,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_writing_and_direct_calls_share_capacity[True]",
+          "duration_seconds": 0.0009565672371536493,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_completed_but_not_delivered_result_retains_capacity",
+          "duration_seconds": 0.0020877241622656584,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_pending_allocation_failure_releases_whole_reservation",
+          "duration_seconds": 0.000886227935552597,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_direct_and_worker_never_enter_delegate_concurrently",
+          "duration_seconds": 0.0012085966300219297,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_other_dimensions_reject_even_with_request_slots_remaining[records]",
+          "duration_seconds": 0.002181465970352292,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_other_dimensions_reject_even_with_request_slots_remaining[bytes]",
+          "duration_seconds": 0.0018565368372946978,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_capacity.py::test_byte_budget_counts_utf8_bytes_not_characters",
+          "duration_seconds": 0.00045015476644039154,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_wait_timeout_keeps_credit_until_real_completion[False]",
+          "duration_seconds": 0.011195545084774494,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_wait_timeout_keeps_credit_until_real_completion[True]",
+          "duration_seconds": 0.011152154998853803,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_close_timeout_is_not_success_and_can_be_retried[False]",
+          "duration_seconds": 0.004865085007622838,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_close_timeout_is_not_success_and_can_be_retried[True]",
+          "duration_seconds": 0.003718713764101267,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[partial]",
+          "duration_seconds": 0.0010047471150755882,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[exception]",
+          "duration_seconds": 0.0006276390049606562,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[incomplete]",
+          "duration_seconds": 0.0005883348640054464,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[base_exception]",
+          "duration_seconds": 0.0006242911331355572,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[missing_record]",
+          "duration_seconds": 0.0006649219430983067,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_first_batch_failure_settles_all_admitted_records_and_fences[wrong_identity]",
+          "duration_seconds": 0.0006012090016156435,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_failure_before_delegate_is_provably_not_written",
+          "duration_seconds": 0.0019690892659127712,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_fsync_failure_has_no_durability_claim_but_recovery_keeps_valid_prefix",
+          "duration_seconds": 0.008551684906706214,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_partial_file_write_recovers_only_the_verified_prefix",
+          "duration_seconds": 0.015276228077709675,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_close_timeout_retains_the_real_file_lease",
+          "duration_seconds": 0.0770269010681659,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_direct_failure_is_unknown_and_fences_future_requests",
+          "duration_seconds": 0.0007534970063716173,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_byte_limit_splits_flushes_without_dropping_records",
+          "duration_seconds": 0.0016389768570661545,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_priority_cannot_starve_ordinary_or_overtake_same_command[1]",
+          "duration_seconds": 0.0016689901240170002,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_priority_cannot_starve_ordinary_or_overtake_same_command[8]",
+          "duration_seconds": 0.001173713942989707,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_oldest_admission_deadline_is_not_restarted_after_slow_flush",
+          "duration_seconds": 0.011950259795412421,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[-1]",
+          "duration_seconds": 0.0006167558021843433,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[nan]",
+          "duration_seconds": 0.0005088429898023605,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[inf]",
+          "duration_seconds": 0.0004693162627518177,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[True]",
+          "duration_seconds": 0.0006271579768508673,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[1]",
+          "duration_seconds": 0.0004982389509677887,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[3601]",
+          "duration_seconds": 0.00042813061736524105,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_invalid_wait_deadlines_do_not_publish[179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624224137216]",
+          "duration_seconds": 0.0008367339614778757,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_baseline.py::test_group_commit_benchmark_reconciles_durable_records_and_credits",
+          "duration_seconds": 0.922064159065485,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_admission_rejection_never_reaches_the_journal_or_native_boundary",
+          "duration_seconds": 0.0005106017924845219,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+          "duration_seconds": 0.00028538494370877743,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_call_started_exception_is_unknown_and_same_id_is_not_called_again",
+          "duration_seconds": 0.0004205990117043257,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_batch_preserves_order_and_each_delivery_can_be_acked",
+          "duration_seconds": 0.0005761201027780771,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_creates_c5_to_c7_for_order_and_spi_paths",
+          "duration_seconds": 0.00042230216786265373,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_overflow_disarms_instead_of_silent_drop",
+          "duration_seconds": 0.00038253888487815857,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_cancel_requires_native_mapping_and_uses_its_own_callback_correlation",
+          "duration_seconds": 0.0005233122501522303,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_duplicate_order_notifications_keep_one_command_c5_to_c7_path",
+          "duration_seconds": 0.00047999899834394455,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+          "duration_seconds": 0.00039508379995822906,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_journal_failure_fails_closed_before_the_native_boundary",
+          "duration_seconds": 0.0005757967010140419,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_native_zero_return_is_a_recorded_local_rejection",
+          "duration_seconds": 0.0011963802389800549,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_order_is_durable_before_native_and_same_id_never_replays",
+          "duration_seconds": 0.00041637406684458256,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unavailable_postgres_does_not_block_command_or_callback_ack",
+          "duration_seconds": 0.030128826154395938,
+          "outcome": "passed"
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+          "duration_seconds": 0.0004484299570322037,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        }
+      ]
+    },
+    "cmake-windows": {
+      "source": {
+        "commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+      },
+      "status": "passed",
+      "path": "build/acceptance/S04/cmake-windows/summary.json",
+      "sha256": "a7180573fb58f768751d9b9d6f7503168c01eb8ce45bd822c88ea692b9f8e0c1",
+      "runs": [
+        {
+          "command": [
+            "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
+            "-S",
+            ".",
+            "-B",
+            "build/cmake",
+            "-DXUNTRADE_BUILD_PYTHON=ON"
+          ],
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 0.9839999999385327,
+          "log": "build\\acceptance\\S04\\cmake-windows\\0.log",
+          "timeout_seconds": 180
+        },
+        {
+          "command": [
+            "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
+            "--build",
+            "build/cmake",
+            "--config",
+            "Release"
+          ],
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 5.4530000002123415,
+          "log": "build\\acceptance\\S04\\cmake-windows\\1.log",
+          "timeout_seconds": 180
+        },
+        {
+          "command": [
+            "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\ctest.exe",
+            "--test-dir",
+            "build/cmake",
+            "-C",
+            "Release",
+            "--output-on-failure"
+          ],
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 0.21899999980814755,
+          "log": "build\\acceptance\\S04\\cmake-windows\\2.log",
+          "timeout_seconds": 180
+        }
+      ],
+      "ctest_log": "Internal ctest changing into directory: D:/荨安/XunTradeOMSEMS/build/cmake\nTest project D:/荨安/XunTradeOMSEMS/build/cmake\n    Start 1: xuntrade_kernel_tests\n1/2 Test #1: xuntrade_kernel_tests ............   Passed    0.06 sec\n    Start 2: xuntrade_journal_channel_tests\n2/2 Test #2: xuntrade_journal_channel_tests ...   Passed    0.10 sec\n\n100% tests passed, 0 tests failed out of 2\n\nTotal Test time (real) =   0.17 sec\n"
+    },
+    "cmake-linux": {
+      "source": {
+        "commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+      },
+      "status": "passed",
+      "path": "build/acceptance/S04/cmake-linux/summary.json",
+      "sha256": "aa52b74bab9e01d7f8d1be2d5356d5df565725e3b6b6e5cd5d53826a3f529aff",
+      "runs": [
+        {
+          "command": [
+            "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+            "-S",
+            ".",
+            "-B",
+            "build/cmake-linux",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DXUNTRADE_BUILD_PYTHON=ON"
+          ],
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 5.487825903110206,
+          "log": "build/acceptance/S04/cmake-linux/0.log",
+          "timeout_seconds": 180
+        },
+        {
+          "command": [
+            "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+            "--build",
+            "build/cmake-linux",
+            "-j",
+            "4"
+          ],
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 5.946389365941286,
+          "log": "build/acceptance/S04/cmake-linux/1.log",
+          "timeout_seconds": 180
+        },
+        {
+          "command": [
+            "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/ctest",
+            "--test-dir",
+            "build/cmake-linux",
+            "--output-on-failure"
+          ],
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 0.6993769600521773,
+          "log": "build/acceptance/S04/cmake-linux/2.log",
+          "timeout_seconds": 180
+        }
+      ],
+      "ctest_log": "Test project /mnt/d/荨安/XunTradeOMSEMS/build/cmake-linux\n    Start 1: xuntrade_kernel_tests\n1/2 Test #1: xuntrade_kernel_tests ............   Passed    0.01 sec\n    Start 2: xuntrade_journal_channel_tests\n2/2 Test #2: xuntrade_journal_channel_tests ...   Passed    0.41 sec\n\n100% tests passed out of 2\n\nTotal Test time (real) =   0.47 sec\n"
+    }
+  },
+  "diagnostic_failures": {
+    "linux": {
+      "source": {
+        "commit": "6eb92661e268bb717ef01a817cd21c0ec93d2a9d",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+      },
+      "status": "failed",
+      "counts": {
+        "passed": 34,
+        "failed": 1
+      },
+      "failed": [
+        {
+          "nodeid": "tests/test_async_journal_channel.py::test_explicit_shutdown_allows_normal_interpreter_exit",
+          "duration_seconds": 5.232687616255134,
+          "outcome": "failed"
+        }
+      ],
+      "pytest_log": "..................F................                            [100%]\n=================================== FAILURES ===================================\n____________ test_explicit_shutdown_allows_normal_interpreter_exit _____________\n\ntmp_path = PosixPath('/tmp/pytest-of-xunan/pytest-16/test_explicit_shutdown_allows_0')\n\n    def test_explicit_shutdown_allows_normal_interpreter_exit(tmp_path):\n        code = \"\"\"\n    import sys\n    from pathlib import Path\n    from xuanling_tradecore.compatibility.file_journal_sink import FileJournalSink\n    from xuanling_tradecore.persistence.async_journal_v1 import AsyncJournalV1,JournalEntryV1\n    with FileJournalSink(Path(sys.argv[1])) as sink:\n        journal=AsyncJournalV1({1:sink})\n        assert journal.wait_ready()\n        assert journal.try_submit(1,(JournalEntryV1('CALL_STARTED','cmd','trace','a'*64),))==1\n        results=[]\n        journal.close(handler=results.append)\n        assert len(results)==1 and results[0].outcome==0\n    \"\"\"\n        result = subprocess.run(\n            [sys.executable, \"-X\", \"utf8\", \"-c\", code, str(tmp_path / \"exit.emtj\")],\n            cwd=Path(__file__).resolve().parents[1],\n            capture_output=True,\n            text=True,\n            timeout=15,\n        )\n>       assert result.returncode == 0, result.stderr\nE       AssertionError: Traceback (most recent call last):\nE           File \"<string>\", line 11, in <module>\nE           File \"/mnt/d/荨安/XunTradeOMSEMS/xuanling_tradecore/persistence/async_journal_v1.py\", line 190, in close\nE             raise AsyncJournalCloseTimeout(\"writer is still active; retain sinks and retry close\")\nE         xuanling_tradecore.persistence.async_journal_v1.AsyncJournalCloseTimeout: writer is still active; retain sinks and retry close\nE         \nE         During handling of the above exception, another exception occurred:\nE         \nE         Traceback (most recent call last):\nE           File \"<string>\", line 6, in <module>\nE           File \"/mnt/d/荨安/XunTradeOMSEMS/xuanling_tradecore/compatibility/file_journal_sink.py\", line 54, in __exit__\nE             self.close()\nE           File \"/mnt/d/荨安/XunTradeOMSEMS/xuanling_tradecore/compatibility/file_journal_sink.py\", line 46, in close\nE             raise RuntimeError(\"file sink writer is active; retain the file lease\")\nE         RuntimeError: file sink writer is active; retain the file lease\nE         \nE       assert 1 == 0\nE        +  where 1 = CompletedProcess(args=['/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/bin/python', '-X', 'utf8', '-c', \"\\nimport sys\\nfrom path...ile sink writer is active; retain the file lease\")\\nRuntimeError: file sink writer is active; retain the file lease\\n').returncode\n\ntests/test_async_journal_channel.py:307: AssertionError\n1 failed, 34 passed, 10 subtests passed in 51.24s\n"
+    },
+    "windows-native-core": {
+      "source": {
+        "commit": "6eb92661e268bb717ef01a817cd21c0ec93d2a9d",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+      },
+      "status": "failed",
+      "counts": {
+        "passed": 280,
+        "skipped": 34,
+        "failed": 2
+      },
+      "failed": [
+        {
+          "nodeid": "tests/test_capacity_baseline.py::test_matrix_runs_fixed_rate_and_burst_with_accounting_and_source",
+          "duration_seconds": 56.38472029962577,
+          "outcome": "failed"
+        },
+        {
+          "nodeid": "tests/test_group_commit_lifecycle.py::test_fsync_failure_has_no_durability_claim_but_recovery_keeps_valid_prefix",
+          "duration_seconds": 5.1634372000116855,
+          "outcome": "failed"
+        }
+      ],
+      "pytest_log": "..................................s.............Timeout (0:00:15)!\nThread 0x000057e0 (most recent call first):\n  File \"C:\\Users\\94915\\AppData\\Local\\Programs\\Python\\Python310\\lib\\subprocess.py\", line 1506 in _wait\n  File \"C:\\Users\\94915\\AppData\\Local\\Programs\\Python\\Python310\\lib\\subprocess.py\", line 1209 in wait\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tools\\quality\\run_acceptance.py\", line 119 in run_bounded\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tools\\benchmarks\\capacity_baseline.py\", line 113 in run_matrix\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tests\\test_capacity_baseline.py\", line 5 in test_matrix_runs_fixed_rate_and_burst_with_accounting_and_source\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\python.py\", line 187 in pytest_pyfunc_call\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\python.py\", line 1798 in runtest\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 184 in pytest_runtest_call\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 250 in <lambda>\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 361 in from_call\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 249 in call_and_report\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 139 in runtestprotocol\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 118 in pytest_runtest_protocol\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\main.py\", line 411 in pytest_runtestloop\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\main.py\", line 387 in _main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\main.py\", line 333 in wrap_session\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\main.py\", line 380 in pytest_cmdline_main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\config\\__init__.py\", line 262 in _main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\config\\__init__.py\", line 231 in main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tools\\quality\\run_acceptance.py\", line 150 in worker\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tools\\quality\\run_acceptance.py\", line 275 in main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tools\\quality\\run_acceptance.py\", line 288 in <module>\n  File \"C:\\Users\\94915\\AppData\\Local\\Programs\\Python\\Python310\\lib\\runpy.py\", line 86 in _run_code\n  File \"C:\\Users\\94915\\AppData\\Local\\Programs\\Python\\Python310\\lib\\runpy.py\", line 196 in _run_module_as_main\nF............. [ 19%]\n...................................................................F.... [ 42%]\n..............Timeout (0:00:15)!\nThread 0x000057e0 (most recent call first):\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\emt_gateway\\journal.py\", line 356 in _write_all_locked\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\emt_gateway\\journal.py\", line 318 in append_batch\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\emt_gateway\\segmented_archive.py\", line 219 in append_batch\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tests\\test_segmented_archive.py\", line 30 in test_segments_rotate_and_explicit_retention_prunes_only_old_sealed_data\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\python.py\", line 187 in pytest_pyfunc_call\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\python.py\", line 1798 in runtest\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 184 in pytest_runtest_call\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 250 in <lambda>\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 361 in from_call\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 249 in call_and_report\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 139 in runtestprotocol\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\runner.py\", line 118 in pytest_runtest_protocol\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\main.py\", line 411 in pytest_runtestloop\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\main.py\", line 387 in _main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\main.py\", line 333 in wrap_session\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\main.py\", line 380 in pytest_cmdline_main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_execution.py\", line 147 in _multicall\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_manager.py\", line 183 in _hookexec\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\pluggy\\_caller.py\", line 197 in __call__\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\config\\__init__.py\", line 262 in _main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\.venv\\lib\\site-packages\\_pytest\\config\\__init__.py\", line 231 in main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tools\\quality\\run_acceptance.py\", line 150 in worker\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tools\\quality\\run_acceptance.py\", line 275 in main\n  File \"D:\\\\u8368\\u5b89\\XunTradeOMSEMS\\tools\\quality\\run_acceptance.py\", line 288 in <module>\n  File \"C:\\Users\\94915\\AppData\\Local\\Programs\\Python\\Python310\\lib\\runpy.py\", line 86 in _run_code\n  File \"C:\\Users\\94915\\AppData\\Local\\Programs\\Python\\Python310\\lib\\runpy.py\", line 196 in _run_module_as_main\n.....................s......s....s........................ [ 65%]\n...............sssss.....sssssssssssssssssssssssss...................... [ 87%]\n......................................                                   [100%]\n================================== FAILURES ===================================\n______ test_matrix_runs_fixed_rate_and_burst_with_accounting_and_source _______\n\ntmp_path = WindowsPath('C:/Users/94915/AppData/Local/Temp/pytest-of-94915/pytest-5054/test_matrix_runs_fixed_rate_an0')\n\n    def test_matrix_runs_fixed_rate_and_burst_with_accounting_and_source(tmp_path):\n        result = run_matrix(\n            output=tmp_path, rates=[1000], orders=3, repeats=1, allow_dirty=True, timeout_seconds=30\n        )\n>       assert result[\"status\"] == \"passed\"\nE       AssertionError: assert 'failed' == 'passed'\nE         \nE         - passed\nE         + failed\n\ntests\\test_capacity_baseline.py:8: AssertionError\n_ test_fsync_failure_has_no_durability_claim_but_recovery_keeps_valid_prefix __\n\ntmp_path = WindowsPath('C:/Users/94915/AppData/Local/Temp/pytest-of-94915/pytest-5054/test_fsync_failure_has_no_dura0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000019CA0D34EE0>\n\n    def test_fsync_failure_has_no_durability_claim_but_recovery_keeps_valid_prefix(\n        tmp_path, monkeypatch\n    ):\n        path = tmp_path / \"failed.emtj\"\n        file = FileJournal(path)\n        journal = GroupCommitJournal(file)\n        original = module.os.fsync\n    \n        def fail(fd):\n            raise OSError(\"injected fsync failure\")\n    \n        try:\n            monkeypatch.setattr(module.os, \"fsync\", fail)\n            with pytest.raises(JournalWriteFailure) as error:\n>               journal.append_batch((entry(),), timeout_seconds=2)\n\ntests\\test_group_commit_lifecycle.py:130: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <emt_gateway.journal.GroupCommitJournal object at 0x0000019CA0D374F0>\nentries = (JournalAppend(kind='CALL_STARTED', command_id='command-0', correlation_id='trace-0', payload_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'),)\ntimeout_seconds = 2\n\n    def append_batch(\n        self, entries: Sequence[JournalAppend], *, timeout_seconds: float | None = None\n    ) -> tuple[JournalRecord, ...]:\n        deadline = self._deadline(timeout_seconds)\n        if not entries:\n            return ()\n        # Restrict the container to an immutable snapshot before handing it to\n        # another thread. Do not allocate per-record Events before admission.\n        if type(entries) not in (tuple, list):\n            raise TypeError(\"group-commit entries must be a tuple or list\")\n        count = len(entries)\n        if count > self._limits[1]:\n            raise JournalCapacityError(\"record limit exceeded; request not published\")\n        entries = tuple(entries)\n        count = len(entries)\n        if count > self._limits[1]:\n            raise JournalCapacityError(\"record limit exceeded; request not published\")\n        sizes = tuple(self._entry_bytes(entry) for entry in entries)\n        byte_count = sum(sizes)\n        reservation = self._reserve(count, byte_count)\n        published = False\n        try:\n            if len(entries) == 1 and self._direct_when_idle and deadline is None:\n                direct = self._append_direct_when_idle(entries, reservation)\n                if direct is not None:\n                    return direct\n            pending = [\n                _PendingAppend(entry, Event(), reservation, size)\n                for entry, size in zip(entries, sizes)\n            ]\n            with self._condition:\n                self._ensure_open_locked()\n                # Construct before replacing: allocation failure publishes nothing.\n                self._pending = self._pending + pending\n                published = True\n                self._condition.notify()\n            # An early error must not release the other admitted records.\n            for item in pending:\n                remaining = (\n                    None if deadline is None else max(0, (deadline - perf_counter_ns()) / 1e9)\n                )\n                if not item.ready.wait(remaining):\n>                   raise JournalWaitTimeout(reservation.request_id)\nE                   emt_gateway.journal.JournalWaitTimeout: journal request 1 wait timed out; reconcile, do not resubmit\n\nemt_gateway\\journal.py:752: JournalWaitTimeout\n\nDuring handling of the above exception, another exception occurred:\n\ntmp_path = WindowsPath('C:/Users/94915/AppData/Local/Temp/pytest-of-94915/pytest-5054/test_fsync_failure_has_no_dura0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000019CA0D34EE0>\n\n    def test_fsync_failure_has_no_durability_claim_but_recovery_keeps_valid_prefix(\n        tmp_path, monkeypatch\n    ):\n        path = tmp_path / \"failed.emtj\"\n        file = FileJournal(path)\n        journal = GroupCommitJournal(file)\n        original = module.os.fsync\n    \n        def fail(fd):\n            raise OSError(\"injected fsync failure\")\n    \n        try:\n            monkeypatch.setattr(module.os, \"fsync\", fail)\n            with pytest.raises(JournalWriteFailure) as error:\n                journal.append_batch((entry(),), timeout_seconds=2)\n            assert error.value.outcome == \"unknown\"\n            assert file.records() == ()\n        finally:\n            monkeypatch.setattr(module.os, \"fsync\", original)\n>           journal.close()\n\ntests\\test_group_commit_lifecycle.py:135: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <emt_gateway.journal.GroupCommitJournal object at 0x0000019CA0D374F0>\ntimeout_seconds = 2.0\n\n    def close(self, *, timeout_seconds: float = 2.0) -> None:\n        deadline = self._deadline(timeout_seconds)\n        if deadline is None:\n            raise ValueError(\"close requires a finite timeout\")\n        with self._condition:\n            self._closed = True\n            self._condition.notify_all()\n        # Retry always joins again: admission_closed is not a stopped writer.\n        self._worker.join(timeout=max(0, (deadline - perf_counter_ns()) / 1e9))\n        if self._worker.is_alive():\n>           raise JournalFailure(\"group-commit journal worker did not stop\")\nE           emt_gateway.journal.JournalFailure: group-commit journal worker did not stop\n\nemt_gateway\\journal.py:917: JournalFailure\n=========================== short test summary info ===========================\nSKIPPED [1] tests\\test_hybrid_compute.py:245: POSIX fork boundary\nSKIPPED [1] tests\\test_gateway.py:192: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests\nSKIPPED [1] tests\\test_gateway.py:261: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests\nSKIPPED [1] tests\\test_gateway.py:350: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests\nSKIPPED [1] tests\\test_account_ownership_fence.py:187: production ownership fence requires Linux\nSKIPPED [1] tests\\test_account_ownership_fence.py:119: production ownership fence requires Linux\nSKIPPED [1] tests\\test_account_ownership_fence.py:96: production ownership fence requires Linux\nSKIPPED [1] tests\\test_account_ownership_fence.py:233: production ownership fence requires Linux\nSKIPPED [1] tests\\test_account_ownership_fence.py:157: production ownership fence requires Linux\nSKIPPED [1] tests\\test_consumer_oms_operations_v2.py:287: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_oms_operations_v2.py:248: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_oms_operations_v2.py:204: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_oms_operations_v2.py:181: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_oms_operations_v2.py:138: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_oms_operations_v2.py:87: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_oms_operations_v2.py:124: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_route_preparer_v1.py:164: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_route_preparer_v1.py:192: requires Linux namespace Journal\nSKIPPED [3] tests\\test_consumer_emt_submit_route_preparer_v1.py:206: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_route_preparer_v1.py:224: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_worker_v1.py:118: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_worker_v1.py:144: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_worker_v1.py:168: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_worker_v1.py:234: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_worker_v1.py:279: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_worker_v1.py:322: requires Linux namespace Journal\nSKIPPED [2] tests\\test_consumer_emt_submit_worker_v1.py:344: requires Linux namespace Journal\nSKIPPED [1] tests\\test_consumer_emt_submit_worker_v1.py:381: requires Linux namespace Journal\nSKIPPED [3] tests\\test_consumer_emt_submit_worker_v1.py:397: requires Linux namespace Journal\n2 failed, 280 passed, 34 skipped, 10 subtests passed in 189.82s (0:03:09)\n"
+    }
+  },
+  "capacity_followup": {
+    "source": {
+      "commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+      "working_tree_dirty": false,
+      "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+      "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+    },
+    "scope": "offline fsync component chain; independent process per trial; not live SDK/fence/network acceptance",
+    "status": "passed",
+    "expected_trials": 2,
+    "finished_trials": 2,
+    "threshold_status": "no production SLA asserted; process/accounting verification only",
+    "percentile_method": "nearest rank per trial; summary min/median/max of trial P99, not pooled P99",
+    "sample_limit": "bounded sample; not a long-duration soak or statistically established production capacity",
+    "summary": [
+      {
+        "target_rate_per_second": 1000.0,
+        "successful_trials": 1,
+        "completed": {
+          "min": 3,
+          "median": 3,
+          "max": 3
+        },
+        "rejected": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "throughput_per_second": {
+          "min": 284.9895978796774,
+          "median": 284.9895978796774,
+          "max": 284.9895978796774
+        },
+        "completion_ratio": {
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "per_trial_latency_p99_ms": {
+          "min": 9.4786,
+          "median": 9.4786,
+          "max": 9.4786
+        },
+        "per_trial_generator_p99_ms": {
+          "min": 4.5973,
+          "median": 4.5973,
+          "max": 4.5973
+        },
+        "per_trial_queue_p99_ms": {
+          "min": 2.7734,
+          "median": 2.7734,
+          "max": 2.7734
+        },
+        "trials_with_completions": 1
+      },
+      {
+        "target_rate_per_second": 0.0,
+        "successful_trials": 1,
+        "completed": {
+          "min": 3,
+          "median": 3,
+          "max": 3
+        },
+        "rejected": {
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "throughput_per_second": {
+          "min": 369.65843560550053,
+          "median": 369.65843560550053,
+          "max": 369.65843560550053
+        },
+        "completion_ratio": {
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "per_trial_latency_p99_ms": {
+          "min": 7.3093,
+          "median": 7.3093,
+          "max": 7.3093
+        },
+        "per_trial_generator_p99_ms": {
+          "min": 0.1323,
+          "median": 0.1323,
+          "max": 0.1323
+        },
+        "per_trial_queue_p99_ms": {
+          "min": 5.3648,
+          "median": 5.3648,
+          "max": 5.3648
+        },
+        "trials_with_completions": 1
+      }
+    ],
+    "trials": [
+      {
+        "status": "passed",
+        "returncode": 0,
+        "elapsed_seconds": 1.125,
+        "log": "D:\\荨安\\XunTradeOMSEMS\\build\\acceptance\\S04\\capacity-diagnostic\\trial-000-a2571ea21eb94d00ae16b9f6e170122d\\trial.log",
+        "timeout_seconds": 30.0,
+        "target_rate_per_second": 1000.0,
+        "repeat": 1,
+        "measurement": {
+          "measured_at_utc": "2026-12-02T09:55:07.129703+00:00",
+          "platform": "Windows-10-10.0.26200-SP0",
+          "python": "3.10.11",
+          "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+          "logical_cpus": 20,
+          "cpu_affinity": null,
+          "source": {
+            "commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+            "working_tree_dirty": false,
+            "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+            "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+          },
+          "composition": {
+            "schema_version": 1,
+            "name": "offline_sync_file_v1",
+            "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+            "journal": "FileJournal",
+            "durability": "os.fsync before append returns",
+            "group_commit": false,
+            "mmap": false,
+            "spsc": false,
+            "sdk": "simulated broker",
+            "production_owner_count": 0,
+            "dispatch_threads": 1,
+            "writer_threads": 0,
+            "sdk_call_thread": "offline-dispatch",
+            "journal_call_thread": "offline-dispatch",
+            "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+            "scheduler_lanes": 3,
+            "lane_pending_limit": 256,
+            "lane_inflight_limit": 256,
+            "callback_capacity": 16,
+            "input_distribution": "one synthetic account; sequential deterministic IDs",
+            "input_seed": null,
+            "clock": {
+              "implementation": "QueryPerformanceCounter()",
+              "monotonic": true,
+              "adjustable": false,
+              "resolution": 1e-07
+            },
+            "production_sla": "not specified",
+            "routing_execution": "synchronous on producer; GIL release is not async completion"
+          },
+          "native_binary_sha256": "26bd9444a9aa75e6409eb11d7337ffa93dcb82bdc9d6fd8f3638cf029d0fcc54",
+          "environment_kind": "windows",
+          "storage": {
+            "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-7gimr_4t",
+            "free_bytes": 38397272064
+          },
+          "batch_size": 32,
+          "capacity_per_lane": 256,
+          "routing_workers": 1,
+          "arrival_profile": "open-loop fixed rate",
+          "target_rate_per_second": 1000.0,
+          "scheduled_offer_window_ns": 3000000,
+          "last_scheduled_arrival_ns": 2000000,
+          "actual_offer_window_ns": 5662400,
+          "actual_offered_per_second": 353.20712065555244,
+          "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+          "backend": {
+            "engine": "cpp20",
+            "crc32c": "x86-sse4.2",
+            "api_version": 1,
+            "maximum_workers": 32,
+            "cxx_standard": 202002,
+            "maximum_batch_bytes": 67108864,
+            "maximum_compute_bytes": 268435456,
+            "maximum_compute_calls": 4,
+            "active_calls": 0,
+            "active_workers": 0,
+            "active_bytes": 0,
+            "worker_pool_threads": 0,
+            "compiler": "MSVC 194435228",
+            "mode": "native"
+          },
+          "offered": 3,
+          "completed": 3,
+          "rejected": 0,
+          "fake_broker_calls": 3,
+          "elapsed_ns": 10526700,
+          "process_cpu_ns": 0,
+          "process_lifetime_peak_rss_bytes": 46989312,
+          "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+          "completion_ratio": 1.0,
+          "rejection_ratio": 0.0,
+          "throughput_per_second": 284.9895978796774,
+          "completed_during_offer": 1,
+          "completed_during_offer_per_second": 176.60356032777622,
+          "drain_ns": 4816200,
+          "deadline_ms": null,
+          "within_deadline": null,
+          "within_deadline_ratio_of_offered": null,
+          "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+          "latency": {
+            "count": 3,
+            "p50_ns": 6358200,
+            "p95_ns": 9478600,
+            "p99_ns": 9478600,
+            "max_ns": 9478600
+          },
+          "generator_lateness": {
+            "count": 3,
+            "p50_ns": 3650200,
+            "p95_ns": 4597300,
+            "p99_ns": 4597300,
+            "max_ns": 4597300
+          },
+          "rejection_latency": {
+            "count": 0,
+            "p50_ns": 0,
+            "p95_ns": 0,
+            "p99_ns": 0,
+            "max_ns": 0
+          },
+          "queue_wait": {
+            "count": 3,
+            "p50_ns": 104800,
+            "p95_ns": 2773400,
+            "p99_ns": 2773400,
+            "max_ns": 2773400
+          },
+          "routing_and_domain_batch": {
+            "count": 1,
+            "p50_ns": 83900,
+            "p95_ns": 83900,
+            "p99_ns": 83900,
+            "max_ns": 83900
+          },
+          "journal_flush": {
+            "count": 9,
+            "p50_ns": 788000,
+            "p95_ns": 869500,
+            "p99_ns": 869500,
+            "max_ns": 869500
+          },
+          "journal_call_wait": {
+            "count": 9,
+            "p50_ns": 868100,
+            "p95_ns": 993600,
+            "p99_ns": 993600,
+            "max_ns": 993600
+          },
+          "simulated_sdk_call": {
+            "count": 3,
+            "p50_ns": 2700,
+            "p95_ns": 2700,
+            "p99_ns": 2700,
+            "max_ns": 2700
+          },
+          "gateway_c0_c7": {
+            "count": 3,
+            "p50_ns": 2559600,
+            "p95_ns": 2786200,
+            "p99_ns": 2786200,
+            "max_ns": 2786200
+          },
+          "broker_delay_us": 0,
+          "generator_delay_us": 0
+        }
+      },
+      {
+        "status": "passed",
+        "returncode": 0,
+        "elapsed_seconds": 0.7029999999795109,
+        "log": "D:\\荨安\\XunTradeOMSEMS\\build\\acceptance\\S04\\capacity-diagnostic\\trial-001-f28eaea7f3ce46d1932e380717de8b00\\trial.log",
+        "timeout_seconds": 30.0,
+        "target_rate_per_second": 0.0,
+        "repeat": 1,
+        "measurement": {
+          "measured_at_utc": "2026-12-02T09:55:07.841533+00:00",
+          "platform": "Windows-10-10.0.26200-SP0",
+          "python": "3.10.11",
+          "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+          "logical_cpus": 20,
+          "cpu_affinity": null,
+          "source": {
+            "commit": "b4c2daab285e41cb24c47d63d12d1373b0472e9a",
+            "working_tree_dirty": false,
+            "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+            "test_manifest_sha256": "902a5a7dce8d5665648c7b37b8a5eece242cec685e9c2dea4ac3cd17449c6f9b"
+          },
+          "composition": {
+            "schema_version": 1,
+            "name": "offline_sync_file_v1",
+            "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+            "journal": "FileJournal",
+            "durability": "os.fsync before append returns",
+            "group_commit": false,
+            "mmap": false,
+            "spsc": false,
+            "sdk": "simulated broker",
+            "production_owner_count": 0,
+            "dispatch_threads": 1,
+            "writer_threads": 0,
+            "sdk_call_thread": "offline-dispatch",
+            "journal_call_thread": "offline-dispatch",
+            "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+            "scheduler_lanes": 3,
+            "lane_pending_limit": 256,
+            "lane_inflight_limit": 256,
+            "callback_capacity": 16,
+            "input_distribution": "one synthetic account; sequential deterministic IDs",
+            "input_seed": null,
+            "clock": {
+              "implementation": "QueryPerformanceCounter()",
+              "monotonic": true,
+              "adjustable": false,
+              "resolution": 1e-07
+            },
+            "production_sla": "not specified",
+            "routing_execution": "synchronous on producer; GIL release is not async completion"
+          },
+          "native_binary_sha256": "26bd9444a9aa75e6409eb11d7337ffa93dcb82bdc9d6fd8f3638cf029d0fcc54",
+          "environment_kind": "windows",
+          "storage": {
+            "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-ivfxbmcn",
+            "free_bytes": 38396993536
+          },
+          "batch_size": 32,
+          "capacity_per_lane": 256,
+          "routing_workers": 1,
+          "arrival_profile": "unpaced bounded burst",
+          "target_rate_per_second": 0.0,
+          "scheduled_offer_window_ns": null,
+          "last_scheduled_arrival_ns": null,
+          "actual_offer_window_ns": 900300,
+          "actual_offered_per_second": 2221.4817283127845,
+          "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+          "backend": {
+            "engine": "cpp20",
+            "crc32c": "x86-sse4.2",
+            "api_version": 1,
+            "maximum_workers": 32,
+            "cxx_standard": 202002,
+            "maximum_batch_bytes": 67108864,
+            "maximum_compute_bytes": 268435456,
+            "maximum_compute_calls": 4,
+            "active_calls": 0,
+            "active_workers": 0,
+            "active_bytes": 0,
+            "worker_pool_threads": 0,
+            "compiler": "MSVC 194435228",
+            "mode": "native"
+          },
+          "offered": 3,
+          "completed": 3,
+          "rejected": 0,
+          "fake_broker_calls": 3,
+          "elapsed_ns": 8115600,
+          "process_cpu_ns": 0,
+          "process_lifetime_peak_rss_bytes": 47382528,
+          "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+          "completion_ratio": 1.0,
+          "rejection_ratio": 0.0,
+          "throughput_per_second": 369.65843560550053,
+          "completed_during_offer": 0,
+          "completed_during_offer_per_second": 0.0,
+          "drain_ns": 7169300,
+          "deadline_ms": null,
+          "within_deadline": null,
+          "within_deadline_ratio_of_offered": null,
+          "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+          "latency": {
+            "count": 3,
+            "p50_ns": 5476400,
+            "p95_ns": 7309300,
+            "p99_ns": 7309300,
+            "max_ns": 7309300
+          },
+          "generator_lateness": {
+            "count": 3,
+            "p50_ns": 122800,
+            "p95_ns": 132300,
+            "p99_ns": 132300,
+            "max_ns": 132300
+          },
+          "rejection_latency": {
+            "count": 0,
+            "p50_ns": 0,
+            "p95_ns": 0,
+            "p99_ns": 0,
+            "max_ns": 0
+          },
+          "queue_wait": {
+            "count": 3,
+            "p50_ns": 2934100,
+            "p95_ns": 5364800,
+            "p99_ns": 5364800,
+            "max_ns": 5364800
+          },
+          "routing_and_domain_batch": {
+            "count": 1,
+            "p50_ns": 81200,
+            "p95_ns": 81200,
+            "p99_ns": 81200,
+            "max_ns": 81200
+          },
+          "journal_flush": {
+            "count": 9,
+            "p50_ns": 791600,
+            "p95_ns": 849700,
+            "p99_ns": 849700,
+            "max_ns": 849700
+          },
+          "journal_call_wait": {
+            "count": 9,
+            "p50_ns": 838600,
+            "p95_ns": 948400,
+            "p99_ns": 948400,
+            "max_ns": 948400
+          },
+          "simulated_sdk_call": {
+            "count": 3,
+            "p50_ns": 1800,
+            "p95_ns": 3200,
+            "p99_ns": 3200,
+            "max_ns": 3200
+          },
+          "gateway_c0_c7": {
+            "count": 3,
+            "p50_ns": 2438100,
+            "p95_ns": 2805200,
+            "p99_ns": 2805200,
+            "max_ns": 2805200
+          },
+          "broker_delay_us": 0,
+          "generator_delay_us": 0
+        }
+      }
+    ]
+  }
+}
