@@ -1,0 +1,335 @@
+{
+  "implementation_commit": "8dc90da384380f2ea6c9798359bfd4d6f2c05ffe",
+  "formal": {
+    "windows": {
+      "summary": {
+        "source": {
+          "commit": "8dc90da384380f2ea6c9798359bfd4d6f2c05ffe",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "8518d92b9fe8ee84f8f73b9cf5d958cb3df91bbc19fb96ec2d9eaefb0c2e877b"
+        },
+        "runs": [
+          {
+            "command": [
+              "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
+              "-S",
+              ".",
+              "-B",
+              "build/cmake"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 0.6720000000204891,
+            "log": "build\\acceptance\\S03\\windows\\0.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
+              "--build",
+              "build/cmake",
+              "--config",
+              "Release"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 8.515999999828637,
+            "log": "build\\acceptance\\S03\\windows\\1.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\ctest.exe",
+              "--test-dir",
+              "build/cmake",
+              "-C",
+              "Release",
+              "--output-on-failure"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 0.2190000000409782,
+            "log": "build\\acceptance\\S03\\windows\\2.log",
+            "timeout_seconds": 180
+          }
+        ],
+        "status": "passed"
+      },
+      "summary_sha256": "adad3b440d6ec24da2fac41ea1efef715de41243d98a2bd989ca25e5b7ddad95",
+      "ctest_log": "Internal ctest changing into directory: D:/荨安/XunTradeOMSEMS/build/cmake\nTest project D:/荨安/XunTradeOMSEMS/build/cmake\n    Start 1: xuntrade_kernel_tests\n1/2 Test #1: xuntrade_kernel_tests ............   Passed    0.07 sec\n    Start 2: xuntrade_journal_channel_tests\n2/2 Test #2: xuntrade_journal_channel_tests ...   Passed    0.10 sec\n\n100% tests passed, 0 tests failed out of 2\n\nTotal Test time (real) =   0.17 sec\n"
+    },
+    "linux": {
+      "summary": {
+        "source": {
+          "commit": "8dc90da384380f2ea6c9798359bfd4d6f2c05ffe",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "8518d92b9fe8ee84f8f73b9cf5d958cb3df91bbc19fb96ec2d9eaefb0c2e877b"
+        },
+        "runs": [
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+              "-S",
+              ".",
+              "-B",
+              "build/cmake-linux",
+              "-DCMAKE_BUILD_TYPE=Release"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 3.1868538779672235,
+            "log": "build/acceptance/S03/linux/0.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+              "--build",
+              "build/cmake-linux",
+              "-j",
+              "4"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 4.740791559917852,
+            "log": "build/acceptance/S03/linux/1.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/ctest",
+              "--test-dir",
+              "build/cmake-linux",
+              "--output-on-failure"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 0.5218511810526252,
+            "log": "build/acceptance/S03/linux/2.log",
+            "timeout_seconds": 180
+          }
+        ],
+        "status": "passed"
+      },
+      "summary_sha256": "2c5681e156d06950a63cc49a04b83b05bec6e52a3fdf1f27726906d9d4e3ea90",
+      "ctest_log": "Test project /mnt/d/荨安/XunTradeOMSEMS/build/cmake-linux\n    Start 1: xuntrade_kernel_tests\n1/2 Test #1: xuntrade_kernel_tests ............   Passed    0.01 sec\n    Start 2: xuntrade_journal_channel_tests\n2/2 Test #2: xuntrade_journal_channel_tests ...   Passed    0.38 sec\n\n100% tests passed out of 2\n\nTotal Test time (real) =   0.42 sec\n"
+    },
+    "asan": {
+      "summary": {
+        "source": {
+          "commit": "8dc90da384380f2ea6c9798359bfd4d6f2c05ffe",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "8518d92b9fe8ee84f8f73b9cf5d958cb3df91bbc19fb96ec2d9eaefb0c2e877b"
+        },
+        "sanitizer": "address",
+        "disable_aslr": false,
+        "status": "passed",
+        "runs": [
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+              "-S",
+              "/mnt/d/荨安/XunTradeOMSEMS",
+              "-B",
+              "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/asan/build",
+              "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+              "-DXUNTRADE_BUILD_PYTHON=OFF",
+              "-DXUNTRADE_SANITIZER=address"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 7.452980668051168,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/asan/0.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+              "--build",
+              "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/asan/build",
+              "-j",
+              "4"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 7.675999439088628,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/asan/1.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/ctest",
+              "--test-dir",
+              "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/asan/build",
+              "--output-on-failure"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 0.975159261142835,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/asan/2.log",
+            "timeout_seconds": 180
+          }
+        ]
+      },
+      "summary_sha256": "344d5a189ad578a43386cb7d0bfadae3c9bc54691d47d58bab46c13a63ceb26b",
+      "ctest_log": "Test project /mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/asan/build\n    Start 1: xuntrade_kernel_tests\n1/2 Test #1: xuntrade_kernel_tests ............   Passed    0.08 sec\n    Start 2: xuntrade_journal_channel_tests\n2/2 Test #2: xuntrade_journal_channel_tests ...   Passed    0.68 sec\n\n100% tests passed out of 2\n\nTotal Test time (real) =   0.91 sec\n"
+    },
+    "tsan": {
+      "summary": {
+        "source": {
+          "commit": "8dc90da384380f2ea6c9798359bfd4d6f2c05ffe",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "8518d92b9fe8ee84f8f73b9cf5d958cb3df91bbc19fb96ec2d9eaefb0c2e877b"
+        },
+        "sanitizer": "thread",
+        "disable_aslr": true,
+        "status": "passed",
+        "runs": [
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+              "-S",
+              "/mnt/d/荨安/XunTradeOMSEMS",
+              "-B",
+              "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/tsan/build",
+              "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+              "-DXUNTRADE_BUILD_PYTHON=OFF",
+              "-DXUNTRADE_SANITIZER=thread"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 7.505064003169537,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/tsan/0.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+              "--build",
+              "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/tsan/build",
+              "-j",
+              "4"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 4.084116779034957,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/tsan/1.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "setarch",
+              "x86_64",
+              "-R",
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/ctest",
+              "--test-dir",
+              "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/tsan/build",
+              "--output-on-failure"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 1.788855137070641,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/tsan/2.log",
+            "timeout_seconds": 180
+          }
+        ]
+      },
+      "summary_sha256": "9ba253f742617f2bbfc7cd91cb643b2f91e96eeb8d4b2fd831b25b66474ee68f",
+      "ctest_log": "Test project /mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/tsan/build\n    Start 1: xuntrade_kernel_tests\n1/2 Test #1: xuntrade_kernel_tests ............   Passed    0.09 sec\n    Start 2: xuntrade_journal_channel_tests\n2/2 Test #2: xuntrade_journal_channel_tests ...   Passed    1.25 sec\n\n100% tests passed out of 2\n\nTotal Test time (real) =   1.62 sec\n"
+    }
+  },
+  "diagnostic": {
+    "diagnostic-tsan": {
+      "summary": {
+        "source": {
+          "commit": "e704d3198f8d7953e65137bba3cd59921193aea9",
+          "working_tree_dirty": true,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "8518d92b9fe8ee84f8f73b9cf5d958cb3df91bbc19fb96ec2d9eaefb0c2e877b"
+        },
+        "sanitizer": "thread",
+        "disable_aslr": false,
+        "status": "failed",
+        "runs": [
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+              "-S",
+              "/mnt/d/荨安/XunTradeOMSEMS",
+              "-B",
+              "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/diagnostic-tsan/build",
+              "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+              "-DXUNTRADE_BUILD_PYTHON=OFF",
+              "-DXUNTRADE_SANITIZER=thread"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 10.922904388979077,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/diagnostic-tsan/0.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/cmake",
+              "--build",
+              "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/diagnostic-tsan/build",
+              "-j",
+              "4"
+            ],
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 8.458804474910721,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/diagnostic-tsan/1.log",
+            "timeout_seconds": 180
+          },
+          {
+            "command": [
+              "/mnt/d/荨安/XunTradeOMSEMS/.venv-linux/lib/python3.10/site-packages/cmake/data/bin/ctest",
+              "--test-dir",
+              "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/diagnostic-tsan/build",
+              "--output-on-failure"
+            ],
+            "status": "failed",
+            "returncode": 8,
+            "elapsed_seconds": 0.5190189247950912,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/diagnostic-tsan/2.log",
+            "timeout_seconds": 180
+          }
+        ]
+      },
+      "summary_sha256": "6fc581b017425e6e831e8a72efe3822e2fe2ba1270b6aadc4e0a10031432d5b3",
+      "ctest_log": "Test project /mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S03/diagnostic-tsan/build\n    Start 1: xuntrade_kernel_tests\n1/2 Test #1: xuntrade_kernel_tests ............***Exception: SegFault  0.25 sec\n\n    Start 2: xuntrade_journal_channel_tests\n2/2 Test #2: xuntrade_journal_channel_tests ...***Failed    0.02 sec\nFATAL: ThreadSanitizer: unexpected memory mapping 0x5a7039d18000-0x5a7039d1b000\n\n\n0% tests passed, 2 tests failed out of 2\n\nTotal Test time (real) =   0.43 sec\n\nThe following tests FAILED:\n\t  1 - xuntrade_kernel_tests (SEGFAULT)\n\t  2 - xuntrade_journal_channel_tests (Failed)\nErrors while running CTest\n"
+    }
+  },
+  "dependencies": {
+    "schema_version": 1,
+    "dependencies": [
+      {
+        "name": "rigtorp/SPSCQueue",
+        "repository": "https://github.com/rigtorp/SPSCQueue",
+        "commit": "cd49c7cb430fbb298d981c1793c0d46348c4c9d5",
+        "version": "git-cd49c7cb430fbb298d981c1793c0d46348c4c9d5",
+        "license": "MIT",
+        "local_patches": [],
+        "files": [
+          {
+            "upstream_path": "include/rigtorp/SPSCQueue.h",
+            "local_path": "native/third_party/rigtorp/SPSCQueue.h",
+            "sha256": "206b58bf70d62da689a8dcd0063a3f64e09548d8357d2189e34cde6c1c1b3b2d",
+            "source_url": "https://raw.githubusercontent.com/rigtorp/SPSCQueue/cd49c7cb430fbb298d981c1793c0d46348c4c9d5/include/rigtorp/SPSCQueue.h"
+          },
+          {
+            "upstream_path": "LICENSE",
+            "local_path": "native/third_party/rigtorp/LICENSE",
+            "sha256": "21d7e737765bc0c986ee78f16a3e25ee3cb5ad424feece274b64a10654c31912",
+            "source_url": "https://raw.githubusercontent.com/rigtorp/SPSCQueue/cd49c7cb430fbb298d981c1793c0d46348c4c9d5/LICENSE"
+          }
+        ]
+      }
+    ]
+  }
+}
