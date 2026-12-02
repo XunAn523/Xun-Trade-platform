@@ -34,6 +34,21 @@ class JournalCapacityError(JournalFailure):
     """The entire request was rejected before publication or file access."""
 
 
+class JournalWaitTimeout(JournalFailure):
+    """Caller stopped waiting; the request may still become durable. Never resend."""
+
+    def __init__(self, request_id: int):
+        self.request_id = request_id
+        self.outcome = "unknown"
+        super().__init__(f"journal request {request_id} wait timed out; reconcile, do not resubmit")
+
+
+class JournalWriteFailure(JournalFailure):
+    def __init__(self, request_id: int, outcome: str):
+        self.request_id, self.outcome = request_id, outcome
+        super().__init__(f"journal request {request_id} failed ({outcome}); writer fenced")
+
+
 @dataclass(frozen=True)
 class GroupCommitCapacity:
     requests: int
@@ -592,6 +607,8 @@ class _AppendReservation:
     records: int
     bytes: int
     remaining: int
+    request_id: int
+    admitted_ns: int
     caller_done: bool = False
     released: bool = False
 
@@ -601,8 +618,10 @@ class _PendingAppend:
     entry: JournalAppend
     ready: Event
     reservation: _AppendReservation
+    byte_count: int
     record: JournalRecord | None = None
     error: BaseException | None = None
+    attempted: bool = False
 
 
 class GroupCommitJournal:
@@ -627,6 +646,7 @@ class GroupCommitJournal:
         max_inflight_records: int = 4096,
         max_inflight_bytes: int = 16 * 1024 * 1024,
         max_record_bytes: int = 64 * 1024,
+        max_batch_bytes: int = 256 * 1024,
     ) -> None:
         if type(max_batch_size) is not int or not 1 <= max_batch_size <= 1024:
             raise ValueError("max_batch_size must be in 1..1024")
@@ -639,11 +659,14 @@ class GroupCommitJournal:
             ("max_inflight_records", max_inflight_records, 1048576),
             ("max_inflight_bytes", max_inflight_bytes, 1073741824),
             ("max_record_bytes", max_record_bytes, 196608 + _HEADER.size + _COMMIT.size),
+            ("max_batch_bytes", max_batch_bytes, 1073741824),
         ):
             if type(value) is not int or not 1 <= value <= maximum:
                 raise ValueError(f"{name} must be an integer in 1..{maximum}")
         self._limits = (max_inflight_requests, max_inflight_records, max_inflight_bytes)
         self._max_record_bytes = max_record_bytes
+        self._max_batch_bytes = max_batch_bytes
+        self._next_request_id = 1
         self._usage = [0, 0, 0]
         self._peaks = [0, 0, 0]
         self._journal = journal
@@ -677,12 +700,17 @@ class GroupCommitJournal:
         command_id: str | None,
         correlation_id: str,
         payload_hash: str,
+        timeout_seconds: float | None = None,
     ) -> JournalRecord:
-        return self.append_batch((JournalAppend(kind, command_id, correlation_id, payload_hash),))[
-            0
-        ]
+        return self.append_batch(
+            (JournalAppend(kind, command_id, correlation_id, payload_hash),),
+            timeout_seconds=timeout_seconds,
+        )[0]
 
-    def append_batch(self, entries: Sequence[JournalAppend]) -> tuple[JournalRecord, ...]:
+    def append_batch(
+        self, entries: Sequence[JournalAppend], *, timeout_seconds: float | None = None
+    ) -> tuple[JournalRecord, ...]:
+        deadline = self._deadline(timeout_seconds)
         if not entries:
             return ()
         # Restrict the container to an immutable snapshot before handing it to
@@ -696,15 +724,19 @@ class GroupCommitJournal:
         count = len(entries)
         if count > self._limits[1]:
             raise JournalCapacityError("record limit exceeded; request not published")
-        byte_count = sum(self._entry_bytes(entry) for entry in entries)
+        sizes = tuple(self._entry_bytes(entry) for entry in entries)
+        byte_count = sum(sizes)
         reservation = self._reserve(count, byte_count)
         published = False
         try:
-            if len(entries) == 1 and self._direct_when_idle:
-                direct = self._append_direct_when_idle(entries)
+            if len(entries) == 1 and self._direct_when_idle and deadline is None:
+                direct = self._append_direct_when_idle(entries, reservation)
                 if direct is not None:
                     return direct
-            pending = [_PendingAppend(entry, Event(), reservation) for entry in entries]
+            pending = [
+                _PendingAppend(entry, Event(), reservation, size)
+                for entry, size in zip(entries, sizes)
+            ]
             with self._condition:
                 self._ensure_open_locked()
                 # Construct before replacing: allocation failure publishes nothing.
@@ -713,10 +745,15 @@ class GroupCommitJournal:
                 self._condition.notify()
             # An early error must not release the other admitted records.
             for item in pending:
-                item.ready.wait()
+                remaining = (
+                    None if deadline is None else max(0, (deadline - perf_counter_ns()) / 1e9)
+                )
+                if not item.ready.wait(remaining):
+                    raise JournalWaitTimeout(reservation.request_id)
             for item in pending:
                 if item.error is not None:
-                    raise JournalFailure("group-commit journal append failed") from item.error
+                    outcome = "unknown" if any(p.attempted for p in pending) else "not_written"
+                    raise JournalWriteFailure(reservation.request_id, outcome) from item.error
             return tuple(item.record for item in pending if item.record is not None)
         finally:
             with self._condition:
@@ -753,7 +790,7 @@ class GroupCommitJournal:
                 size += len(value.encode("utf-8"))
             except UnicodeEncodeError as exc:
                 raise JournalFailure("journal identity fields must be UTF-8 encodable") from exc
-        if size > self._max_record_bytes:
+        if size > min(self._max_record_bytes, self._max_batch_bytes):
             raise JournalCapacityError("record byte limit exceeded; request not published")
         if not isinstance(entry.payload_hash, str) or not _SHA256_HEX.fullmatch(entry.payload_hash):
             raise JournalFailure("payload_hash must be a lowercase SHA-256 hexadecimal digest")
@@ -775,7 +812,12 @@ class GroupCommitJournal:
             ):
                 raise JournalCapacityError("inflight capacity exhausted; request not published")
             # Reservation construction can fail without changing the counters.
-            reservation = _AppendReservation(count, byte_count, count)
+            if self._next_request_id >= 2**63:
+                raise JournalFailure("journal request identity exhausted; restart required")
+            reservation = _AppendReservation(
+                count, byte_count, count, self._next_request_id, perf_counter_ns()
+            )
+            self._next_request_id += 1
             for index, amount in enumerate(amounts):
                 self._usage[index] += amount
                 self._peaks[index] = max(self._peaks[index], self._usage[index])
@@ -798,6 +840,7 @@ class GroupCommitJournal:
     def _append_direct_when_idle(
         self,
         entries: Sequence[JournalAppend],
+        reservation: _AppendReservation,
     ) -> tuple[JournalRecord, ...] | None:
         """Avoid the worker hand-off when a low-rate journal is uncontended.
 
@@ -816,7 +859,13 @@ class GroupCommitJournal:
             self._direct_inflight = True
             self._direct_idle.clear()
         try:
-            return self._append_delegate(entries)
+            records = self._append_delegate(entries)
+            if len(records) != len(entries):
+                raise JournalFailure("group-commit journal returned an incomplete batch")
+            return records
+        except BaseException as exc:
+            self._fail_worker(exc)
+            raise JournalWriteFailure(reservation.request_id, "unknown") from exc
         finally:
             with self._condition:
                 self._direct_inflight = False
@@ -829,30 +878,63 @@ class GroupCommitJournal:
             raise JournalFailure("wrapped journal does not expose records")
         return tuple(records())
 
-    def close(self) -> None:
+    @staticmethod
+    def _deadline(timeout_seconds: float | None) -> int | None:
+        if timeout_seconds is None:
+            return None
+        if (
+            type(timeout_seconds) not in (int, float)
+            or not 0 <= timeout_seconds <= 3600
+        ):
+            raise ValueError("timeout_seconds must be finite in [0, 3600] or None")
+        return perf_counter_ns() + int(timeout_seconds * 1e9)
+
+    @property
+    def lifecycle(self) -> dict[str, object]:
         with self._condition:
-            if self._closed:
-                return
+            return {
+                "admission_closed": self._closed or self._worker_failure is not None,
+                "writer_failed": self._worker_failure is not None,
+                "worker_alive": self._worker.is_alive(),
+                "direct_inflight": self._direct_inflight,
+                "oldest_pending_age_ns": max(
+                    0, perf_counter_ns() - min(p.reservation.admitted_ns for p in self._pending)
+                )
+                if self._pending
+                else 0,
+            }
+
+    def close(self, *, timeout_seconds: float = 2.0) -> None:
+        deadline = self._deadline(timeout_seconds)
+        if deadline is None:
+            raise ValueError("close requires a finite timeout")
+        with self._condition:
             self._closed = True
             self._condition.notify_all()
-        self._worker.join(timeout=2.0)
+        # Retry always joins again: admission_closed is not a stopped writer.
+        self._worker.join(timeout=max(0, (deadline - perf_counter_ns()) / 1e9))
         if self._worker.is_alive():
             raise JournalFailure("group-commit journal worker did not stop")
-        if not self._direct_idle.wait(timeout=2.0):
+        if not self._direct_idle.wait(timeout=max(0, (deadline - perf_counter_ns()) / 1e9)):
             raise JournalFailure("group-commit journal direct append did not stop")
 
     def _run(self) -> None:
         try:
             while True:
                 with self._condition:
-                    while self._direct_inflight or (not self._pending and not self._closed):
+                    while self._direct_inflight or (
+                        not self._pending and not self._closed and self._worker_failure is None
+                    ):
                         self._condition.wait()
-                    if not self._pending and self._closed:
+                    if not self._pending and (self._closed or self._worker_failure is not None):
                         return
-                    deadline_ns = perf_counter_ns() + int(self._max_wait_seconds * 1_000_000_000)
+                    deadline_ns = min(p.reservation.admitted_ns for p in self._pending) + int(
+                        self._max_wait_seconds * 1_000_000_000
+                    )
                     while (
                         self._max_wait_seconds > 0
                         and len(self._pending) < self._max_batch_size
+                        and sum(p.byte_count for p in self._pending) < self._max_batch_bytes
                         and not self._closed
                     ):
                         remaining_ns = deadline_ns - perf_counter_ns()
@@ -882,19 +964,25 @@ class GroupCommitJournal:
                         self._worker_active = False
                         self._condition.notify_all()
         except BaseException as exc:
-            with self._condition:
-                self._worker_failure = exc
-                stranded = self._pending
-                self._pending = []
-            for item in stranded:
-                self._finish(item, error=exc)
+            self._fail_worker(exc)
+
+    def _fail_worker(self, exc: BaseException) -> None:
+        with self._condition:
+            self._worker_failure = exc
+            stranded, self._pending = self._pending, []
+            self._condition.notify_all()
+        for item in stranded:
+            self._finish(item, error=exc)
 
     def _commit(self, pending: list[_PendingAppend]) -> None:
         try:
+            for item in pending:
+                item.attempted = True
             records = self._append_delegate(tuple(item.entry for item in pending))
             if len(records) != len(pending):
                 raise JournalFailure("group-commit journal returned an incomplete batch")
         except BaseException as exc:
+            self._fail_worker(exc)
             for item in pending:
                 self._finish(item, error=exc)
             return
@@ -908,37 +996,69 @@ class GroupCommitJournal:
         native side-effect boundary. It may overtake a durable outcome record
         for a *different* command, but never an earlier record for the same
         command (that outcome cannot exist before its own CALL_STARTED).
-        Reserve one quarter of a mixed group for ordinary records so outcome
-        evidence cannot starve during sustained command admission.
+        Reserve record slots and bytes for ordinary evidence. With one slot
+        use FIFO. Never move a record ahead of its same-command predecessor.
         """
 
-        if not self._priority_kinds:
-            batch = self._pending[: self._max_batch_size]
-        else:
-            priority = [item for item in self._pending if item.entry.kind in self._priority_kinds]
-            ordinary = [
-                item for item in self._pending if item.entry.kind not in self._priority_kinds
-            ]
-            if priority and ordinary:
-                priority_limit = max(1, (self._max_batch_size * 3) // 4)
-                batch = priority[:priority_limit]
-                batch.extend(ordinary[: self._max_batch_size - len(batch)])
-            else:
-                batch = self._pending[: self._max_batch_size]
-        selected = {id(item) for item in batch}
+        batch: list[_PendingAppend] = []
+        selected: set[int] = set()
+        used_bytes = 0
+        predecessor: dict[int, int | None] = {}
+        last: dict[str, int] = {}
+        for item in self._pending:
+            key = item.entry.command_id or item.entry.correlation_id
+            predecessor[id(item)] = last.get(key)
+            last[key] = id(item)
+
+        def take(candidates, count_limit, byte_limit):
+            nonlocal used_bytes
+            for item in candidates:
+                previous = predecessor[id(item)]
+                if id(item) in selected or (previous is not None and previous not in selected):
+                    continue
+                if len(batch) >= count_limit or used_bytes + item.byte_count > byte_limit:
+                    break
+                batch.append(item)
+                selected.add(id(item))
+                used_bytes += item.byte_count
+
+        if self._priority_kinds and self._max_batch_size > 1:
+            priority = [p for p in self._pending if p.entry.kind in self._priority_kinds]
+            ordinary = [p for p in self._pending if p.entry.kind not in self._priority_kinds]
+            ordinary_head = next((p for p in ordinary if predecessor[id(p)] is None), None)
+            reserved_bytes = ordinary_head.byte_count if ordinary_head is not None else 0
+            reserved_slots = max(1, self._max_batch_size // 4) if ordinary else 0
+            take(
+                priority,
+                self._max_batch_size - reserved_slots,
+                self._max_batch_bytes - reserved_bytes,
+            )
+            take(ordinary, self._max_batch_size, self._max_batch_bytes)
+        take(self._pending, self._max_batch_size, self._max_batch_bytes)
+        if not batch:
+            raise JournalFailure("no admissible record fits the batch budget")
         self._pending = [item for item in self._pending if id(item) not in selected]
         return batch
 
     def _append_delegate(self, entries: Sequence[JournalAppend]) -> tuple[JournalRecord, ...]:
         append_batch = getattr(self._journal, "append_batch", None)
         if callable(append_batch):
-            return tuple(append_batch(entries))
-        return tuple(
-            self._journal.append(
-                kind=entry.kind,
-                command_id=entry.command_id,
-                correlation_id=entry.correlation_id,
-                payload_hash=entry.payload_hash,
+            records = tuple(append_batch(entries))
+        else:
+            records = tuple(
+                self._journal.append(
+                    kind=entry.kind,
+                    command_id=entry.command_id,
+                    correlation_id=entry.correlation_id,
+                    payload_hash=entry.payload_hash,
+                )
+                for entry in entries
             )
-            for entry in entries
-        )
+        if len(records) != len(entries) or any(
+            not isinstance(record, JournalRecord)
+            or (record.kind, record.command_id, record.correlation_id, record.payload_hash)
+            != (entry.kind, entry.command_id, entry.correlation_id, entry.payload_hash)
+            for record, entry in zip(records, entries)
+        ):
+            raise JournalFailure("journal returned invalid durable evidence")
+        return records
