@@ -7,6 +7,8 @@
 #include <new>
 #include <stdexcept>
 
+int xuntrade_register_journal_channel(PyObject* module);
+
 namespace {
 // Release the GIL only after inputs are copied/immutable. Destruction reacquires
 // it before error translation or any CPython API access, even on C++ exceptions.
@@ -226,4 +228,11 @@ PyMethodDef methods[]{
 PyModuleDef module{PyModuleDef_HEAD_INIT, "_native", "XunTradeOMSEMS C++20 kernels.", -1, methods};
 }  // namespace
 
-PyMODINIT_FUNC PyInit__native() { return PyModule_Create(&module); }
+PyMODINIT_FUNC PyInit__native() {
+    auto* result = PyModule_Create(&module);
+    if (result && xuntrade_register_journal_channel(result) < 0) {
+        Py_DECREF(result);
+        return nullptr;
+    }
+    return result;
+}

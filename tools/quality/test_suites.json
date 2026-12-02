@@ -36,6 +36,11 @@
         "tests/test_cold_aware_oms_runtime.py"
       ]
     },
+    "hybrid_journal": {
+      "backend": "native",
+      "description": "C++20 SPSC binding, fixed Python writer, FileJournal compatibility and lifecycle.",
+      "files": ["tests/test_async_journal_channel.py", "tests/test_tradecore_package_boundary.py"]
+    },
     "journal_batch": {
       "backend": "native",
       "description": "Bounded synchronous group commit, admission and compatibility with existing gateway.",

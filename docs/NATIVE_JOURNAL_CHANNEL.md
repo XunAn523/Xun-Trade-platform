@@ -2,7 +2,8 @@
 
 S03 的 `xuntrade::JournalChannel` 只管理原生内存传输，不执行日志 I/O、SDK 调用或业务核对。
 接口见 [journal_channel.hpp](../native/include/xuntrade/journal_channel.hpp)。
-Python 写者与 owner 集成属于后续 S04/S06，不能直接把本通道票据当作持久化日志记录。
+S04 已提供 Python 绑定与固定写者；交易 owner 集成属于后续 S06。
+不能直接把本通道票据当作持久化日志记录。
 
 ## 固定角色与容量
 
@@ -65,3 +66,42 @@ python -m tools.quality.run_native_sanitizers --sanitizer thread --output-dir bu
 
 最后一行的 `--disable-aslr` 只用于本机 WSL 的 TSan 地址映射兼容，借助 `setarch -R` 影响测试子进程，
 不修改宿主机 sysctl。两个 sanitizer 独立构建，原始失败与复验均保留；其耗时不用于性能结论。
+
+## S04 Python 固定写者
+
+`xuntrade_omsems.journal_channel` 强制加载原生 API v1；缺少扩展或旧扩展没有新接口时失败，不启用 Python 队列兜底。
+CPython 绑定在持有 GIL 时校验并复制 bytes，原生等待释放 GIL；成功票据的 Python 对象在发布前分配，
+避免“已入队但返回值分配失败”掩盖提交。接收对象分配失败时，该请求按 not_written 收尾；确认转换失败不 ACK。
+
+`xuanling_tradecore.persistence.async_journal_v1.AsyncJournalV1` 接受固定的 1..64 个 journal/sink 映射，
+创建一个固定 Python 写者。通用模块不导入 legacy；`compatibility.file_journal_sink.FileJournalSink`
+唯一负责同步 FileJournal 适配。没有嵌套 GroupCommit 工作线程，不改变旧日志文件格式。
+
+```python
+from pathlib import Path
+from xuanling_tradecore.compatibility.file_journal_sink import FileJournalSink
+from xuanling_tradecore.persistence.async_journal_v1 import AsyncJournalV1, JournalEntryV1
+
+with FileJournalSink(Path("isolated-test.emtj")) as sink:
+    journal = AsyncJournalV1({1: sink})
+    assert journal.wait_ready()
+    ticket = journal.try_submit(1, (JournalEntryV1("CALL_STARTED", "example", "trace", "a" * 64),))
+    results = []
+    journal.close(handler=results.append)
+    assert ticket is not None and results[0].outcome == 0
+```
+
+这是文件组件示例，不包含 SDK 执行权或交易发送。`try_submit` 返回票据仅表示发布；
+None 表示本次未准入（未准备好或容量不足），明确的输入/身份错误抛异常。
+每批 1..1024 条不可变 `JournalEntryV1`，生产者 JSON 临时缓冲受 slot_bytes/剩余字节约束；
+字段最多 4096 个字符，实际 FileJournal 可拒绝超过其 UTF-8 帧上限的记录。
+
+`drain_completions(handler, limit=64)` 在单轮预算内逐个调用 owner handler，返回后才 ACK。
+handler 抛异常则该确认保留；上层 handler 必须幂等，不能在产生副作用后依赖重复调用恢复。
+outcome 0 是同步成功，1 是尝试写入后的未知结果，2 是未调用 sink；后两者不能解锁交易执行。
+一个 sink 失败后该通道停止新准入，尚未执行的请求以 not_written 排空，不自动重启或重试。
+
+`close(timeout_seconds=2, handler=...)` 停止准入、join 写者、处理确认、完成关闭。
+不提供 handler 且仍有确认时关闭报错，调用方可以处理后重试。写者超时则保留线程、载荷、sink 和文件租约，
+之后恢复并重试关闭；适配器拒绝关闭仍被写者使用的文件。sink 资源仍归调用方所有，AsyncJournal 不擅自关闭它。
+显式关闭是解释器正常退出前的应用责任，daemon 属性不构成自动排空或崩溃持久性承诺。

@@ -1,0 +1,54 @@
+"""The only legacy import needed by the explicit async FileJournal composition."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from threading import Event, Lock, get_ident
+
+from emt_gateway.journal import FileJournal, JournalAppend
+
+from xuanling_tradecore.persistence.async_journal_v1 import JournalEntryV1, JournalWriteReceiptV1
+
+
+class FileJournalSink:
+    def __init__(self, path: Path):
+        self.path = path
+        self._file = FileJournal(path)
+        self._writer: int | None = None
+        self._stopped = Event()
+        self._guard = Lock()
+
+    def bind_writer(self) -> None:
+        with self._guard:
+            if self._writer is not None or self._stopped.is_set():
+                raise RuntimeError("file sink already claimed or closed")
+            self._writer = get_ident()
+
+    def write(self, entries: tuple[JournalEntryV1, ...]) -> JournalWriteReceiptV1:
+        if self._writer != get_ident() or self._stopped.is_set():
+            raise RuntimeError("file sink writer ownership mismatch")
+        records = self._file.append_batch(
+            tuple(
+                JournalAppend(e.kind, e.command_id, e.correlation_id, e.payload_hash)
+                for e in entries
+            )
+        )
+        return JournalWriteReceiptV1(records[0].lsn, records[-1].lsn, len(records))
+
+    def stop_writer(self) -> None:
+        if self._writer != get_ident():
+            raise RuntimeError("file sink writer ownership mismatch")
+        self._stopped.set()
+
+    def close(self) -> None:
+        with self._guard:
+            if self._writer is not None and not self._stopped.is_set():
+                raise RuntimeError("file sink writer is active; retain the file lease")
+            self._stopped.set()
+            self._file.close()
+
+    def __enter__(self) -> FileJournalSink:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()

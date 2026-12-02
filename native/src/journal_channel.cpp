@@ -136,6 +136,11 @@ struct JournalChannel::Impl {
 JournalChannel::JournalChannel(JournalChannelConfig cfg) : impl_(std::make_unique<Impl>(cfg)) {}
 JournalChannel::~JournalChannel() = default;
 
+std::uint64_t JournalChannel::next_ticket(std::uint64_t generation) const {
+    impl_->check_owner(generation);
+    return impl_->next_ticket;
+}
+
 std::optional<std::uint64_t> JournalChannel::try_submit(
     std::uint64_t generation, std::uint64_t journal, std::uint32_t records,
     std::span<const std::byte> bytes) {

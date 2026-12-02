@@ -65,6 +65,7 @@ public:
     void request_close(std::uint64_t generation);
     bool finalize_close(std::uint64_t generation);
     JournalChannelStats stats(std::uint64_t generation) const;
+    std::uint64_t next_ticket(std::uint64_t generation) const;
 
     // Writer binds once on its own thread. Take exactly one request at a time.
     void bind_writer(std::uint64_t generation);

@@ -18,6 +18,7 @@ extensions = [
             "native/src/kernels.cpp",
             "native/src/compute_budget.cpp",
             "native/src/journal_channel.cpp",
+            "native/src/journal_channel_python.cpp",
             "native/src/python_module.cpp",
         ],
         include_dirs=["native/include", "native/third_party"],
