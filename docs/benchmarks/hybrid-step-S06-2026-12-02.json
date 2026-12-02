@@ -1,0 +1,2011 @@
+{
+  "step": "S06",
+  "date": "2026-12-02",
+  "implementation_commit": "7d77f4015bd8559f5f97024595c14b067bfdc502",
+  "functional_status": "passed for explicit FileJournal fake-SDK composition",
+  "production_status": "not enabled; external SDK/PG integration and performance pending",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "python": "3.10.11",
+  "native_modules": {
+    "xuntrade_omsems._native": {
+      "file": "_native.cp310-win_amd64.pyd",
+      "sha256": "26bd9444a9aa75e6409eb11d7337ffa93dcb82bdc9d6fd8f3638cf029d0fcc54"
+    },
+    "emt_gateway._fastspi": {
+      "file": "_fastspi.cp310-win_amd64.pyd",
+      "sha256": "f9bc3ad7a0f422675cf204574f8c7b7b3f5dfe3ffec59ed1efeb1b5499aa4b47"
+    }
+  },
+  "evidence": {
+    "windows/summary.json": {
+      "sha256": "92c56fb47a6db5e41d098fbab514d31bc23c0b2f4d305f6f4fac7352eefa42df",
+      "data": {
+        "suite": "hybrid_journal",
+        "source": {
+          "commit": "7d77f4015bd8559f5f97024595c14b067bfdc502",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "3b816eba517348641f67f0d9a6e55f5bf4ec37261ee12157f1f17eac41aa9370"
+        },
+        "description": "C++20 SPSC binding, fixed Python writer, FileJournal compatibility and lifecycle.",
+        "status": "passed",
+        "runs": [
+          {
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 11.641000000061467,
+            "log": "D:\\荨安\\XunTradeOMSEMS\\build\\acceptance\\S06\\windows\\run-000-e060afa353904ea0870d7ef4b1233ed4\\pytest.log",
+            "timeout_seconds": 600,
+            "files": [
+              "tests/test_async_journal_channel.py",
+              "tests/test_tradecore_package_boundary.py",
+              "tests/test_journal_channel_benchmark.py",
+              "tests/test_async_journal_dispatch.py",
+              "tests/test_gateway.py",
+              "tests/test_execution_session_runtime.py",
+              "tests/test_consumer_execution_runtime_v1.py",
+              "tests/test_execution_scheduler.py",
+              "tests/test_account_ownership_fence.py"
+            ],
+            "details": {
+              "suite": "hybrid_journal",
+              "files": [
+                "tests/test_async_journal_channel.py",
+                "tests/test_tradecore_package_boundary.py",
+                "tests/test_journal_channel_benchmark.py",
+                "tests/test_async_journal_dispatch.py",
+                "tests/test_gateway.py",
+                "tests/test_execution_session_runtime.py",
+                "tests/test_consumer_execution_runtime_v1.py",
+                "tests/test_execution_scheduler.py",
+                "tests/test_account_ownership_fence.py"
+              ],
+              "backend": "native",
+              "environment": {
+                "platform": "Windows-10-10.0.26200-SP0",
+                "python": "3.10.11"
+              },
+              "source": {
+                "commit": "7d77f4015bd8559f5f97024595c14b067bfdc502",
+                "working_tree_dirty": false,
+                "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+                "test_manifest_sha256": "3b816eba517348641f67f0d9a6e55f5bf4ec37261ee12157f1f17eac41aa9370"
+              },
+              "pytest_exitcode": 0,
+              "counts": {
+                "passed": 119,
+                "skipped": 9
+              },
+              "skips": [
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_inherited_native_channel_rejects_use_after_fork",
+                  "duration_seconds": 0.0002841001842170954,
+                  "outcome": "skipped",
+                  "reason": "Skipped: requires Linux/POSIX fork",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+                  "duration_seconds": 0.0008638997096568346,
+                  "outcome": "skipped",
+                  "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+                  "category": "postgres",
+                  "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+                  "duration_seconds": 0.000501799862831831,
+                  "outcome": "skipped",
+                  "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+                  "category": "postgres",
+                  "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+                  "duration_seconds": 0.0005842996761202812,
+                  "outcome": "skipped",
+                  "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+                  "category": "postgres",
+                  "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_abnormal_holder_exit_releases_lock_but_successor_remains_disarmed",
+                  "duration_seconds": 0.000480900052934885,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_different_journal_generations_contend_on_the_same_stable_lock",
+                  "duration_seconds": 0.0003349999897181988,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_holder_gets_process_bound_proof_but_never_ready_authorization",
+                  "duration_seconds": 0.00030880002304911613,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_layout_permission_symlink_and_journal_overlap_fail_closed",
+                  "duration_seconds": 0.00042269984260201454,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_second_process_is_rejected_without_overwriting_holder_diagnostic",
+                  "duration_seconds": 0.00043160002678632736,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                }
+              ],
+              "tests": [
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[True]",
+                  "duration_seconds": 0.04721210012212396,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[-1]",
+                  "duration_seconds": 0.00041060009971261024,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[1208925819614629174706176]",
+                  "duration_seconds": 0.00028900010511279106,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[4]",
+                  "duration_seconds": 0.000281699700281024,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[0]",
+                  "duration_seconds": 0.0010232001077383757,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_payload_requires_owned_immutable_bytes",
+                  "duration_seconds": 0.00048310006968677044,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_inputs_are_copied_and_multiple_journal_ranges_stay_separate",
+                  "duration_seconds": 0.03221960016526282,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_async_and_sync_files_have_identical_logical_records_and_old_codec",
+                  "duration_seconds": 0.026061100186780095,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_bad_inputs_and_full_capacity_do_not_publish_partial_requests",
+                  "duration_seconds": 0.0007915000896900892,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_handler_failure_keeps_completion_and_credit",
+                  "duration_seconds": 0.0009498002473264933,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_close_requires_completion_handling",
+                  "duration_seconds": 0.002983299782499671,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_close_releases_gil_and_timeout_retains_file_lease",
+                  "duration_seconds": 0.013598799938336015,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_sink_failure_fences_and_settles_later_requests_without_writing",
+                  "duration_seconds": 0.0024027000181376934,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_python_receive_allocation_failure_settles_and_fences",
+                  "duration_seconds": 0.0022181998938322067,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_malformed_wire_payload_cannot_reach_the_sink",
+                  "duration_seconds": 0.0020032997708767653,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_second_writer_cannot_claim_a_file_sink",
+                  "duration_seconds": 0.009907700354233384,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_wrong_owner_thread_cannot_publish",
+                  "duration_seconds": 0.0022727001924067736,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_codec_exact_byte_boundary_and_roundtrip",
+                  "duration_seconds": 0.00037150015123188496,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_explicit_shutdown_allows_normal_interpreter_exit",
+                  "duration_seconds": 0.6245848999824375,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_compatibility_public_exports_remain_available_on_first_import",
+                  "duration_seconds": 0.8379847002215683,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_missing_native_channel_cannot_fall_back_to_python",
+                  "duration_seconds": 0.09398709982633591,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_inherited_native_channel_rejects_use_after_fork",
+                  "duration_seconds": 0.0002841001842170954,
+                  "outcome": "skipped",
+                  "reason": "Skipped: requires Linux/POSIX fork",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[None]",
+                  "duration_seconds": 0.0026677001733332872,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt1]",
+                  "duration_seconds": 0.0021869000047445297,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt2]",
+                  "duration_seconds": 0.0024791997857391834,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt3]",
+                  "duration_seconds": 0.002626399975270033,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_adapter_layer_may_import_vendor_sdk_but_not_legacy_gateway",
+                  "duration_seconds": 0.011427499819546938,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_distribution_or_cli_identity_drift_is_rejected",
+                  "duration_seconds": 0.014364100061357021,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_emt_and_qmt_cannot_import_each_other",
+                  "duration_seconds": 0.05693219997920096,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_core_cannot_bypass_adapter_contract",
+                  "duration_seconds": 0.02183190011419356,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_layer_cannot_import_vendor_or_compatibility_layer",
+                  "duration_seconds": 0.004099700134247541,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_identity_cli_has_no_filesystem_or_legacy_import_side_effect",
+                  "duration_seconds": 0.004455599933862686,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_allowed_only_in_compatibility_package",
+                  "duration_seconds": 0.011007899884134531,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_rejected_outside_compatibility",
+                  "duration_seconds": 0.005031300010159612,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_repository_satisfies_versioned_package_boundary",
+                  "duration_seconds": 0.8945032998453826,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-python_boundary-lock]",
+                  "duration_seconds": 0.027164099970832467,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-python_boundary-spsc]",
+                  "duration_seconds": 0.02772349980659783,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-file_journal-lock]",
+                  "duration_seconds": 0.03785269986838102,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-file_journal-spsc]",
+                  "duration_seconds": 0.045308900298550725,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-python_boundary-lock]",
+                  "duration_seconds": 0.3595790001563728,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-python_boundary-spsc]",
+                  "duration_seconds": 0.3532575003337115,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-file_journal-lock]",
+                  "duration_seconds": 0.3586686998605728,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-file_journal-spsc]",
+                  "duration_seconds": 0.36717090010643005,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs0]",
+                  "duration_seconds": 0.0007479998748749495,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs1]",
+                  "duration_seconds": 0.0004672999493777752,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs2]",
+                  "duration_seconds": 0.00046140002086758614,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs3]",
+                  "duration_seconds": 0.0004640999250113964,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs4]",
+                  "duration_seconds": 0.0005250000394880772,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_real_file_confirmation_is_required_before_single_native_call",
+                  "duration_seconds": 0.0700490998569876,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_authority_is_rechecked_after_durable_wait[fence_held-False]",
+                  "duration_seconds": 0.03880610014311969,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_authority_is_rechecked_after_durable_wait[armed-False]",
+                  "duration_seconds": 0.029318500077351928,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_authority_is_rechecked_after_durable_wait[kill_switch_clear-False]",
+                  "duration_seconds": 0.03144269995391369,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_authority_is_rechecked_after_durable_wait[reservation_valid-False]",
+                  "duration_seconds": 0.029933099867776036,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_authority_is_rechecked_after_durable_wait[epoch-2]",
+                  "duration_seconds": 0.030070500215515494,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_authority_is_rechecked_after_durable_wait[account_id-different]",
+                  "duration_seconds": 0.029290199978277087,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_deadline_expiry_during_write_does_not_send",
+                  "duration_seconds": 0.12260950007475913,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_corrupt_confirmation_cannot_unlock_execution[generation-2]",
+                  "duration_seconds": 0.011038800003007054,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_corrupt_confirmation_cannot_unlock_execution[journal-2]",
+                  "duration_seconds": 0.011150999926030636,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_corrupt_confirmation_cannot_unlock_execution[first_lsn-0]",
+                  "duration_seconds": 0.012866400182247162,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_duplicate_completion_does_not_repeat_native",
+                  "duration_seconds": 0.05249939998611808,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_early_callback_then_duplicate_is_durable_once",
+                  "duration_seconds": 0.059897299855947495,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_wrong_callback_identity_or_sequence_fences_owner[changes0]",
+                  "duration_seconds": 0.07450670027174056,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_wrong_callback_identity_or_sequence_fences_owner[changes1]",
+                  "duration_seconds": 0.05970450001768768,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_wrong_callback_identity_or_sequence_fences_owner[changes2]",
+                  "duration_seconds": 0.059536000015214086,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_wrong_callback_identity_or_sequence_fences_owner[changes3]",
+                  "duration_seconds": 0.06136510008946061,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_wrong_callback_identity_or_sequence_fences_owner[changes4]",
+                  "duration_seconds": 0.05920569971203804,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_wrong_callback_identity_or_sequence_fences_owner[changes5]",
+                  "duration_seconds": 0.060939300106838346,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_cancel_capacity_and_single_slot_publication_make_progress",
+                  "duration_seconds": 0.2565065997187048,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_two_callback_producers_use_mpsc_and_only_owner_publishes",
+                  "duration_seconds": 0.09176849969662726,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_native_outcome_is_never_retried[exception]",
+                  "duration_seconds": 0.05879009980708361,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_native_outcome_is_never_retried[zero]",
+                  "duration_seconds": 0.060509599978104234,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_native_outcome_is_never_retried[error_lookup]",
+                  "duration_seconds": 0.061559000285342336,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_native_outcome_is_never_retried[post_native_journal]",
+                  "duration_seconds": 0.06232990021817386,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_missing_pre_native_durability_fences_without_sdk",
+                  "duration_seconds": 0.029929700307548046,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_slow_sdk_and_owner_work_are_observed_and_round_stops",
+                  "duration_seconds": 0.21563019999302924,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_default_disabled_idempotency_and_owner_thread_contract",
+                  "duration_seconds": 0.014502400066703558,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_callback_overflow_prevents_subsequent_native_entry",
+                  "duration_seconds": 0.0661851002369076,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_expired_before_publication_has_no_log_or_side_effect",
+                  "duration_seconds": 0.009192700032144785,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_owner_reentrancy_becomes_unknown_without_reexecution",
+                  "duration_seconds": 0.059660800034180284,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_duplicate_broker_identity_is_ambiguous",
+                  "duration_seconds": 0.12189549999311566,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_dispatch.py::test_completion_consumer_and_callback_ingress_cannot_be_shared",
+                  "duration_seconds": 0.008618400199338794,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_admission_rejection_never_reaches_the_journal_or_native_boundary",
+                  "duration_seconds": 0.0031519997864961624,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+                  "duration_seconds": 0.0008638997096568346,
+                  "outcome": "skipped",
+                  "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+                  "category": "postgres",
+                  "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_call_started_exception_is_unknown_and_same_id_is_not_called_again",
+                  "duration_seconds": 0.0005387996789067984,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_batch_preserves_order_and_each_delivery_can_be_acked",
+                  "duration_seconds": 0.0008692999836057425,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_creates_c5_to_c7_for_order_and_spi_paths",
+                  "duration_seconds": 0.0006516000721603632,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_callback_overflow_disarms_instead_of_silent_drop",
+                  "duration_seconds": 0.0005333996377885342,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_cancel_requires_native_mapping_and_uses_its_own_callback_correlation",
+                  "duration_seconds": 0.0006037002895027399,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_duplicate_order_notifications_keep_one_command_c5_to_c7_path",
+                  "duration_seconds": 0.0007449998520314693,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+                  "duration_seconds": 0.000501799862831831,
+                  "outcome": "skipped",
+                  "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+                  "category": "postgres",
+                  "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_journal_failure_fails_closed_before_the_native_boundary",
+                  "duration_seconds": 0.0006166000384837389,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_native_zero_return_is_a_recorded_local_rejection",
+                  "duration_seconds": 0.0005169000942260027,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_order_is_durable_before_native_and_same_id_never_replays",
+                  "duration_seconds": 0.0005763000808656216,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unavailable_postgres_does_not_block_command_or_callback_ack",
+                  "duration_seconds": 1.99459969997406,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+                  "duration_seconds": 0.0005842996761202812,
+                  "outcome": "skipped",
+                  "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+                  "category": "postgres",
+                  "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+                },
+                {
+                  "nodeid": "tests/test_execution_session_runtime.py::ExecutionSessionRuntimeTests::test_callback_drain_stays_inside_the_started_runtime_composition",
+                  "duration_seconds": 0.043154599610716105,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_session_runtime.py::ExecutionSessionRuntimeTests::test_cancel_has_exact_identity_and_preempts_an_queued_new_order",
+                  "duration_seconds": 0.03941629990004003,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_session_runtime.py::ExecutionSessionRuntimeTests::test_guard_static_route_scheduler_and_single_dispatcher_form_one_chain",
+                  "duration_seconds": 0.03691889997571707,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_session_runtime.py::ExecutionSessionRuntimeTests::test_host_health_close_blocks_mutations_but_keeps_scoped_queries_available",
+                  "duration_seconds": 0.03596120001748204,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_session_runtime.py::ExecutionSessionRuntimeTests::test_rejection_and_callback_gap_never_reach_the_native_adapter",
+                  "duration_seconds": 0.031628199853003025,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_consumer_execution_runtime_v1.py::ConsumerExecutionRuntimeV1Tests::test_committed_execution_is_dispatched_once_and_gains_owned_cancel_identity",
+                  "duration_seconds": 0.0008516998495906591,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_consumer_execution_runtime_v1.py::ConsumerExecutionRuntimeV1Tests::test_generation_mismatch_fails_closed_before_native_admission",
+                  "duration_seconds": 0.0005695999134331942,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_consumer_execution_runtime_v1.py::ConsumerExecutionRuntimeV1Tests::test_uncertain_native_dispatch_is_not_requeued_and_closes_admission",
+                  "duration_seconds": 0.0004951998125761747,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_abandon_and_foreign_or_stale_tickets_fail_closed",
+                  "duration_seconds": 0.0008975001983344555,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_atomic_concurrent_ingress_never_exceeds_declared_capacity",
+                  "duration_seconds": 0.005145799834281206,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_atomic_new_order_ingress_queues_without_a_visible_reservation",
+                  "duration_seconds": 0.00065660011023283,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_atomic_new_order_rejection_has_no_reservation_or_command",
+                  "duration_seconds": 0.0005447999574244022,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_atomic_new_order_rejects_invalid_command_without_consuming_capacity",
+                  "duration_seconds": 0.0006973000708967447,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_backwards_clock_does_not_drop_queued_command",
+                  "duration_seconds": 0.0005196996498852968,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_cancel_capacity_is_reserved_and_cancel_dequeues_before_new_order",
+                  "duration_seconds": 0.0005078001413494349,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_concurrent_ingress_never_exceeds_declared_capacity",
+                  "duration_seconds": 0.0032143997959792614,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_dispatch_notification_is_coalesced_until_both_lanes_are_empty",
+                  "duration_seconds": 0.0006297996733337641,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_dispatch_wait_wakes_when_atomic_ingress_queues_command",
+                  "duration_seconds": 0.0008953998330980539,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_full_new_order_lane_returns_structured_zero_oms_rejection",
+                  "duration_seconds": 0.0005234999116510153,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_native_inflight_credit_survives_dequeue_until_explicit_release",
+                  "duration_seconds": 0.0005446998402476311,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_policy_rejects_invalid_watermarks",
+                  "duration_seconds": 0.0003640996292233467,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_queued_expiry_is_reported_as_pre_native_and_never_hidden",
+                  "duration_seconds": 0.0005318000912666321,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_size_and_duplicate_rejections_do_not_consume_capacity",
+                  "duration_seconds": 0.00038410001434385777,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_uncommitted_new_order_credit_is_returned_on_abandon",
+                  "duration_seconds": 0.0005192998796701431,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_execution_scheduler.py::ExecutionSchedulerTests::test_unqueued_expiry_consumes_reservation_without_native_dispatch",
+                  "duration_seconds": 0.0004173999186605215,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::AccountFenceScopeTests::test_hash_is_stable_scoped_and_delimiter_unambiguous",
+                  "duration_seconds": 0.0004866998642683029,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::AccountFenceScopeTests::test_non_linux_acquisition_is_explicitly_unsupported",
+                  "duration_seconds": 0.004614999983459711,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::AccountFenceScopeTests::test_noncanonical_scope_values_are_rejected",
+                  "duration_seconds": 0.0006969000678509474,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_abnormal_holder_exit_releases_lock_but_successor_remains_disarmed",
+                  "duration_seconds": 0.000480900052934885,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_different_journal_generations_contend_on_the_same_stable_lock",
+                  "duration_seconds": 0.0003349999897181988,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_holder_gets_process_bound_proof_but_never_ready_authorization",
+                  "duration_seconds": 0.00030880002304911613,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_layout_permission_symlink_and_journal_overlap_fail_closed",
+                  "duration_seconds": 0.00042269984260201454,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_account_ownership_fence.py::LinuxAccountOwnershipFenceTests::test_second_process_is_rejected_without_overwriting_holder_diagnostic",
+                  "duration_seconds": 0.00043160002678632736,
+                  "outcome": "skipped",
+                  "reason": "Skipped: production ownership fence requires Linux",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                }
+              ],
+              "unclassified_skips": 0
+            }
+          }
+        ]
+      }
+    },
+    "normal.json": {
+      "sha256": "dc2e87f5d8ab1b180afa3d96df9bdb93310b21d3ad5877bb64d10386cca0b420",
+      "data": {
+        "source": {
+          "commit": "7d77f4015bd8559f5f97024595c14b067bfdc502",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "3b816eba517348641f67f0d9a6e55f5bf4ec37261ee12157f1f17eac41aa9370"
+        },
+        "backend": {
+          "engine": "cpp20",
+          "crc32c": "x86-sse4.2",
+          "api_version": 1,
+          "maximum_workers": 32,
+          "cxx_standard": 202002,
+          "maximum_batch_bytes": 67108864,
+          "maximum_compute_bytes": 268435456,
+          "maximum_compute_calls": 4,
+          "active_calls": 0,
+          "active_workers": 0,
+          "active_bytes": 0,
+          "worker_pool_threads": 0,
+          "compiler": "MSVC 194435228",
+          "mode": "native"
+        },
+        "storage": {
+          "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\async-owner-arsn6ihu",
+          "free_bytes": 37570539520
+        },
+        "composition": "explicit_async_file_fake_sdk_v1",
+        "load": "finite burst; no steady-state capacity claim",
+        "orders": 32,
+        "sdk_delay_us": 0,
+        "owner_delay_us": 0,
+        "offered": 32,
+        "completed": 32,
+        "rejected": 0,
+        "failed": 0,
+        "unresolved": 0,
+        "elapsed_ns": 164450000,
+        "cpu_ns": 0,
+        "completion_from_burst": {
+          "count": 32,
+          "p50_ns": 88473800,
+          "p95_ns": 149129800,
+          "p99_ns": 149130600,
+          "p99.9_ns": 149130600,
+          "max_ns": 149130600
+        },
+        "sdk_service": {
+          "count": 32,
+          "p50_ns": 8100,
+          "p95_ns": 22000,
+          "p99_ns": 29000,
+          "p99.9_ns": 29000,
+          "max_ns": 29000
+        },
+        "sink_service": {
+          "count": 96,
+          "p50_ns": 505000,
+          "p95_ns": 1003600,
+          "p99_ns": 1309100,
+          "p99.9_ns": 1309100,
+          "max_ns": 1309100
+        },
+        "process_lifetime_peak_rss_bytes": 47464448,
+        "owner": {
+          "rounds": 11,
+          "max_round_ns": 471500,
+          "max_native_ns": 45200,
+          "budget_overruns": 0,
+          "max_queue_age_ns": 103014200,
+          "max_callback_age_ns": 16199400,
+          "duplicate_callbacks": 0,
+          "ignored_completions": 0,
+          "native_calls": 32,
+          "durable_callbacks": 32,
+          "max_journal_wait_ns": 16354900,
+          "enabled": true,
+          "closed_reason": null,
+          "retained_commands": 32,
+          "pending_journals": 0,
+          "callback_work": 0,
+          "journal": {
+            "inflight": 0,
+            "records": 0,
+            "bytes": 0,
+            "preparing": 0,
+            "queued": 0,
+            "writing": 0,
+            "completed": 0,
+            "peak_inflight": 12,
+            "peak_records": 12,
+            "peak_bytes": 1428,
+            "arena_bytes": 8192,
+            "closing": false,
+            "writer_stopped": false,
+            "closed": false,
+            "ready": true,
+            "failed": false,
+            "failure": null,
+            "writer_alive": true
+          },
+          "oldest_pending_ns": 0
+        },
+        "command_records": 64,
+        "event_records": 32,
+        "owner_threads": 1,
+        "writer_threads": 1,
+        "threads_disjoint": true,
+        "raw_completion_ns": [
+          41918500,
+          41919600,
+          41920300,
+          41921100,
+          57153500,
+          57154600,
+          57155400,
+          57156100,
+          73604500,
+          73605600,
+          73606400,
+          73607300,
+          88471200,
+          88472200,
+          88472900,
+          88473800,
+          103567100,
+          103568300,
+          103570700,
+          103571400,
+          118616800,
+          118617600,
+          118618400,
+          118619100,
+          133750900,
+          133752500,
+          133753500,
+          133754200,
+          149127700,
+          149129000,
+          149129800,
+          149130600
+        ],
+        "raw_sink_ns": [
+          1044300,
+          929700,
+          986300,
+          952300,
+          1083300,
+          635400,
+          543900,
+          495400,
+          572700,
+          463200,
+          479000,
+          505000,
+          1010800,
+          961900,
+          987700,
+          1309100,
+          968900,
+          951200,
+          459200,
+          463200,
+          564000,
+          486400,
+          508100,
+          465700,
+          997200,
+          546600,
+          487100,
+          477700,
+          463500,
+          478000,
+          829500,
+          465300,
+          549700,
+          550800,
+          530500,
+          470000,
+          981500,
+          934900,
+          482800,
+          954400,
+          477800,
+          474200,
+          580700,
+          492500,
+          759500,
+          462500,
+          531700,
+          514700,
+          473400,
+          524800,
+          463300,
+          515000,
+          453100,
+          457000,
+          481600,
+          493300,
+          511000,
+          452000,
+          440600,
+          473600,
+          481200,
+          456700,
+          481400,
+          620500,
+          403400,
+          445200,
+          478200,
+          497600,
+          941300,
+          436400,
+          979900,
+          520300,
+          928800,
+          487000,
+          1003600,
+          929800,
+          992700,
+          566400,
+          509300,
+          476300,
+          554700,
+          489000,
+          475600,
+          480500,
+          467000,
+          486300,
+          531900,
+          458700,
+          638000,
+          467900,
+          531600,
+          464500,
+          471400,
+          606100,
+          463800,
+          602500
+        ],
+        "raw_sdk_ns": [
+          29000,
+          9900,
+          7800,
+          7400,
+          21400,
+          8200,
+          6900,
+          9700,
+          20100,
+          8700,
+          7300,
+          6500,
+          19600,
+          8100,
+          6600,
+          6500,
+          22000,
+          8600,
+          7400,
+          7300,
+          21100,
+          9300,
+          8200,
+          8200,
+          20900,
+          8100,
+          6900,
+          6600,
+          20400,
+          8000,
+          7000,
+          6600
+        ]
+      }
+    },
+    "slow.json": {
+      "sha256": "5d5904243af5445e562f2c0c8f7431ba35814f485adb068b1c2d69219a17cd35",
+      "data": {
+        "source": {
+          "commit": "7d77f4015bd8559f5f97024595c14b067bfdc502",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "3b816eba517348641f67f0d9a6e55f5bf4ec37261ee12157f1f17eac41aa9370"
+        },
+        "backend": {
+          "engine": "cpp20",
+          "crc32c": "x86-sse4.2",
+          "api_version": 1,
+          "maximum_workers": 32,
+          "cxx_standard": 202002,
+          "maximum_batch_bytes": 67108864,
+          "maximum_compute_bytes": 268435456,
+          "maximum_compute_calls": 4,
+          "active_calls": 0,
+          "active_workers": 0,
+          "active_bytes": 0,
+          "worker_pool_threads": 0,
+          "compiler": "MSVC 194435228",
+          "mode": "native"
+        },
+        "storage": {
+          "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\async-owner-ypsluu_5",
+          "free_bytes": 37569003520
+        },
+        "composition": "explicit_async_file_fake_sdk_v1",
+        "load": "finite burst; no steady-state capacity claim",
+        "orders": 32,
+        "sdk_delay_us": 2000,
+        "owner_delay_us": 1000,
+        "offered": 32,
+        "completed": 32,
+        "rejected": 0,
+        "failed": 0,
+        "unresolved": 0,
+        "elapsed_ns": 1552726700,
+        "cpu_ns": 15625000,
+        "completion_from_burst": {
+          "count": 32,
+          "p50_ns": 831152200,
+          "p95_ns": 1507398200,
+          "p99_ns": 1537692200,
+          "p99.9_ns": 1537692200,
+          "max_ns": 1537692200
+        },
+        "sdk_service": {
+          "count": 32,
+          "p50_ns": 15102900,
+          "p95_ns": 15864800,
+          "p99_ns": 16218100,
+          "p99.9_ns": 16218100,
+          "max_ns": 16218100
+        },
+        "sink_service": {
+          "count": 96,
+          "p50_ns": 582900,
+          "p95_ns": 1485300,
+          "p99_ns": 1942900,
+          "p99.9_ns": 1942900,
+          "max_ns": 1942900
+        },
+        "process_lifetime_peak_rss_bytes": 47542272,
+        "owner": {
+          "rounds": 35,
+          "max_round_ns": 16574800,
+          "max_native_ns": 16246300,
+          "budget_overruns": 32,
+          "max_queue_age_ns": 307168000,
+          "max_callback_age_ns": 32174700,
+          "duplicate_callbacks": 0,
+          "ignored_completions": 0,
+          "native_calls": 32,
+          "durable_callbacks": 32,
+          "max_journal_wait_ns": 47538200,
+          "enabled": true,
+          "closed_reason": null,
+          "retained_commands": 32,
+          "pending_journals": 0,
+          "callback_work": 0,
+          "journal": {
+            "inflight": 0,
+            "records": 0,
+            "bytes": 0,
+            "preparing": 0,
+            "queued": 0,
+            "writing": 0,
+            "completed": 0,
+            "peak_inflight": 6,
+            "peak_records": 6,
+            "peak_bytes": 704,
+            "arena_bytes": 8192,
+            "closing": false,
+            "writer_stopped": false,
+            "closed": false,
+            "ready": true,
+            "failed": false,
+            "failure": null,
+            "writer_alive": true
+          },
+          "oldest_pending_ns": 0
+        },
+        "command_records": 64,
+        "event_records": 32,
+        "owner_threads": 1,
+        "writer_threads": 1,
+        "threads_disjoint": true,
+        "raw_completion_ns": [
+          138546300,
+          184371500,
+          231197300,
+          277513700,
+          322479800,
+          368499300,
+          414689800,
+          460489800,
+          507600900,
+          554304900,
+          600321000,
+          647226000,
+          692972100,
+          738510900,
+          784444700,
+          831152200,
+          876250200,
+          922276700,
+          968557800,
+          1014867600,
+          1061845400,
+          1108609100,
+          1154761000,
+          1201971100,
+          1247916200,
+          1293838500,
+          1338951000,
+          1385135300,
+          1430988700,
+          1476532700,
+          1507398200,
+          1537692200
+        ],
+        "raw_sink_ns": [
+          1286600,
+          1694600,
+          1055300,
+          1142500,
+          1267500,
+          1669900,
+          542000,
+          476100,
+          851300,
+          1485300,
+          989000,
+          527600,
+          1003900,
+          471900,
+          604200,
+          483900,
+          502500,
+          489500,
+          1034600,
+          480300,
+          1004500,
+          454200,
+          498400,
+          468000,
+          477900,
+          480200,
+          498200,
+          434400,
+          482000,
+          475900,
+          475800,
+          985800,
+          582900,
+          510200,
+          999200,
+          516800,
+          1942900,
+          495300,
+          972700,
+          468600,
+          691600,
+          496700,
+          498900,
+          571600,
+          733000,
+          677200,
+          716000,
+          557600,
+          641300,
+          474500,
+          767900,
+          479700,
+          677100,
+          512000,
+          655300,
+          489700,
+          683200,
+          489900,
+          582600,
+          517500,
+          610800,
+          498500,
+          747700,
+          582400,
+          594000,
+          488000,
+          885700,
+          579600,
+          768100,
+          620700,
+          810300,
+          549300,
+          733100,
+          510100,
+          640400,
+          637400,
+          706600,
+          493200,
+          561000,
+          456100,
+          653100,
+          933100,
+          604300,
+          547700,
+          680200,
+          546700,
+          774400,
+          633100,
+          707200,
+          1869600,
+          693000,
+          546300,
+          717800,
+          550900,
+          616200,
+          463600
+        ],
+        "raw_sdk_ns": [
+          14955800,
+          14829000,
+          15102900,
+          14950700,
+          15080900,
+          15346100,
+          14721500,
+          14960000,
+          15117100,
+          15308500,
+          14827100,
+          15683600,
+          15308200,
+          16218100,
+          15281400,
+          15322900,
+          14969000,
+          15036400,
+          14529300,
+          14921800,
+          15330600,
+          15167400,
+          15391000,
+          15701000,
+          15172100,
+          15864800,
+          14944400,
+          15176100,
+          15071000,
+          15477800,
+          14907700,
+          15022200
+        ]
+      }
+    },
+    "ci-jobs.json": {
+      "sha256": "13f0869f754060556532566929861fd02436a9da27e43f04075c524f49bb7076",
+      "data": {
+        "total_count": 4,
+        "jobs": [
+          {
+            "id": 143403971872,
+            "run_id": 46865014741,
+            "workflow_name": "Hybrid compute and OMS regression",
+            "head_branch": "main",
+            "run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/runs/46865014741",
+            "run_attempt": 1,
+            "node_id": "CR_kwDOV4NrVs8AAAAhY4r1IA",
+            "head_sha": "7d77f4015bd8559f5f97024595c14b067bfdc502",
+            "url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/jobs/143403971872",
+            "html_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/46865014741/job/143403971872",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-02T10:49:15Z",
+            "started_at": "2026-12-02T10:49:18Z",
+            "completed_at": "2026-12-02T10:49:53Z",
+            "name": "sanitizers (address)",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1,
+                "started_at": "2026-12-02T10:49:19Z",
+                "completed_at": "2026-12-02T10:49:20Z"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2,
+                "started_at": "2026-12-02T10:49:20Z",
+                "completed_at": "2026-12-02T10:49:22Z"
+              },
+              {
+                "name": "Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3,
+                "started_at": "2026-12-02T10:49:22Z",
+                "completed_at": "2026-12-02T10:49:28Z"
+              },
+              {
+                "name": "Run python -m tools.quality.run_native_sanitizers --sanitizer address --disable-aslr --output-dir build/acceptance/sanitizer-address",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4,
+                "started_at": "2026-12-02T10:49:28Z",
+                "completed_at": "2026-12-02T10:49:49Z"
+              },
+              {
+                "name": "Run actions/upload-artifact@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5,
+                "started_at": "2026-12-02T10:49:49Z",
+                "completed_at": "2026-12-02T10:49:50Z"
+              },
+              {
+                "name": "Post Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9,
+                "started_at": "2026-12-02T10:49:50Z",
+                "completed_at": "2026-12-02T10:49:50Z"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10,
+                "started_at": "2026-12-02T10:49:50Z",
+                "completed_at": "2026-12-02T10:49:50Z"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11,
+                "started_at": "2026-12-02T10:49:50Z",
+                "completed_at": "2026-12-02T10:49:50Z"
+              }
+            ],
+            "check_run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/check-runs/143403971872",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "runner_id": 1000000892,
+            "runner_name": "GitHub Actions 1000000892",
+            "runner_group_id": 0,
+            "runner_group_name": "GitHub Actions"
+          },
+          {
+            "id": 143403972367,
+            "run_id": 46865014741,
+            "workflow_name": "Hybrid compute and OMS regression",
+            "head_branch": "main",
+            "run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/runs/46865014741",
+            "run_attempt": 1,
+            "node_id": "CR_kwDOV4NrVs8AAAAhY4r3Dw",
+            "head_sha": "7d77f4015bd8559f5f97024595c14b067bfdc502",
+            "url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/jobs/143403972367",
+            "html_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/46865014741/job/143403972367",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-02T10:49:15Z",
+            "started_at": "2026-12-02T10:49:18Z",
+            "completed_at": "2026-12-02T10:49:43Z",
+            "name": "sanitizers (thread)",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1,
+                "started_at": "2026-12-02T10:49:19Z",
+                "completed_at": "2026-12-02T10:49:20Z"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2,
+                "started_at": "2026-12-02T10:49:20Z",
+                "completed_at": "2026-12-02T10:49:21Z"
+              },
+              {
+                "name": "Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3,
+                "started_at": "2026-12-02T10:49:21Z",
+                "completed_at": "2026-12-02T10:49:27Z"
+              },
+              {
+                "name": "Run python -m tools.quality.run_native_sanitizers --sanitizer thread --disable-aslr --output-dir build/acceptance/sanitizer-thread",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4,
+                "started_at": "2026-12-02T10:49:27Z",
+                "completed_at": "2026-12-02T10:49:39Z"
+              },
+              {
+                "name": "Run actions/upload-artifact@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5,
+                "started_at": "2026-12-02T10:49:39Z",
+                "completed_at": "2026-12-02T10:49:40Z"
+              },
+              {
+                "name": "Post Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9,
+                "started_at": "2026-12-02T10:49:40Z",
+                "completed_at": "2026-12-02T10:49:41Z"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10,
+                "started_at": "2026-12-02T10:49:41Z",
+                "completed_at": "2026-12-02T10:49:41Z"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11,
+                "started_at": "2026-12-02T10:49:41Z",
+                "completed_at": "2026-12-02T10:49:41Z"
+              }
+            ],
+            "check_run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/check-runs/143403972367",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "runner_id": 1000000895,
+            "runner_name": "GitHub Actions 1000000895",
+            "runner_group_id": 0,
+            "runner_group_name": "GitHub Actions"
+          },
+          {
+            "id": 143403972377,
+            "run_id": 46865014741,
+            "workflow_name": "Hybrid compute and OMS regression",
+            "head_branch": "main",
+            "run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/runs/46865014741",
+            "run_attempt": 1,
+            "node_id": "CR_kwDOV4NrVs8AAAAhY4r3GQ",
+            "head_sha": "7d77f4015bd8559f5f97024595c14b067bfdc502",
+            "url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/jobs/143403972377",
+            "html_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/46865014741/job/143403972377",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-02T10:49:15Z",
+            "started_at": "2026-12-02T10:49:19Z",
+            "completed_at": "2026-12-02T10:53:03Z",
+            "name": "hybrid (windows-latest)",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1,
+                "started_at": "2026-12-02T10:49:20Z",
+                "completed_at": "2026-12-02T10:49:21Z"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2,
+                "started_at": "2026-12-02T10:49:21Z",
+                "completed_at": "2026-12-02T10:49:26Z"
+              },
+              {
+                "name": "Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3,
+                "started_at": "2026-12-02T10:49:26Z",
+                "completed_at": "2026-12-02T10:50:11Z"
+              },
+              {
+                "name": "Run python -m pip install uv==0.13.9",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4,
+                "started_at": "2026-12-02T10:50:11Z",
+                "completed_at": "2026-12-02T10:50:14Z"
+              },
+              {
+                "name": "Run uv sync --locked --extra ci --python 3.10",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5,
+                "started_at": "2026-12-02T10:50:14Z",
+                "completed_at": "2026-12-02T10:50:41Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release -DXUNTRADE_BUILD_PYTHON=ON -DPython3_FIND_STRATEGY=LOCATION",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 6,
+                "started_at": "2026-12-02T10:50:41Z",
+                "completed_at": "2026-12-02T10:51:05Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci cmake --build build/cmake --config Release",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 7,
+                "started_at": "2026-12-02T10:51:05Z",
+                "completed_at": "2026-12-02T10:51:19Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci ctest --test-dir build/cmake -C Release --output-on-failure",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8,
+                "started_at": "2026-12-02T10:51:19Z",
+                "completed_at": "2026-12-02T10:51:20Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m xuntrade_omsems self-check --require-native",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9,
+                "started_at": "2026-12-02T10:51:20Z",
+                "completed_at": "2026-12-02T10:51:22Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite native_core --output-dir build/acceptance/native_core",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10,
+                "started_at": "2026-12-02T10:51:22Z",
+                "completed_at": "2026-12-02T10:52:19Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite python_reference --output-dir build/acceptance/python_reference",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11,
+                "started_at": "2026-12-02T10:52:19Z",
+                "completed_at": "2026-12-02T10:52:22Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_journal --output-dir build/acceptance/hybrid_journal",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 12,
+                "started_at": "2026-12-02T10:52:22Z",
+                "completed_at": "2026-12-02T10:52:33Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --catalog build/acceptance/test-catalog.json",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 13,
+                "started_at": "2026-12-02T10:52:33Z",
+                "completed_at": "2026-12-02T10:52:34Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.wheel_smoke --output-dir build/acceptance/wheel",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 14,
+                "started_at": "2026-12-02T10:52:34Z",
+                "completed_at": "2026-12-02T10:52:50Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m ruff check .",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 15,
+                "started_at": "2026-12-02T10:52:50Z",
+                "completed_at": "2026-12-02T10:52:51Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_tradecore_boundary.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 16,
+                "started_at": "2026-12-02T10:52:51Z",
+                "completed_at": "2026-12-02T10:52:52Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_type_ignore_reasons.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 17,
+                "started_at": "2026-12-02T10:52:52Z",
+                "completed_at": "2026-12-02T10:52:55Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_sensitive_content.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 18,
+                "started_at": "2026-12-02T10:52:55Z",
+                "completed_at": "2026-12-02T10:52:56Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_native_dependencies.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 19,
+                "started_at": "2026-12-02T10:52:56Z",
+                "completed_at": "2026-12-02T10:52:56Z"
+              },
+              {
+                "name": "Run actions/upload-artifact@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 20,
+                "started_at": "2026-12-02T10:52:56Z",
+                "completed_at": "2026-12-02T10:52:59Z"
+              },
+              {
+                "name": "Post Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 39,
+                "started_at": "2026-12-02T10:52:59Z",
+                "completed_at": "2026-12-02T10:52:59Z"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 40,
+                "started_at": "2026-12-02T10:52:59Z",
+                "completed_at": "2026-12-02T10:53:01Z"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 41,
+                "started_at": "2026-12-02T10:53:01Z",
+                "completed_at": "2026-12-02T10:53:01Z"
+              }
+            ],
+            "check_run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/check-runs/143403972377",
+            "labels": [
+              "windows-latest"
+            ],
+            "runner_id": 1000000893,
+            "runner_name": "GitHub Actions 1000000893",
+            "runner_group_id": 0,
+            "runner_group_name": "GitHub Actions"
+          },
+          {
+            "id": 143403972426,
+            "run_id": 46865014741,
+            "workflow_name": "Hybrid compute and OMS regression",
+            "head_branch": "main",
+            "run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/runs/46865014741",
+            "run_attempt": 1,
+            "node_id": "CR_kwDOV4NrVs8AAAAhY4r3Sg",
+            "head_sha": "7d77f4015bd8559f5f97024595c14b067bfdc502",
+            "url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/jobs/143403972426",
+            "html_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/46865014741/job/143403972426",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-02T10:49:15Z",
+            "started_at": "2026-12-02T10:49:18Z",
+            "completed_at": "2026-12-02T10:50:39Z",
+            "name": "hybrid (ubuntu-latest)",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1,
+                "started_at": "2026-12-02T10:49:19Z",
+                "completed_at": "2026-12-02T10:49:20Z"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2,
+                "started_at": "2026-12-02T10:49:20Z",
+                "completed_at": "2026-12-02T10:49:21Z"
+              },
+              {
+                "name": "Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3,
+                "started_at": "2026-12-02T10:49:21Z",
+                "completed_at": "2026-12-02T10:49:27Z"
+              },
+              {
+                "name": "Run python -m pip install uv==0.13.9",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4,
+                "started_at": "2026-12-02T10:49:27Z",
+                "completed_at": "2026-12-02T10:49:28Z"
+              },
+              {
+                "name": "Run uv sync --locked --extra ci --python 3.10",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5,
+                "started_at": "2026-12-02T10:49:28Z",
+                "completed_at": "2026-12-02T10:49:40Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release -DXUNTRADE_BUILD_PYTHON=ON -DPython3_FIND_STRATEGY=LOCATION",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 6,
+                "started_at": "2026-12-02T10:49:40Z",
+                "completed_at": "2026-12-02T10:49:42Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci cmake --build build/cmake --config Release",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 7,
+                "started_at": "2026-12-02T10:49:42Z",
+                "completed_at": "2026-12-02T10:49:51Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci ctest --test-dir build/cmake -C Release --output-on-failure",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8,
+                "started_at": "2026-12-02T10:49:51Z",
+                "completed_at": "2026-12-02T10:49:54Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m xuntrade_omsems self-check --require-native",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9,
+                "started_at": "2026-12-02T10:49:54Z",
+                "completed_at": "2026-12-02T10:49:55Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite native_core --output-dir build/acceptance/native_core",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10,
+                "started_at": "2026-12-02T10:49:55Z",
+                "completed_at": "2026-12-02T10:50:12Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite python_reference --output-dir build/acceptance/python_reference",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11,
+                "started_at": "2026-12-02T10:50:12Z",
+                "completed_at": "2026-12-02T10:50:13Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_journal --output-dir build/acceptance/hybrid_journal",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 12,
+                "started_at": "2026-12-02T10:50:13Z",
+                "completed_at": "2026-12-02T10:50:20Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --catalog build/acceptance/test-catalog.json",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 13,
+                "started_at": "2026-12-02T10:50:20Z",
+                "completed_at": "2026-12-02T10:50:20Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.wheel_smoke --output-dir build/acceptance/wheel",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 14,
+                "started_at": "2026-12-02T10:50:20Z",
+                "completed_at": "2026-12-02T10:50:30Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m ruff check .",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 15,
+                "started_at": "2026-12-02T10:50:30Z",
+                "completed_at": "2026-12-02T10:50:30Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_tradecore_boundary.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 16,
+                "started_at": "2026-12-02T10:50:30Z",
+                "completed_at": "2026-12-02T10:50:31Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_type_ignore_reasons.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 17,
+                "started_at": "2026-12-02T10:50:31Z",
+                "completed_at": "2026-12-02T10:50:35Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_sensitive_content.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 18,
+                "started_at": "2026-12-02T10:50:35Z",
+                "completed_at": "2026-12-02T10:50:36Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_native_dependencies.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 19,
+                "started_at": "2026-12-02T10:50:36Z",
+                "completed_at": "2026-12-02T10:50:36Z"
+              },
+              {
+                "name": "Run actions/upload-artifact@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 20,
+                "started_at": "2026-12-02T10:50:36Z",
+                "completed_at": "2026-12-02T10:50:38Z"
+              },
+              {
+                "name": "Post Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 39,
+                "started_at": "2026-12-02T10:50:38Z",
+                "completed_at": "2026-12-02T10:50:38Z"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 40,
+                "started_at": "2026-12-02T10:50:38Z",
+                "completed_at": "2026-12-02T10:50:38Z"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 41,
+                "started_at": "2026-12-02T10:50:38Z",
+                "completed_at": "2026-12-02T10:50:38Z"
+              }
+            ],
+            "check_run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/check-runs/143403972426",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "runner_id": 1000000894,
+            "runner_name": "GitHub Actions 1000000894",
+            "runner_group_id": 0,
+            "runner_group_name": "GitHub Actions"
+          }
+        ]
+      }
+    }
+  },
+  "local_wsl": {
+    "status": "timed_out",
+    "timeout_seconds": 20,
+    "log": "build/acceptance/S06/wsl-probe.log"
+  },
+  "prior_S05_local_wheel": {
+    "status": "timed_out",
+    "timeout_seconds": 300,
+    "log": "build/acceptance/S05/wheel-linux/install.log"
+  }
+}
