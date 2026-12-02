@@ -10,6 +10,8 @@ TradeCore、`xuanling_tradecore` 与 `emt_gateway` 名称继续用于既有模�
 | [项目 README](../README.md) | 产品能力、安装、自检和运行范围 |
 | [混合架构](HYBRID_ARCHITECTURE.md) | 当前代码的语言边界、计算约束和部署能力 |
 | [高并发低延迟优化方案](LOW_LATENCY_OPTIMIZATION.md) | 已选混合式方案 A；实施步骤、资源与确认合同、待定参数和验收要求 |
+| [代码修改实施清单](HYBRID_IMPLEMENTATION_PLAN.md) | S00 至 S10 的修改模块、新增文件、接口合同、前置条件和交付范围 |
+| [逐步验收文档](HYBRID_STEP_ACCEPTANCE.md) | 各步骤测试场景、通过条件、现有与待新增命令、证据模板 |
 | [验证报告](VALIDATION.md)与[原始记录](benchmarks/) | 本仓库已执行的检查、实测结果及未完成验收 |
 
 方案 A 已确定日志 SPSC、回报 MPSC 和计算有界 MPMC 锁队列的组合；新增日志通道尚待实施。
@@ -17,7 +19,7 @@ TradeCore、`xuanling_tradecore` 与 `emt_gateway` 名称继续用于既有模�
 
 ```text
 docs/
-├─ 01-架构与定档/             产品边界、总体架构与唯一实施基线
+├─ 01-架构与定档/             领域边界、专题架构与历史实施材料
 ├─ 02-接口与数据/             协议、EMT 覆盖矩阵、订单账本与 OMS 数据模型
 ├─ 03-部署运维与可观测性/     配置、Linux/SDK、审计告警与故障处置
 ├─ 04-测试验收与性能/         验收规范、EMT 性能、OMS 容量与实测报告
