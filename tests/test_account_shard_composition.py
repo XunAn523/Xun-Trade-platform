@@ -78,6 +78,8 @@ def test_disabled_duplicates_and_host_limits_reject_before_spawning(tmp_path):
     for budget in (ShardHostBudgetV1(maximum_shards=1),
                    ShardHostBudgetV1(maximum_arena_bytes=1),
                    ShardHostBudgetV1(maximum_transport_bytes=1),
+                   ShardHostBudgetV1(maximum_total_threads=15),
+                   ShardHostBudgetV1(maximum_business_records=1),
                    ShardHostBudgetV1(maximum_owner_writer_threads=2)):
         with pytest.raises(ValueError, match="host budget"):
             AccountShardsV1(specs, factory, budget=budget, enabled=True)

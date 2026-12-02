@@ -64,6 +64,8 @@ def run(count, *, orders=16, journal_root=None):
                 sleep(0.0005)
             elapsed = perf_counter_ns() - started
             after = sample(pids)
+            assert sum(row["threads"] for row in after) <= runtime.resources["total_threads"]
+            assert sum(row["threads"] for row in before) <= runtime.resources["total_threads"]
             health = runtime.health()
             runtime.close()
             recovered = {}

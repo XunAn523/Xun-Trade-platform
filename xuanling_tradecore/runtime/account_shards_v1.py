@@ -60,7 +60,7 @@ class ShardHostBudgetV1:
     maximum_shards: int = 4
     maximum_owner_writer_threads: int = 8
     maximum_total_processes: int = 6
-    maximum_total_threads: int = 10
+    maximum_total_threads: int = 40
     maximum_arena_bytes: int = 8 * 1024**2
     maximum_transport_bytes: int = 16 * 1024**2
     maximum_business_records: int = 4 * (4096 + 16)
@@ -72,7 +72,10 @@ class ShardHostBudgetV1:
             "shards": len(specs), "owner_writer_threads": 2 * len(specs),
             "compute_workers": 0,
             "total_processes": len(specs) + 2,  # controller + optional spawn tracker
-            "total_threads": 2 * len(specs) + 2,
+            # Reserve native/Python runtime helpers too, not just two Python
+            # business threads. Qualification records actual OS thread counts.
+            "runtime_thread_allowance": 6 * len(specs) + 8,
+            "total_threads": 8 * len(specs) + 8,
             "business_records": sum(s.history_capacity + 16 for s in specs),
             "callback_slots": sum(s.inflight for s in specs),
             "transport_associations": 2 * sum(s.inflight for s in specs),
