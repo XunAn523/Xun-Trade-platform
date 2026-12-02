@@ -3,7 +3,7 @@
 本文件对应[代码修改实施清单](HYBRID_IMPLEMENTATION_PLAN.md)的 S00 至 S10，
 以[架构优化方案](LOW_LATENCY_OPTIMIZATION.md)为合同依据。日期为 2026 年 12 月 2 日，
 核对基线为 `1214c8519fdc01b3debfb86477a4fc73518c2601`。
-当前 S00 已完成本地预验收，见 [S00 报告](benchmarks/hybrid-step-S00-2026-12-02.md)。S01 已通过本地预验收，见 [S01 报告](benchmarks/hybrid-step-S01-2026-12-02.md)；S02 已通过本地预验收，见 [S02 报告](benchmarks/hybrid-step-S02-2026-12-02.md)；S03 已通过本地预验收，见 [S03 报告](benchmarks/hybrid-step-S03-2026-12-02.md)；S04 已通过本地组件预验收，见 [S04 报告](benchmarks/hybrid-step-S04-2026-12-02.md)；S05 已通过两平台 CI 和组件预验收，性能未验收，见 [S05 报告](benchmarks/hybrid-step-S05-2026-12-02.md)；S06 显式文件组合已通过组件预验收，见 [S06 报告](benchmarks/hybrid-step-S06-2026-12-02.md)；S07 故障恢复与生命周期已通过组件预验收，见 [S07 报告](benchmarks/hybrid-step-S07-2026-12-02.md)；S08 至 S10 待执行；后续计划名称不表示已实现或验收。
+当前 S00 已完成本地预验收，见 [S00 报告](benchmarks/hybrid-step-S00-2026-12-02.md)。S01 已通过本地预验收，见 [S01 报告](benchmarks/hybrid-step-S01-2026-12-02.md)；S02 已通过本地预验收，见 [S02 报告](benchmarks/hybrid-step-S02-2026-12-02.md)；S03 已通过本地预验收，见 [S03 报告](benchmarks/hybrid-step-S03-2026-12-02.md)；S04 已通过本地组件预验收，见 [S04 报告](benchmarks/hybrid-step-S04-2026-12-02.md)；S05 已通过两平台 CI 和组件预验收，性能未验收，见 [S05 报告](benchmarks/hybrid-step-S05-2026-12-02.md)；S06 显式文件组合已通过组件预验收，见 [S06 报告](benchmarks/hybrid-step-S06-2026-12-02.md)；S07 故障恢复与生命周期已通过组件预验收，见 [S07 报告](benchmarks/hybrid-step-S07-2026-12-02.md)；S08 固定文件分片已通过组件预验收，见 [S08 报告](benchmarks/hybrid-step-S08-2026-12-02.md)；S09 至 S10 待执行；后续计划名称不表示已实现或验收。
 
 ## 验收状态与共同规则
 
