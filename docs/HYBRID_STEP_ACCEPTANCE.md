@@ -60,17 +60,17 @@ uv run --locked --extra ci python -m tools.benchmarks.capacity_baseline --rates 
 
 现有容量工具只证明其 `FileJournal`/模拟 broker 组合。不能将上面命令的通过作为 SPSC、真实 SDK 或多 owner 已验收。
 
-## 待新增的验收入口
+## 已登记验收与测量入口
 
-下表中同步批提交入口已在 S01 实现，hybrid_journal 已在 S04 登记，其余仍是计划。已实现接口见 [批提交合同](GROUP_COMMIT_CONTRACT.md)，包含真实命令和输出说明。
+下表入口均已提供代码；执行结果与限制按各步报告记录。批提交接口见 [批提交合同](GROUP_COMMIT_CONTRACT.md)，混合负载配置见 [发布预验收](HYBRID_RELEASE_QUALIFICATION.md)。
 
 | 新增入口 | 加入时间 | 作用 |
 | --- | --- | --- |
 | `hybrid_journal` 验收套件（已登记） | S04 完成登记，S05 完成 CI 接入 | 通道、绑定、写者；S06/S07 继续追加集成与恢复测试 |
 | `tools.benchmarks.journal_channel` | S05 | 锁队列/SPSC、纯原生/跨语言/含日志的同契约对照 |
 | `tools.benchmarks.group_commit_baseline`（已实现） | S01 | 与现有逐笔基线区分，提供多个受限提交者 |
-| 固定分片测试组合 | S08 | 1/2/4 分片、热点账户、IPC 和资源守恒 |
-| `tools.benchmarks.hybrid_mixed_load` | S10 | 交易、查询、归档和快照混合负载 |
+| `hybrid_shards`、`tools.benchmarks.account_shards` | S08 | 1/2/4 分片、热点账户、IPC 和资源守恒 |
+| `hybrid_release`、`tools.benchmarks.hybrid_mixed_load` | S10 | 交易、查询、归档和快照混合负载 |
 
 TSan 与 ASan/UBSan 使用独立构建目录；由 S03/S05 提交目标编译器的实际运行脚本。
 sanitizer 报告无未解释告警才能通过；检测器未覆盖的原子协议仍需交错/故障测试，不能把无报告视为证明。

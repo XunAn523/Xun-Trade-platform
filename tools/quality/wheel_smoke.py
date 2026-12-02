@@ -192,6 +192,19 @@ with tempfile.TemporaryDirectory() as directory:
         assert not owner.admit(DispatchCommandV1("c","t","wheel",1,"client","a"*64,1))
         owner.close(timeout_seconds=10)
         assert not owned.health()["writer_alive"] and owned.health()["inflight"]==0
+    from emt_gateway.journal_archive import AsyncFileJournalArchive
+    with AsyncFileJournalArchive(pathlib.Path(directory)/"archive.emtj",capacity=1,maximum_pending_identity_bytes=67) as archive:
+        assert not archive.offer(kind="K",command_id="c",correlation_id="rr",payload_hash="a"*64)
+        assert archive.offer(kind="K",command_id="c",correlation_id="r",payload_hash="a"*64)
+    assert archive.snapshot().persisted==1 and archive.snapshot().pending_records==0
+    from xuanling_tradecore.runtime.account_shards_v1 import AccountShardSpecV1,AccountShardsV1
+    from xuanling_tradecore.compatibility.async_file_shards_v1 import AsyncFileShardFactoryV1
+    try:
+        AccountShardsV1((AccountShardSpecV1("wheel","funds",1,"a"*32,pathlib.Path(directory)),),AsyncFileShardFactoryV1(lambda *args:None))
+    except RuntimeError as error:
+        assert "disabled" in str(error)
+    else:
+        raise AssertionError("installed shards must default disabled")
 print(json.dumps({"installed_native":module.__file__,"prefix":sys.prefix,"compiler_standard":202002}))
 """,
         encoding="utf-8",

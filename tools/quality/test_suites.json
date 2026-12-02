@@ -104,6 +104,22 @@
         "tests/test_m5_multi_account_runtime.py",
         "tests/test_multi_frontend_candidate.py"
       ]
+    },
+    "hybrid_release": {
+      "backend": "native",
+      "description": "Archive pending budgets, real mixed workload, projection/snapshot/read isolation and close/recovery.",
+      "files": [
+        "tests/test_archive_resource_budget.py",
+        "tests/test_hybrid_mixed_load.py",
+        "tests/test_journal_archive.py",
+        "tests/test_segmented_archive.py",
+        "tests/test_owner_read_service_budget.py",
+        "tests/test_process_order_projector.py",
+        "tests/test_order_projection_store.py",
+        "tests/test_frozen_consumer_snapshot.py",
+        "tests/test_versioned_consumer_snapshot.py",
+        "tests/test_hybrid_journal_lifecycle.py"
+      ]
     }
   }
 }
