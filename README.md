@@ -269,10 +269,13 @@ CI 对全仓库执行 Ruff、模块边界、type-ignore 原因和敏感内容扫
 ## 文档与运行范围
 
 - [混合架构与语言边界](docs/HYBRID_ARCHITECTURE.md)
-- [高并发低延迟架构优化方案：开源参考与 C++20 队列选型](docs/LOW_LATENCY_OPTIMIZATION.md)
+- [高并发低延迟架构优化方案：已选混合式方案 A](docs/LOW_LATENCY_OPTIMIZATION.md)
 - [验证报告与已知问题](docs/VALIDATION.md)
 - [Consumer 协议](contracts/consumer/v2/framing.md)
 - [性能原始记录](docs/benchmarks)
+
+后续架构已选定混合式方案 A：日志请求与确认使用 `rigtorp/SPSCQueue`，回报入口保留 MPSC ring，
+计算池保留 C++20 有界 MPMC 锁队列。SPSC 日志通道尚待实现与验收。
 
 C++ 计算层和离线 journal 支持 Windows x64 与 Linux x64。
 EMT 交易接入采用 Linux x86_64 与官方 CPython 3.10 SDK；供应商 SDK、账户配置与凭据由部署环境提供。
