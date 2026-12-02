@@ -3,7 +3,7 @@
 本清单把[架构优化方案](LOW_LATENCY_OPTIMIZATION.md)拆为 S00 至 S10 的代码交付步骤，
 与[逐步验收文档](HYBRID_STEP_ACCEPTANCE.md)使用相同编号。编写日期为 2026 年 12 月 2 日，
 核对基线为 `1214c8519fdc01b3debfb86477a4fc73518c2601`。
-当前 S00 已完成本地预验收，见 [S00 报告](benchmarks/hybrid-step-S00-2026-12-02.md)。S01 已通过本地预验收，见 [S01 报告](benchmarks/hybrid-step-S01-2026-12-02.md)；S02 已通过本地预验收，见 [S02 报告](benchmarks/hybrid-step-S02-2026-12-02.md)；S03 已通过本地预验收，见 [S03 报告](benchmarks/hybrid-step-S03-2026-12-02.md)；S04 已通过本地组件预验收，见 [S04 报告](benchmarks/hybrid-step-S04-2026-12-02.md)；S05 至 S10 待执行；后续计划名称不表示已实现或验收。
+当前 S00 已完成本地预验收，见 [S00 报告](benchmarks/hybrid-step-S00-2026-12-02.md)。S01 已通过本地预验收，见 [S01 报告](benchmarks/hybrid-step-S01-2026-12-02.md)；S02 已通过本地预验收，见 [S02 报告](benchmarks/hybrid-step-S02-2026-12-02.md)；S03 已通过本地预验收，见 [S03 报告](benchmarks/hybrid-step-S03-2026-12-02.md)；S04 已通过本地组件预验收，见 [S04 报告](benchmarks/hybrid-step-S04-2026-12-02.md)；S05 已通过两平台 CI 和组件预验收，性能未验收，见 [S05 报告](benchmarks/hybrid-step-S05-2026-12-02.md)；S06 至 S10 待执行；后续计划名称不表示已实现或验收。
 
 已选架构保持不变：日志请求和确认使用两条 `rigtorp/SPSCQueue`，回报入口保留现有 C11 MPSC ring，
 计算池保留 C++20 有界 MPMC 锁队列。阶段 B 首版由固定 Python 写者调用现有同步文件日志，

@@ -1,0 +1,3129 @@
+{
+  "step": "S05",
+  "date": "2026-12-02",
+  "implementation_commit": "528eb687a02ebae327881ec3744e4c01916b4502",
+  "functional_status": "passed",
+  "performance_status": "not accepted for production; Windows FileJournal rate 100 rejected in some trials",
+  "ci_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/46859578866",
+  "evidence": {
+    "windows/summary.json": {
+      "sha256": "86cf12435e39f232a82489757b8588430f9557b2623934881e5d6bbb67a63ae5",
+      "data": {
+        "suite": "hybrid_journal",
+        "source": {
+          "commit": "528eb687a02ebae327881ec3744e4c01916b4502",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "c9883f923aeb0cca377c41e805b0a36f9e796765dc5bc932f028c5fb25b84198"
+        },
+        "description": "C++20 SPSC binding, fixed Python writer, FileJournal compatibility and lifecycle.",
+        "status": "passed",
+        "runs": [
+          {
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 6.703999999910593,
+            "log": "D:\\荨安\\XunTradeOMSEMS\\build\\acceptance\\S05\\windows\\run-000-6cf1190421354d2a8ad58f463c103e84\\pytest.log",
+            "timeout_seconds": 600,
+            "files": [
+              "tests/test_async_journal_channel.py",
+              "tests/test_tradecore_package_boundary.py",
+              "tests/test_journal_channel_benchmark.py"
+            ],
+            "details": {
+              "suite": "hybrid_journal",
+              "files": [
+                "tests/test_async_journal_channel.py",
+                "tests/test_tradecore_package_boundary.py",
+                "tests/test_journal_channel_benchmark.py"
+              ],
+              "backend": "native",
+              "environment": {
+                "platform": "Windows-10-10.0.26200-SP0",
+                "python": "3.10.11"
+              },
+              "source": {
+                "commit": "528eb687a02ebae327881ec3744e4c01916b4502",
+                "working_tree_dirty": false,
+                "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+                "test_manifest_sha256": "c9883f923aeb0cca377c41e805b0a36f9e796765dc5bc932f028c5fb25b84198"
+              },
+              "pytest_exitcode": 0,
+              "counts": {
+                "passed": 47,
+                "skipped": 1
+              },
+              "skips": [
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_inherited_native_channel_rejects_use_after_fork",
+                  "duration_seconds": 0.00015649991109967232,
+                  "outcome": "skipped",
+                  "reason": "Skipped: requires Linux/POSIX fork",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                }
+              ],
+              "tests": [
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[True]",
+                  "duration_seconds": 0.04409730015322566,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[-1]",
+                  "duration_seconds": 0.0004420001059770584,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[1208925819614629174706176]",
+                  "duration_seconds": 0.0003933999687433243,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[4]",
+                  "duration_seconds": 0.0005926000885665417,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[0]",
+                  "duration_seconds": 0.00038800016045570374,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_payload_requires_owned_immutable_bytes",
+                  "duration_seconds": 0.0003965997602790594,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_inputs_are_copied_and_multiple_journal_ranges_stay_separate",
+                  "duration_seconds": 0.24216859973967075,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_async_and_sync_files_have_identical_logical_records_and_old_codec",
+                  "duration_seconds": 0.4082676996476948,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_bad_inputs_and_full_capacity_do_not_publish_partial_requests",
+                  "duration_seconds": 0.0007228001486510038,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_handler_failure_keeps_completion_and_credit",
+                  "duration_seconds": 0.0006696998607367277,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_close_requires_completion_handling",
+                  "duration_seconds": 0.0016933002043515444,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_close_releases_gil_and_timeout_retains_file_lease",
+                  "duration_seconds": 0.07647219975478947,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_sink_failure_fences_and_settles_later_requests_without_writing",
+                  "duration_seconds": 0.0018647003453224897,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_python_receive_allocation_failure_settles_and_fences",
+                  "duration_seconds": 0.0016333998646587133,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_malformed_wire_payload_cannot_reach_the_sink",
+                  "duration_seconds": 0.0015169999096542597,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_second_writer_cannot_claim_a_file_sink",
+                  "duration_seconds": 0.07129810028709471,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_wrong_owner_thread_cannot_publish",
+                  "duration_seconds": 0.001765499822795391,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_codec_exact_byte_boundary_and_roundtrip",
+                  "duration_seconds": 0.00029990007169544697,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_explicit_shutdown_allows_normal_interpreter_exit",
+                  "duration_seconds": 0.6141872999724001,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_compatibility_public_exports_remain_available_on_first_import",
+                  "duration_seconds": 0.6724408001173288,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_missing_native_channel_cannot_fall_back_to_python",
+                  "duration_seconds": 0.08113579987548292,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_inherited_native_channel_rejects_use_after_fork",
+                  "duration_seconds": 0.00015649991109967232,
+                  "outcome": "skipped",
+                  "reason": "Skipped: requires Linux/POSIX fork",
+                  "category": "platform",
+                  "prerequisite": "Run the same manifest on Linux with the required POSIX/native features."
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[None]",
+                  "duration_seconds": 0.002251899801194668,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt1]",
+                  "duration_seconds": 0.0019637001678347588,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt2]",
+                  "duration_seconds": 0.0018476999830454588,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt3]",
+                  "duration_seconds": 0.002313300035893917,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_adapter_layer_may_import_vendor_sdk_but_not_legacy_gateway",
+                  "duration_seconds": 0.004164900165051222,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_distribution_or_cli_identity_drift_is_rejected",
+                  "duration_seconds": 0.0065526997204869986,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_emt_and_qmt_cannot_import_each_other",
+                  "duration_seconds": 0.03789649996906519,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_core_cannot_bypass_adapter_contract",
+                  "duration_seconds": 0.020943399984389544,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_layer_cannot_import_vendor_or_compatibility_layer",
+                  "duration_seconds": 0.0029184999875724316,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_identity_cli_has_no_filesystem_or_legacy_import_side_effect",
+                  "duration_seconds": 0.0031581001821905375,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_allowed_only_in_compatibility_package",
+                  "duration_seconds": 0.0034207000862807035,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_rejected_outside_compatibility",
+                  "duration_seconds": 0.003965300042182207,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_repository_satisfies_versioned_package_boundary",
+                  "duration_seconds": 0.6413648999296129,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-python_boundary-lock]",
+                  "duration_seconds": 0.021124099846929312,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-python_boundary-spsc]",
+                  "duration_seconds": 0.030149499885737896,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-file_journal-lock]",
+                  "duration_seconds": 0.037502499762922525,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-file_journal-spsc]",
+                  "duration_seconds": 0.09249749989248812,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-python_boundary-lock]",
+                  "duration_seconds": 0.34975899988785386,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-python_boundary-spsc]",
+                  "duration_seconds": 0.35736229992471635,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-file_journal-lock]",
+                  "duration_seconds": 0.39167860010638833,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-file_journal-spsc]",
+                  "duration_seconds": 0.3683741001877934,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs0]",
+                  "duration_seconds": 0.0004323998000472784,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs1]",
+                  "duration_seconds": 0.00033100019209086895,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs2]",
+                  "duration_seconds": 0.00032250024378299713,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs3]",
+                  "duration_seconds": 0.0003758003003895283,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs4]",
+                  "duration_seconds": 0.00034539983607828617,
+                  "outcome": "passed"
+                }
+              ],
+              "unclassified_skips": 0
+            }
+          }
+        ]
+      }
+    },
+    "linux/summary.json": {
+      "sha256": "603a335228c24a8a8170fa1467d3ce3ed99765be880b50da37ace5dde7836047",
+      "data": {
+        "suite": "hybrid_journal",
+        "source": {
+          "commit": "528eb687a02ebae327881ec3744e4c01916b4502",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "c9883f923aeb0cca377c41e805b0a36f9e796765dc5bc932f028c5fb25b84198"
+        },
+        "description": "C++20 SPSC binding, fixed Python writer, FileJournal compatibility and lifecycle.",
+        "status": "passed",
+        "runs": [
+          {
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 40.997082851827145,
+            "log": "/mnt/d/荨安/XunTradeOMSEMS/build/acceptance/S05/linux/run-000-df31d4d93a0e4d8baceffb5f69f90527/pytest.log",
+            "timeout_seconds": 600,
+            "files": [
+              "tests/test_async_journal_channel.py",
+              "tests/test_tradecore_package_boundary.py",
+              "tests/test_journal_channel_benchmark.py"
+            ],
+            "details": {
+              "suite": "hybrid_journal",
+              "files": [
+                "tests/test_async_journal_channel.py",
+                "tests/test_tradecore_package_boundary.py",
+                "tests/test_journal_channel_benchmark.py"
+              ],
+              "backend": "native",
+              "environment": {
+                "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+                "python": "3.10.18"
+              },
+              "source": {
+                "commit": "528eb687a02ebae327881ec3744e4c01916b4502",
+                "working_tree_dirty": false,
+                "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+                "test_manifest_sha256": "c9883f923aeb0cca377c41e805b0a36f9e796765dc5bc932f028c5fb25b84198"
+              },
+              "pytest_exitcode": 0,
+              "counts": {
+                "passed": 48
+              },
+              "skips": [],
+              "tests": [
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[True]",
+                  "duration_seconds": 0.0006597982719540596,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[-1]",
+                  "duration_seconds": 0.0004400080069899559,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[1208925819614629174706176]",
+                  "duration_seconds": 0.0004895799793303013,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[4]",
+                  "duration_seconds": 0.0003650970757007599,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_configuration_rejects_invalid_values[0]",
+                  "duration_seconds": 0.0004121821839362383,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_native_payload_requires_owned_immutable_bytes",
+                  "duration_seconds": 0.0003363671712577343,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_inputs_are_copied_and_multiple_journal_ranges_stay_separate",
+                  "duration_seconds": 0.020597178023308516,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_async_and_sync_files_have_identical_logical_records_and_old_codec",
+                  "duration_seconds": 0.014002175070345402,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_bad_inputs_and_full_capacity_do_not_publish_partial_requests",
+                  "duration_seconds": 0.000840633874759078,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_handler_failure_keeps_completion_and_credit",
+                  "duration_seconds": 0.0013811769895255566,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_close_requires_completion_handling",
+                  "duration_seconds": 0.0012532148975878954,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_close_releases_gil_and_timeout_retains_file_lease",
+                  "duration_seconds": 0.008309262804687023,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_sink_failure_fences_and_settles_later_requests_without_writing",
+                  "duration_seconds": 0.0018226972315460443,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_python_receive_allocation_failure_settles_and_fences",
+                  "duration_seconds": 0.0017080781981348991,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_malformed_wire_payload_cannot_reach_the_sink",
+                  "duration_seconds": 0.001001311931759119,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_second_writer_cannot_claim_a_file_sink",
+                  "duration_seconds": 0.010989256203174591,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_wrong_owner_thread_cannot_publish",
+                  "duration_seconds": 0.0036535158287733793,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_codec_exact_byte_boundary_and_roundtrip",
+                  "duration_seconds": 0.0005335151217877865,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_explicit_shutdown_allows_normal_interpreter_exit",
+                  "duration_seconds": 1.7812456788960844,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_compatibility_public_exports_remain_available_on_first_import",
+                  "duration_seconds": 1.9018765797372907,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_missing_native_channel_cannot_fall_back_to_python",
+                  "duration_seconds": 0.07172643020749092,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_inherited_native_channel_rejects_use_after_fork",
+                  "duration_seconds": 0.005095792002975941,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[None]",
+                  "duration_seconds": 0.0023877460043877363,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt1]",
+                  "duration_seconds": 0.0012042841408401728,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt2]",
+                  "duration_seconds": 0.0010406090877950191,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_async_journal_channel.py::test_invalid_sink_receipt_never_becomes_a_durable_completion[receipt3]",
+                  "duration_seconds": 0.0008746166713535786,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_adapter_layer_may_import_vendor_sdk_but_not_legacy_gateway",
+                  "duration_seconds": 0.0074306081514805555,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_distribution_or_cli_identity_drift_is_rejected",
+                  "duration_seconds": 0.001532960683107376,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_emt_and_qmt_cannot_import_each_other",
+                  "duration_seconds": 0.0056047746911644936,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_core_cannot_bypass_adapter_contract",
+                  "duration_seconds": 0.010872063925489783,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_generic_layer_cannot_import_vendor_or_compatibility_layer",
+                  "duration_seconds": 0.0010584641713649035,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_identity_cli_has_no_filesystem_or_legacy_import_side_effect",
+                  "duration_seconds": 0.002080294070765376,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_allowed_only_in_compatibility_package",
+                  "duration_seconds": 0.0010625987779349089,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_legacy_import_is_rejected_outside_compatibility",
+                  "duration_seconds": 0.000829931115731597,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_tradecore_package_boundary.py::TradeCorePackageBoundaryTests::test_repository_satisfies_versioned_package_boundary",
+                  "duration_seconds": 1.3948709082324058,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-python_boundary-lock]",
+                  "duration_seconds": 0.04662971291691065,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-python_boundary-spsc]",
+                  "duration_seconds": 0.0076340436935424805,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-file_journal-lock]",
+                  "duration_seconds": 0.10650885221548378,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[0-file_journal-spsc]",
+                  "duration_seconds": 0.01734499493613839,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-python_boundary-lock]",
+                  "duration_seconds": 0.3152800521347672,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-python_boundary-spsc]",
+                  "duration_seconds": 0.31492961407639086,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-file_journal-lock]",
+                  "duration_seconds": 0.3907039000187069,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_accounts_for_rejection_and_durable_recovery[100-file_journal-spsc]",
+                  "duration_seconds": 0.39431252400390804,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs0]",
+                  "duration_seconds": 0.0004444951191544533,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs1]",
+                  "duration_seconds": 0.00035432493314146996,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs2]",
+                  "duration_seconds": 0.0003528888337314129,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs3]",
+                  "duration_seconds": 0.000346476212143898,
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/test_journal_channel_benchmark.py::test_benchmark_rejects_unbounded_workload[kwargs4]",
+                  "duration_seconds": 0.00035162409767508507,
+                  "outcome": "passed"
+                }
+              ],
+              "unclassified_skips": 0
+            }
+          }
+        ]
+      }
+    },
+    "windows-channel.json": {
+      "sha256": "d16b259eb177d0ec4a9a7fb775d724f3ad3a3c13b6bf2af87109d0dcc230d98a",
+      "data": {
+        "source": {
+          "commit": "528eb687a02ebae327881ec3744e4c01916b4502",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "c9883f923aeb0cca377c41e805b0a36f9e796765dc5bc932f028c5fb25b84198"
+        },
+        "backend": {
+          "engine": "cpp20",
+          "crc32c": "x86-sse4.2",
+          "api_version": 1,
+          "maximum_workers": 32,
+          "cxx_standard": 202002,
+          "maximum_batch_bytes": 67108864,
+          "maximum_compute_bytes": 268435456,
+          "maximum_compute_calls": 4,
+          "active_calls": 0,
+          "active_workers": 0,
+          "active_bytes": 0,
+          "worker_pool_threads": 0,
+          "compiler": "MSVC 194435228",
+          "mode": "native"
+        },
+        "platform": "Windows-10-10.0.26200-SP0",
+        "python": "3.10.11",
+        "logical_cpus": 20,
+        "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+        "clock": {
+          "implementation": "QueryPerformanceCounter()",
+          "monotonic": true,
+          "adjustable": false,
+          "resolution": 1e-07
+        },
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "native_sha256": "26bd9444a9aa75e6409eb11d7337ffa93dcb82bdc9d6fd8f3638cf029d0fcc54",
+        "benchmark_sha256": "51c6a454cb462da587137f59b2dfc445e3e7be43fbe4c96bb6b2d64b426c3e1b",
+        "production_sla": "not specified; no production performance gate passed",
+        "trials": [
+          {
+            "repeat": 1,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "lock",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 100,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 1,
+            "elapsed_ns": 2550015500,
+            "drain_ns": 9900,
+            "process_cpu_ns": 2421875000,
+            "process_lifetime_peak_rss_bytes": 5251072,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 256,
+              "p50_ns": 12400,
+              "p95_ns": 26500,
+              "p99_ns": 124600,
+              "p99.9_ns": 182900,
+              "max_ns": 182900
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 100,
+              "p95_ns": 1000,
+              "p99_ns": 29200,
+              "p99.9_ns": 175800,
+              "max_ns": 175800
+            }
+          },
+          {
+            "repeat": 1,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "spsc",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 100,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 1,
+            "elapsed_ns": 2550020100,
+            "drain_ns": 15000,
+            "process_cpu_ns": 2484375000,
+            "process_lifetime_peak_rss_bytes": 5234688,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 256,
+              "p50_ns": 11200,
+              "p95_ns": 30900,
+              "p99_ns": 161100,
+              "p99.9_ns": 514200,
+              "max_ns": 514200
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 100,
+              "p95_ns": 2700,
+              "p99_ns": 72300,
+              "p99.9_ns": 464900,
+              "max_ns": 464900
+            }
+          },
+          {
+            "repeat": 1,
+            "mode": "lock",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.0,
+            "target_rate": 100.0,
+            "peak_inflight": 2,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2586376000,
+            "drain_ns": 30719500,
+            "process_cpu_ns": 46875000,
+            "latency": {
+              "count": 256,
+              "p50_ns": 23195400,
+              "p95_ns": 30023500,
+              "p99_ns": 30908400,
+              "p99.9_ns": 31450000,
+              "max_ns": 31450000
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7814400,
+              "p95_ns": 14763000,
+              "p99_ns": 15304400,
+              "p99.9_ns": 15472900,
+              "max_ns": 15472900
+            },
+            "sink_service": {
+              "count": 256,
+              "p50_ns": 700,
+              "p95_ns": 1100,
+              "p99_ns": 1700,
+              "p99.9_ns": 12300,
+              "max_ns": 12300
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-20gha4s7",
+              "free_bytes": 22656532480
+            },
+            "process_lifetime_peak_rss_bytes": 47108096,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 1,
+            "mode": "spsc",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.0,
+            "target_rate": 100.0,
+            "peak_inflight": 2,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2583740700,
+            "drain_ns": 30196200,
+            "process_cpu_ns": 46875000,
+            "latency": {
+              "count": 256,
+              "p50_ns": 23431500,
+              "p95_ns": 30292800,
+              "p99_ns": 31352300,
+              "p99.9_ns": 31611400,
+              "max_ns": 31611400
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7883400,
+              "p95_ns": 14685000,
+              "p99_ns": 15652700,
+              "p99.9_ns": 15846100,
+              "max_ns": 15846100
+            },
+            "sink_service": {
+              "count": 256,
+              "p50_ns": 500,
+              "p95_ns": 1000,
+              "p99_ns": 1600,
+              "p99.9_ns": 5500,
+              "max_ns": 5500
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-fnuxk6lw",
+              "free_bytes": 22656602112
+            },
+            "process_lifetime_peak_rss_bytes": 47173632,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 1,
+            "mode": "lock",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.0,
+            "target_rate": 100.0,
+            "peak_inflight": 8,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2587443400,
+            "drain_ns": 30684200,
+            "process_cpu_ns": 93750000,
+            "latency": {
+              "count": 256,
+              "p50_ns": 24719300,
+              "p95_ns": 67734000,
+              "p99_ns": 84808400,
+              "p99.9_ns": 89510500,
+              "max_ns": 89510500
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7497500,
+              "p95_ns": 14503800,
+              "p99_ns": 15017500,
+              "p99.9_ns": 15238400,
+              "max_ns": 15238400
+            },
+            "sink_service": {
+              "count": 256,
+              "p50_ns": 1611100,
+              "p95_ns": 16785200,
+              "p99_ns": 52653800,
+              "p99.9_ns": 59736100,
+              "max_ns": 59736100
+            },
+            "recovered_records": 256,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-jccm6al0",
+              "free_bytes": 22656434176
+            },
+            "process_lifetime_peak_rss_bytes": 47517696,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 1,
+            "mode": "spsc",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.0,
+            "target_rate": 100.0,
+            "peak_inflight": 3,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2593158100,
+            "drain_ns": 31226900,
+            "process_cpu_ns": 109375000,
+            "latency": {
+              "count": 256,
+              "p50_ns": 22675700,
+              "p95_ns": 30046300,
+              "p99_ns": 30519300,
+              "p99.9_ns": 35733500,
+              "max_ns": 35733500
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7408000,
+              "p95_ns": 14306200,
+              "p99_ns": 15043900,
+              "p99.9_ns": 15409800,
+              "max_ns": 15409800
+            },
+            "sink_service": {
+              "count": 256,
+              "p50_ns": 818500,
+              "p95_ns": 6733400,
+              "p99_ns": 7521000,
+              "p99.9_ns": 9217200,
+              "max_ns": 9217200
+            },
+            "recovered_records": 256,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-yr8odua2",
+              "free_bytes": 22654894080
+            },
+            "process_lifetime_peak_rss_bytes": 47587328,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 1,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "lock",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 0,
+            "offered": 256,
+            "completed": 173,
+            "rejected": 83,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 16,
+            "elapsed_ns": 84500,
+            "drain_ns": 2500,
+            "process_cpu_ns": 0,
+            "process_lifetime_peak_rss_bytes": 5201920,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 173,
+              "p50_ns": 48600,
+              "p95_ns": 80900,
+              "p99_ns": 84200,
+              "p99.9_ns": 84300,
+              "max_ns": 84300
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 49100,
+              "p95_ns": 76300,
+              "p99_ns": 81600,
+              "p99.9_ns": 81800,
+              "max_ns": 81800
+            }
+          },
+          {
+            "repeat": 1,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "spsc",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 0,
+            "offered": 256,
+            "completed": 161,
+            "rejected": 95,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 16,
+            "elapsed_ns": 70700,
+            "drain_ns": 500,
+            "process_cpu_ns": 0,
+            "process_lifetime_peak_rss_bytes": 5214208,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 161,
+              "p50_ns": 40900,
+              "p95_ns": 68100,
+              "p99_ns": 70400,
+              "p99.9_ns": 70500,
+              "max_ns": 70500
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 22100,
+              "p95_ns": 65900,
+              "p99_ns": 69400,
+              "p99.9_ns": 70200,
+              "max_ns": 70200
+            }
+          },
+          {
+            "repeat": 1,
+            "mode": "lock",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 31990800,
+            "drain_ns": 30000700,
+            "process_cpu_ns": 0,
+            "latency": {
+              "count": 16,
+              "p50_ns": 15431500,
+              "p95_ns": 15443900,
+              "p99_ns": 15443900,
+              "p99.9_ns": 15443900,
+              "max_ns": 15443900
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 1094700,
+              "p95_ns": 1900400,
+              "p99_ns": 1970100,
+              "p99.9_ns": 1984000,
+              "max_ns": 1984000
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 100,
+              "p95_ns": 600,
+              "p99_ns": 600,
+              "p99.9_ns": 600,
+              "max_ns": 600
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-9t9ipa87",
+              "free_bytes": 22654918656
+            },
+            "process_lifetime_peak_rss_bytes": 47607808,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 1,
+            "mode": "spsc",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 29957600,
+            "drain_ns": 28111400,
+            "process_cpu_ns": 0,
+            "latency": {
+              "count": 16,
+              "p50_ns": 13764000,
+              "p95_ns": 13775800,
+              "p99_ns": 13775800,
+              "p99.9_ns": 13775800,
+              "max_ns": 13775800
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 944400,
+              "p95_ns": 1758000,
+              "p99_ns": 1826300,
+              "p99.9_ns": 1839700,
+              "max_ns": 1839700
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 100,
+              "p95_ns": 700,
+              "p99_ns": 700,
+              "p99.9_ns": 700,
+              "max_ns": 700
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-7kvmm0pz",
+              "free_bytes": 22654918656
+            },
+            "process_lifetime_peak_rss_bytes": 47624192,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 1,
+            "mode": "lock",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 101794600,
+            "drain_ns": 99879000,
+            "process_cpu_ns": 0,
+            "latency": {
+              "count": 16,
+              "p50_ns": 54838600,
+              "p95_ns": 86627300,
+              "p99_ns": 86627300,
+              "p99.9_ns": 86627300,
+              "max_ns": 86627300
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 1000500,
+              "p95_ns": 1825000,
+              "p99_ns": 1894300,
+              "p99.9_ns": 1908800,
+              "max_ns": 1908800
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 3440200,
+              "p95_ns": 7218700,
+              "p99_ns": 7218700,
+              "p99.9_ns": 7218700,
+              "max_ns": 7218700
+            },
+            "recovered_records": 16,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-o6ps0jy1",
+              "free_bytes": 22654914560
+            },
+            "process_lifetime_peak_rss_bytes": 47628288,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 1,
+            "mode": "spsc",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 106625300,
+            "drain_ns": 104730100,
+            "process_cpu_ns": 15625000,
+            "latency": {
+              "count": 16,
+              "p50_ns": 59533200,
+              "p95_ns": 91181200,
+              "p99_ns": 91181200,
+              "p99.9_ns": 91181200,
+              "max_ns": 91181200
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 1053500,
+              "p95_ns": 1810200,
+              "p99_ns": 1875700,
+              "p99.9_ns": 1889100,
+              "max_ns": 1889100
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 3485800,
+              "p95_ns": 7032300,
+              "p99_ns": 7032300,
+              "p99.9_ns": 7032300,
+              "max_ns": 7032300
+            },
+            "recovered_records": 16,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-q7elpinn",
+              "free_bytes": 22654910464
+            },
+            "process_lifetime_peak_rss_bytes": 47628288,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 2,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "spsc",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 100,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 1,
+            "elapsed_ns": 2550045800,
+            "drain_ns": 12700,
+            "process_cpu_ns": 2453125000,
+            "process_lifetime_peak_rss_bytes": 5234688,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 256,
+              "p50_ns": 12200,
+              "p95_ns": 26300,
+              "p99_ns": 108100,
+              "p99.9_ns": 387900,
+              "max_ns": 387900
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 100,
+              "p95_ns": 600,
+              "p99_ns": 29800,
+              "p99.9_ns": 170500,
+              "max_ns": 170500
+            }
+          },
+          {
+            "repeat": 2,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "lock",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 100,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 1,
+            "elapsed_ns": 2550012400,
+            "drain_ns": 7400,
+            "process_cpu_ns": 2531250000,
+            "process_lifetime_peak_rss_bytes": 5242880,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 256,
+              "p50_ns": 12500,
+              "p95_ns": 33600,
+              "p99_ns": 164900,
+              "p99.9_ns": 186500,
+              "max_ns": 186500
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 100,
+              "p95_ns": 2100,
+              "p99_ns": 135100,
+              "p99.9_ns": 150500,
+              "max_ns": 150500
+            }
+          },
+          {
+            "repeat": 2,
+            "mode": "spsc",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.0,
+            "target_rate": 100.0,
+            "peak_inflight": 2,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2596714000,
+            "drain_ns": 32245500,
+            "process_cpu_ns": 15625000,
+            "latency": {
+              "count": 256,
+              "p50_ns": 23190900,
+              "p95_ns": 30092200,
+              "p99_ns": 31231400,
+              "p99.9_ns": 31363800,
+              "max_ns": 31363800
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7794700,
+              "p95_ns": 14663400,
+              "p99_ns": 15540100,
+              "p99.9_ns": 15812300,
+              "max_ns": 15812300
+            },
+            "sink_service": {
+              "count": 256,
+              "p50_ns": 700,
+              "p95_ns": 1200,
+              "p99_ns": 2000,
+              "p99.9_ns": 7600,
+              "max_ns": 7600
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-kwzovz77",
+              "free_bytes": 22654910464
+            },
+            "process_lifetime_peak_rss_bytes": 47628288,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 2,
+            "mode": "lock",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.0,
+            "target_rate": 100.0,
+            "peak_inflight": 2,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2596352300,
+            "drain_ns": 30454900,
+            "process_cpu_ns": 15625000,
+            "latency": {
+              "count": 256,
+              "p50_ns": 22781500,
+              "p95_ns": 30069500,
+              "p99_ns": 30764500,
+              "p99.9_ns": 30963200,
+              "max_ns": 30963200
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7344500,
+              "p95_ns": 14512200,
+              "p99_ns": 15461100,
+              "p99.9_ns": 15722000,
+              "max_ns": 15722000
+            },
+            "sink_service": {
+              "count": 256,
+              "p50_ns": 700,
+              "p95_ns": 1300,
+              "p99_ns": 1600,
+              "p99.9_ns": 7200,
+              "max_ns": 7200
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-qe2tk2b8",
+              "free_bytes": 22654840832
+            },
+            "process_lifetime_peak_rss_bytes": 47628288,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 2,
+            "mode": "spsc",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 217,
+            "rejected": 39,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.15234375,
+            "target_rate": 100.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2588115200,
+            "drain_ns": 30995500,
+            "process_cpu_ns": 78125000,
+            "latency": {
+              "count": 217,
+              "p50_ns": 30569600,
+              "p95_ns": 509346500,
+              "p99_ns": 553074900,
+              "p99.9_ns": 558438100,
+              "max_ns": 558438100
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7622400,
+              "p95_ns": 14772200,
+              "p99_ns": 15676400,
+              "p99.9_ns": 15900600,
+              "max_ns": 15900600
+            },
+            "sink_service": {
+              "count": 217,
+              "p50_ns": 1789600,
+              "p95_ns": 43512500,
+              "p99_ns": 69154800,
+              "p99.9_ns": 473698300,
+              "max_ns": 473698300
+            },
+            "recovered_records": 217,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-hp5a3k67",
+              "free_bytes": 22654881792
+            },
+            "process_lifetime_peak_rss_bytes": 47656960,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 2,
+            "mode": "lock",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 197,
+            "rejected": 59,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.23046875,
+            "target_rate": 100.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 3493815200,
+            "drain_ns": 929256200,
+            "process_cpu_ns": 78125000,
+            "latency": {
+              "count": 197,
+              "p50_ns": 29886000,
+              "p95_ns": 1467534900,
+              "p99_ns": 1558056900,
+              "p99.9_ns": 1562511100,
+              "max_ns": 1562511100
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7588800,
+              "p95_ns": 14727600,
+              "p99_ns": 15466700,
+              "p99.9_ns": 16018400,
+              "max_ns": 16018400
+            },
+            "sink_service": {
+              "count": 197,
+              "p50_ns": 1688200,
+              "p95_ns": 73654000,
+              "p99_ns": 216895100,
+              "p99.9_ns": 258270500,
+              "max_ns": 258270500
+            },
+            "recovered_records": 197,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-unnuru3_",
+              "free_bytes": 22654885888
+            },
+            "process_lifetime_peak_rss_bytes": 47685632,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 2,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "spsc",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 0,
+            "offered": 256,
+            "completed": 162,
+            "rejected": 94,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 16,
+            "elapsed_ns": 58100,
+            "drain_ns": 3400,
+            "process_cpu_ns": 0,
+            "process_lifetime_peak_rss_bytes": 5214208,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 162,
+              "p50_ns": 35800,
+              "p95_ns": 56900,
+              "p99_ns": 58000,
+              "p99.9_ns": 58000,
+              "max_ns": 58000
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 35600,
+              "p95_ns": 54200,
+              "p99_ns": 54600,
+              "p99.9_ns": 54600,
+              "max_ns": 54600
+            }
+          },
+          {
+            "repeat": 2,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "lock",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 0,
+            "offered": 256,
+            "completed": 162,
+            "rejected": 94,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 16,
+            "elapsed_ns": 78900,
+            "drain_ns": 10800,
+            "process_cpu_ns": 0,
+            "process_lifetime_peak_rss_bytes": 5201920,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 162,
+              "p50_ns": 41000,
+              "p95_ns": 78400,
+              "p99_ns": 78700,
+              "p99.9_ns": 78800,
+              "max_ns": 78800
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 23300,
+              "p95_ns": 67200,
+              "p99_ns": 67900,
+              "p99.9_ns": 68000,
+              "max_ns": 68000
+            }
+          },
+          {
+            "repeat": 2,
+            "mode": "spsc",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 20617900,
+            "drain_ns": 18771700,
+            "process_cpu_ns": 0,
+            "latency": {
+              "count": 16,
+              "p50_ns": 5165300,
+              "p95_ns": 5175800,
+              "p99_ns": 5175800,
+              "p99.9_ns": 5175800,
+              "max_ns": 5175800
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 1000500,
+              "p95_ns": 1765400,
+              "p99_ns": 1827900,
+              "p99.9_ns": 1840300,
+              "max_ns": 1840300
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 100,
+              "p95_ns": 500,
+              "p99_ns": 500,
+              "p99.9_ns": 500,
+              "max_ns": 500
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-3s3_dg8e",
+              "free_bytes": 22654902272
+            },
+            "process_lifetime_peak_rss_bytes": 47685632,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 2,
+            "mode": "lock",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 30147400,
+            "drain_ns": 28147200,
+            "process_cpu_ns": 0,
+            "latency": {
+              "count": 16,
+              "p50_ns": 14335700,
+              "p95_ns": 14344300,
+              "p99_ns": 14344300,
+              "p99.9_ns": 14344300,
+              "max_ns": 14344300
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 1079400,
+              "p95_ns": 1911400,
+              "p99_ns": 1980400,
+              "p99.9_ns": 1994300,
+              "max_ns": 1994300
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 100,
+              "p95_ns": 800,
+              "p99_ns": 800,
+              "p99.9_ns": 800,
+              "max_ns": 800
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-0ntr9ylr",
+              "free_bytes": 22654902272
+            },
+            "process_lifetime_peak_rss_bytes": 47685632,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 2,
+            "mode": "spsc",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 775501500,
+            "drain_ns": 773634100,
+            "process_cpu_ns": 0,
+            "latency": {
+              "count": 16,
+              "p50_ns": 744188900,
+              "p95_ns": 759572100,
+              "p99_ns": 759572100,
+              "p99.9_ns": 759572100,
+              "max_ns": 759572100
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 987700,
+              "p95_ns": 1779700,
+              "p99_ns": 1847900,
+              "p99.9_ns": 1861400,
+              "max_ns": 1861400
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 897200,
+              "p95_ns": 562865200,
+              "p99_ns": 562865200,
+              "p99.9_ns": 562865200,
+              "max_ns": 562865200
+            },
+            "recovered_records": 16,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-brlxcuav",
+              "free_bytes": 22654894080
+            },
+            "process_lifetime_peak_rss_bytes": 47697920,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 2,
+            "mode": "lock",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 38987500,
+            "drain_ns": 36735900,
+            "process_cpu_ns": 0,
+            "latency": {
+              "count": 16,
+              "p50_ns": 22433300,
+              "p95_ns": 22445300,
+              "p99_ns": 22445300,
+              "p99.9_ns": 22445300,
+              "max_ns": 22445300
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 1012100,
+              "p95_ns": 2137200,
+              "p99_ns": 2230300,
+              "p99.9_ns": 2245700,
+              "max_ns": 2245700
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 506800,
+              "p95_ns": 1070600,
+              "p99_ns": 1070600,
+              "p99.9_ns": 1070600,
+              "max_ns": 1070600
+            },
+            "recovered_records": 16,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-7xq1b8yy",
+              "free_bytes": 22654894080
+            },
+            "process_lifetime_peak_rss_bytes": 47702016,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 3,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "lock",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 100,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 1,
+            "elapsed_ns": 2550021300,
+            "drain_ns": 16300,
+            "process_cpu_ns": 2375000000,
+            "process_lifetime_peak_rss_bytes": 5238784,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 256,
+              "p50_ns": 12800,
+              "p95_ns": 29200,
+              "p99_ns": 89000,
+              "p99.9_ns": 208900,
+              "max_ns": 208900
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 100,
+              "p95_ns": 3400,
+              "p99_ns": 45100,
+              "p99.9_ns": 101800,
+              "max_ns": 101800
+            }
+          },
+          {
+            "repeat": 3,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "spsc",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 100,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 1,
+            "elapsed_ns": 2550015200,
+            "drain_ns": 10800,
+            "process_cpu_ns": 2343750000,
+            "process_lifetime_peak_rss_bytes": 5242880,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 256,
+              "p50_ns": 11100,
+              "p95_ns": 22300,
+              "p99_ns": 38000,
+              "p99.9_ns": 78800,
+              "max_ns": 78800
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 100,
+              "p95_ns": 400,
+              "p99_ns": 9900,
+              "p99.9_ns": 58800,
+              "max_ns": 58800
+            }
+          },
+          {
+            "repeat": 3,
+            "mode": "lock",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.0,
+            "target_rate": 100.0,
+            "peak_inflight": 2,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2592354400,
+            "drain_ns": 30698100,
+            "process_cpu_ns": 15625000,
+            "latency": {
+              "count": 256,
+              "p50_ns": 23040500,
+              "p95_ns": 30040700,
+              "p99_ns": 30940500,
+              "p99.9_ns": 31265300,
+              "max_ns": 31265300
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7581500,
+              "p95_ns": 14384400,
+              "p99_ns": 15172700,
+              "p99.9_ns": 15359600,
+              "max_ns": 15359600
+            },
+            "sink_service": {
+              "count": 256,
+              "p50_ns": 900,
+              "p95_ns": 1300,
+              "p99_ns": 1600,
+              "p99.9_ns": 1900,
+              "max_ns": 1900
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-apzkb9kp",
+              "free_bytes": 22654889984
+            },
+            "process_lifetime_peak_rss_bytes": 47718400,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 3,
+            "mode": "spsc",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.0,
+            "target_rate": 100.0,
+            "peak_inflight": 2,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2594474800,
+            "drain_ns": 30330600,
+            "process_cpu_ns": 62500000,
+            "latency": {
+              "count": 256,
+              "p50_ns": 22905300,
+              "p95_ns": 29893600,
+              "p99_ns": 30669600,
+              "p99.9_ns": 31150800,
+              "max_ns": 31150800
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7663600,
+              "p95_ns": 14544400,
+              "p99_ns": 15465300,
+              "p99.9_ns": 15624000,
+              "max_ns": 15624000
+            },
+            "sink_service": {
+              "count": 256,
+              "p50_ns": 900,
+              "p95_ns": 1300,
+              "p99_ns": 1900,
+              "p99.9_ns": 9000,
+              "max_ns": 9000
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-eo4mjzb1",
+              "free_bytes": 22654885888
+            },
+            "process_lifetime_peak_rss_bytes": 47734784,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 3,
+            "mode": "lock",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 256,
+            "rejected": 0,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.0,
+            "target_rate": 100.0,
+            "peak_inflight": 2,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 2595468600,
+            "drain_ns": 30410400,
+            "process_cpu_ns": 140625000,
+            "latency": {
+              "count": 256,
+              "p50_ns": 22780300,
+              "p95_ns": 29888600,
+              "p99_ns": 30452800,
+              "p99.9_ns": 30953300,
+              "max_ns": 30953300
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7486600,
+              "p95_ns": 14597600,
+              "p99_ns": 15077700,
+              "p99.9_ns": 15122900,
+              "max_ns": 15122900
+            },
+            "sink_service": {
+              "count": 256,
+              "p50_ns": 659500,
+              "p95_ns": 1005800,
+              "p99_ns": 1852800,
+              "p99.9_ns": 3803800,
+              "max_ns": 3803800
+            },
+            "recovered_records": 256,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-kiinfwlv",
+              "free_bytes": 22653321216
+            },
+            "process_lifetime_peak_rss_bytes": 47771648,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 3,
+            "mode": "spsc",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 223,
+            "rejected": 33,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.12890625,
+            "target_rate": 100.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 3200789900,
+            "drain_ns": 641405600,
+            "process_cpu_ns": 125000000,
+            "latency": {
+              "count": 223,
+              "p50_ns": 23903900,
+              "p95_ns": 821492900,
+              "p99_ns": 946141400,
+              "p99.9_ns": 976131600,
+              "max_ns": 976131600
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 7909700,
+              "p95_ns": 14626600,
+              "p99_ns": 15488900,
+              "p99.9_ns": 15674300,
+              "max_ns": 15674300
+            },
+            "sink_service": {
+              "count": 223,
+              "p50_ns": 679200,
+              "p95_ns": 4454200,
+              "p99_ns": 117800700,
+              "p99.9_ns": 349135900,
+              "max_ns": 349135900
+            },
+            "recovered_records": 223,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-qk7p2wtp",
+              "free_bytes": 22653325312
+            },
+            "process_lifetime_peak_rss_bytes": 47792128,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 3,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "lock",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 0,
+            "offered": 256,
+            "completed": 190,
+            "rejected": 66,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 16,
+            "elapsed_ns": 93000,
+            "drain_ns": 1200,
+            "process_cpu_ns": 0,
+            "process_lifetime_peak_rss_bytes": 5210112,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 190,
+              "p50_ns": 54400,
+              "p95_ns": 90600,
+              "p99_ns": 92900,
+              "p99.9_ns": 92900,
+              "max_ns": 92900
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 38600,
+              "p95_ns": 85700,
+              "p99_ns": 91600,
+              "p99.9_ns": 91800,
+              "max_ns": 91800
+            }
+          },
+          {
+            "repeat": 3,
+            "profile": "pure_cpp_queue_pair",
+            "mode": "spsc",
+            "cxx_standard": 202002,
+            "capacity": 16,
+            "message_bytes": 64,
+            "target_rate": 0,
+            "offered": 256,
+            "completed": 217,
+            "rejected": 39,
+            "failed": 0,
+            "unresolved": 0,
+            "peak_inflight": 16,
+            "elapsed_ns": 74800,
+            "drain_ns": 500,
+            "process_cpu_ns": 0,
+            "process_lifetime_peak_rss_bytes": 5201920,
+            "queue_storage_allocations_total": 2,
+            "queue_storage_allocations_during_load": 0,
+            "wake_policy": "one semaphore permit per published message",
+            "durability": "none",
+            "latency": {
+              "count": 217,
+              "p50_ns": 43400,
+              "p95_ns": 71700,
+              "p99_ns": 74000,
+              "p99.9_ns": 74500,
+              "max_ns": 74500
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 48800,
+              "p95_ns": 70400,
+              "p99_ns": 73600,
+              "p99.9_ns": 74100,
+              "max_ns": 74100
+            }
+          },
+          {
+            "repeat": 3,
+            "mode": "lock",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 32799400,
+            "drain_ns": 30666900,
+            "process_cpu_ns": 0,
+            "latency": {
+              "count": 16,
+              "p50_ns": 17427800,
+              "p95_ns": 17439300,
+              "p99_ns": 17439300,
+              "p99.9_ns": 17439300,
+              "max_ns": 17439300
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 978600,
+              "p95_ns": 2042600,
+              "p99_ns": 2112000,
+              "p99.9_ns": 2126500,
+              "max_ns": 2126500
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 100,
+              "p95_ns": 600,
+              "p99_ns": 600,
+              "p99.9_ns": 600,
+              "max_ns": 600
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-mq9hf353",
+              "free_bytes": 22653345792
+            },
+            "process_lifetime_peak_rss_bytes": 47964160,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 3,
+            "mode": "spsc",
+            "profile": "python_boundary",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 28237200,
+            "drain_ns": 25801000,
+            "process_cpu_ns": 0,
+            "latency": {
+              "count": 16,
+              "p50_ns": 13126200,
+              "p95_ns": 13138600,
+              "p99_ns": 13138600,
+              "p99.9_ns": 13138600,
+              "max_ns": 13138600
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 1360000,
+              "p95_ns": 2351000,
+              "p99_ns": 2416100,
+              "p99.9_ns": 2429500,
+              "max_ns": 2429500
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 100,
+              "p95_ns": 800,
+              "p99_ns": 800,
+              "p99.9_ns": 800,
+              "max_ns": 800
+            },
+            "recovered_records": null,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-ogd4_26d",
+              "free_bytes": 22653341696
+            },
+            "process_lifetime_peak_rss_bytes": 47992832,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "none",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 3,
+            "mode": "lock",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 123909800,
+            "drain_ns": 121321100,
+            "process_cpu_ns": 15625000,
+            "latency": {
+              "count": 16,
+              "p50_ns": 91779100,
+              "p95_ns": 108280100,
+              "p99_ns": 108280100,
+              "p99.9_ns": 108280100,
+              "max_ns": 108280100
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 1286000,
+              "p95_ns": 2447700,
+              "p99_ns": 2568000,
+              "p99.9_ns": 2582000,
+              "max_ns": 2582000
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 2635300,
+              "p95_ns": 52610100,
+              "p99_ns": 52610100,
+              "p99.9_ns": 52610100,
+              "max_ns": 52610100
+            },
+            "recovered_records": 16,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-28e3ufrd",
+              "free_bytes": 22653267968
+            },
+            "process_lifetime_peak_rss_bytes": 48029696,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          },
+          {
+            "repeat": 3,
+            "mode": "spsc",
+            "profile": "file_journal",
+            "capacity": 16,
+            "offered": 256,
+            "completed": 16,
+            "rejected": 240,
+            "failed": 0,
+            "unresolved": 0,
+            "rejection_fraction": 0.9375,
+            "target_rate": 0.0,
+            "peak_inflight": 16,
+            "slot_bytes": 512,
+            "record_limit": 16,
+            "byte_limit": 8192,
+            "elapsed_ns": 109892000,
+            "drain_ns": 107780600,
+            "process_cpu_ns": 15625000,
+            "latency": {
+              "count": 16,
+              "p50_ns": 31895700,
+              "p95_ns": 94281400,
+              "p99_ns": 94281400,
+              "p99.9_ns": 94281400,
+              "max_ns": 94281400
+            },
+            "generator_lateness": {
+              "count": 256,
+              "p50_ns": 952400,
+              "p95_ns": 2013700,
+              "p99_ns": 2089000,
+              "p99.9_ns": 2104200,
+              "max_ns": 2104200
+            },
+            "sink_service": {
+              "count": 16,
+              "p50_ns": 1653400,
+              "p95_ns": 48650200,
+              "p99_ns": 48650200,
+              "p99.9_ns": 48650200,
+              "max_ns": 48650200
+            },
+            "recovered_records": 16,
+            "storage": {
+              "path": "build\\acceptance\\S05\\queue-benchmark-mph893o4",
+              "free_bytes": 22653333504
+            },
+            "process_lifetime_peak_rss_bytes": 48136192,
+            "rss_scope": "whole process high-water mark, includes bounded benchmark history",
+            "allocations": "not measured; no Python cumulative allocation counter",
+            "wake_policy": "shared Event, owner polls <=100us; native latch unused by waiter",
+            "durability": "FileJournal append_batch fsync per request",
+            "scope": "codec+Python worker+channel; lock is Python, SPSC is native binding; no SDK"
+          }
+        ],
+        "config": {
+          "count": 256,
+          "capacity": 16,
+          "rates": [
+            100.0,
+            0.0
+          ],
+          "repeats": 3
+        },
+        "config_sha256": "d1e192db79cccb7f3c25365a4f4b2f1c3ab623f6177a51fec71a63e58e40d5a1"
+      }
+    },
+    "wheel-windows/wheel-report.json": {
+      "sha256": "b4d0c5756e9375cbdca33c59d96eed6c22f0396d164c73f2fd02da228f8cba9d",
+      "data": {
+        "source": {
+          "commit": "528eb687a02ebae327881ec3744e4c01916b4502",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "c9883f923aeb0cca377c41e805b0a36f9e796765dc5bc932f028c5fb25b84198"
+        },
+        "source_snapshot_sha256": "62d037e48c32278ad9df740812dc24a423743b714825111816fa5eae0cfb9510",
+        "wheel": "xuntrade_omsems-0.1.0-cp310-cp310-win_amd64.whl",
+        "wheel_sha256": "8ecbdba309b7cc3516f9f89ddf9e56820b20ea6562ef6135295639f0669883a3",
+        "sdist": "xuntrade_omsems-0.1.0.tar.gz",
+        "sdist_sha256": "e607c729ba6b6f1fb4f436323263a7205e2163e78d6ca096406c493086be8cd6",
+        "build_input": "verified sdist, not the source checkout",
+        "vendored_license_verified": true,
+        "status": "passed",
+        "isolated_environment": "D:\\荨安\\XunTradeOMSEMS\\build\\acceptance\\S05\\wheel-windows\\wheel-env-otxjx905",
+        "runtime_requirements_sha256": "7824c3e5acdf5eeb2abe834419b3b7000c597e5844c5cc00dd0da10ddbde8fb0",
+        "verification": {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 1.9380000000819564,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\acceptance\\S05\\wheel-windows\\smoke.log",
+          "timeout_seconds": 60
+        }
+      }
+    },
+    "ctest.json": {
+      "sha256": "65ee81dc1e9143cb8760a3501b38fa2eff56e62397fd1037c1e3d621f146a0fc",
+      "data": {
+        "source": {
+          "commit": "528eb687a02ebae327881ec3744e4c01916b4502",
+          "working_tree_dirty": false,
+          "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+          "test_manifest_sha256": "c9883f923aeb0cca377c41e805b0a36f9e796765dc5bc932f028c5fb25b84198"
+        },
+        "runs": [
+          {
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 0.2970000000204891,
+            "log": "build\\acceptance\\S05\\ctest-0.log",
+            "timeout_seconds": 60
+          },
+          {
+            "status": "passed",
+            "returncode": 0,
+            "elapsed_seconds": 0.75,
+            "log": "build\\acceptance\\S05\\ctest-1.log",
+            "timeout_seconds": 60
+          }
+        ]
+      }
+    },
+    "ci-jobs.json": {
+      "sha256": "d6d0787eeefd21ba2a32b70bc594cfbbb722c0edae95b64c951aff44a901fbd0",
+      "data": {
+        "total_count": 4,
+        "jobs": [
+          {
+            "id": 143384974240,
+            "run_id": 46859578866,
+            "workflow_name": "Hybrid compute and OMS regression",
+            "head_branch": "main",
+            "run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/runs/46859578866",
+            "run_attempt": 1,
+            "node_id": "CR_kwDOV4NrVs8AAAAhYmkToA",
+            "head_sha": "528eb687a02ebae327881ec3744e4c01916b4502",
+            "url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/jobs/143384974240",
+            "html_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/46859578866/job/143384974240",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-02T10:17:08Z",
+            "started_at": "2026-12-02T10:17:10Z",
+            "completed_at": "2026-12-02T10:18:27Z",
+            "name": "hybrid (ubuntu-latest)",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1,
+                "started_at": "2026-12-02T10:17:11Z",
+                "completed_at": "2026-12-02T10:17:12Z"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2,
+                "started_at": "2026-12-02T10:17:12Z",
+                "completed_at": "2026-12-02T10:17:13Z"
+              },
+              {
+                "name": "Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3,
+                "started_at": "2026-12-02T10:17:13Z",
+                "completed_at": "2026-12-02T10:17:19Z"
+              },
+              {
+                "name": "Run python -m pip install uv==0.13.9",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4,
+                "started_at": "2026-12-02T10:17:19Z",
+                "completed_at": "2026-12-02T10:17:20Z"
+              },
+              {
+                "name": "Run uv sync --locked --extra ci --python 3.10",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5,
+                "started_at": "2026-12-02T10:17:20Z",
+                "completed_at": "2026-12-02T10:17:29Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release -DXUNTRADE_BUILD_PYTHON=ON -DPython3_FIND_STRATEGY=LOCATION",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 6,
+                "started_at": "2026-12-02T10:17:29Z",
+                "completed_at": "2026-12-02T10:17:31Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci cmake --build build/cmake --config Release",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 7,
+                "started_at": "2026-12-02T10:17:31Z",
+                "completed_at": "2026-12-02T10:17:41Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci ctest --test-dir build/cmake -C Release --output-on-failure",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8,
+                "started_at": "2026-12-02T10:17:41Z",
+                "completed_at": "2026-12-02T10:17:42Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m xuntrade_omsems self-check --require-native",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9,
+                "started_at": "2026-12-02T10:17:42Z",
+                "completed_at": "2026-12-02T10:17:43Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite native_core --output-dir build/acceptance/native_core",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10,
+                "started_at": "2026-12-02T10:17:43Z",
+                "completed_at": "2026-12-02T10:18:00Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite python_reference --output-dir build/acceptance/python_reference",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11,
+                "started_at": "2026-12-02T10:18:00Z",
+                "completed_at": "2026-12-02T10:18:02Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_journal --output-dir build/acceptance/hybrid_journal",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 12,
+                "started_at": "2026-12-02T10:18:02Z",
+                "completed_at": "2026-12-02T10:18:07Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --catalog build/acceptance/test-catalog.json",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 13,
+                "started_at": "2026-12-02T10:18:07Z",
+                "completed_at": "2026-12-02T10:18:07Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.wheel_smoke --output-dir build/acceptance/wheel",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 14,
+                "started_at": "2026-12-02T10:18:07Z",
+                "completed_at": "2026-12-02T10:18:17Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m ruff check .",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 15,
+                "started_at": "2026-12-02T10:18:17Z",
+                "completed_at": "2026-12-02T10:18:17Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_tradecore_boundary.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 16,
+                "started_at": "2026-12-02T10:18:17Z",
+                "completed_at": "2026-12-02T10:18:18Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_type_ignore_reasons.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 17,
+                "started_at": "2026-12-02T10:18:18Z",
+                "completed_at": "2026-12-02T10:18:22Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_sensitive_content.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 18,
+                "started_at": "2026-12-02T10:18:22Z",
+                "completed_at": "2026-12-02T10:18:23Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_native_dependencies.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 19,
+                "started_at": "2026-12-02T10:18:23Z",
+                "completed_at": "2026-12-02T10:18:23Z"
+              },
+              {
+                "name": "Run actions/upload-artifact@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 20,
+                "started_at": "2026-12-02T10:18:23Z",
+                "completed_at": "2026-12-02T10:18:25Z"
+              },
+              {
+                "name": "Post Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 39,
+                "started_at": "2026-12-02T10:18:25Z",
+                "completed_at": "2026-12-02T10:18:25Z"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 40,
+                "started_at": "2026-12-02T10:18:25Z",
+                "completed_at": "2026-12-02T10:18:25Z"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 41,
+                "started_at": "2026-12-02T10:18:25Z",
+                "completed_at": "2026-12-02T10:18:25Z"
+              }
+            ],
+            "check_run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/check-runs/143384974240",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "runner_id": 1000000884,
+            "runner_name": "GitHub Actions 1000000884",
+            "runner_group_id": 0,
+            "runner_group_name": "GitHub Actions"
+          },
+          {
+            "id": 143384974531,
+            "run_id": 46859578866,
+            "workflow_name": "Hybrid compute and OMS regression",
+            "head_branch": "main",
+            "run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/runs/46859578866",
+            "run_attempt": 1,
+            "node_id": "CR_kwDOV4NrVs8AAAAhYmkUww",
+            "head_sha": "528eb687a02ebae327881ec3744e4c01916b4502",
+            "url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/jobs/143384974531",
+            "html_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/46859578866/job/143384974531",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-02T10:17:08Z",
+            "started_at": "2026-12-02T10:17:11Z",
+            "completed_at": "2026-12-02T10:20:21Z",
+            "name": "hybrid (windows-latest)",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1,
+                "started_at": "2026-12-02T10:17:12Z",
+                "completed_at": "2026-12-02T10:17:13Z"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2,
+                "started_at": "2026-12-02T10:17:13Z",
+                "completed_at": "2026-12-02T10:17:18Z"
+              },
+              {
+                "name": "Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3,
+                "started_at": "2026-12-02T10:17:18Z",
+                "completed_at": "2026-12-02T10:18:04Z"
+              },
+              {
+                "name": "Run python -m pip install uv==0.13.9",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4,
+                "started_at": "2026-12-02T10:18:04Z",
+                "completed_at": "2026-12-02T10:18:07Z"
+              },
+              {
+                "name": "Run uv sync --locked --extra ci --python 3.10",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5,
+                "started_at": "2026-12-02T10:18:07Z",
+                "completed_at": "2026-12-02T10:18:30Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release -DXUNTRADE_BUILD_PYTHON=ON -DPython3_FIND_STRATEGY=LOCATION",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 6,
+                "started_at": "2026-12-02T10:18:30Z",
+                "completed_at": "2026-12-02T10:18:44Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci cmake --build build/cmake --config Release",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 7,
+                "started_at": "2026-12-02T10:18:44Z",
+                "completed_at": "2026-12-02T10:18:59Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci ctest --test-dir build/cmake -C Release --output-on-failure",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 8,
+                "started_at": "2026-12-02T10:18:59Z",
+                "completed_at": "2026-12-02T10:19:00Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m xuntrade_omsems self-check --require-native",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9,
+                "started_at": "2026-12-02T10:19:00Z",
+                "completed_at": "2026-12-02T10:19:02Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite native_core --output-dir build/acceptance/native_core",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10,
+                "started_at": "2026-12-02T10:19:02Z",
+                "completed_at": "2026-12-02T10:19:39Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite python_reference --output-dir build/acceptance/python_reference",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11,
+                "started_at": "2026-12-02T10:19:39Z",
+                "completed_at": "2026-12-02T10:19:42Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_journal --output-dir build/acceptance/hybrid_journal",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 12,
+                "started_at": "2026-12-02T10:19:42Z",
+                "completed_at": "2026-12-02T10:19:47Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --catalog build/acceptance/test-catalog.json",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 13,
+                "started_at": "2026-12-02T10:19:47Z",
+                "completed_at": "2026-12-02T10:19:48Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m tools.quality.wheel_smoke --output-dir build/acceptance/wheel",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 14,
+                "started_at": "2026-12-02T10:19:48Z",
+                "completed_at": "2026-12-02T10:20:06Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python -m ruff check .",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 15,
+                "started_at": "2026-12-02T10:20:06Z",
+                "completed_at": "2026-12-02T10:20:06Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_tradecore_boundary.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 16,
+                "started_at": "2026-12-02T10:20:06Z",
+                "completed_at": "2026-12-02T10:20:08Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_type_ignore_reasons.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 17,
+                "started_at": "2026-12-02T10:20:08Z",
+                "completed_at": "2026-12-02T10:20:11Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_sensitive_content.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 18,
+                "started_at": "2026-12-02T10:20:11Z",
+                "completed_at": "2026-12-02T10:20:13Z"
+              },
+              {
+                "name": "Run uv run --locked --extra ci python tools/quality/check_native_dependencies.py",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 19,
+                "started_at": "2026-12-02T10:20:13Z",
+                "completed_at": "2026-12-02T10:20:13Z"
+              },
+              {
+                "name": "Run actions/upload-artifact@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 20,
+                "started_at": "2026-12-02T10:20:13Z",
+                "completed_at": "2026-12-02T10:20:17Z"
+              },
+              {
+                "name": "Post Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 39,
+                "started_at": "2026-12-02T10:20:17Z",
+                "completed_at": "2026-12-02T10:20:17Z"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 40,
+                "started_at": "2026-12-02T10:20:17Z",
+                "completed_at": "2026-12-02T10:20:19Z"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 41,
+                "started_at": "2026-12-02T10:20:19Z",
+                "completed_at": "2026-12-02T10:20:19Z"
+              }
+            ],
+            "check_run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/check-runs/143384974531",
+            "labels": [
+              "windows-latest"
+            ],
+            "runner_id": 1000000886,
+            "runner_name": "GitHub Actions 1000000886",
+            "runner_group_id": 0,
+            "runner_group_name": "GitHub Actions"
+          },
+          {
+            "id": 143384974756,
+            "run_id": 46859578866,
+            "workflow_name": "Hybrid compute and OMS regression",
+            "head_branch": "main",
+            "run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/runs/46859578866",
+            "run_attempt": 1,
+            "node_id": "CR_kwDOV4NrVs8AAAAhYmkVpA",
+            "head_sha": "528eb687a02ebae327881ec3744e4c01916b4502",
+            "url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/jobs/143384974756",
+            "html_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/46859578866/job/143384974756",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-02T10:17:08Z",
+            "started_at": "2026-12-02T10:17:11Z",
+            "completed_at": "2026-12-02T10:17:37Z",
+            "name": "sanitizers (address)",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1,
+                "started_at": "2026-12-02T10:17:11Z",
+                "completed_at": "2026-12-02T10:17:12Z"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2,
+                "started_at": "2026-12-02T10:17:12Z",
+                "completed_at": "2026-12-02T10:17:14Z"
+              },
+              {
+                "name": "Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3,
+                "started_at": "2026-12-02T10:17:14Z",
+                "completed_at": "2026-12-02T10:17:20Z"
+              },
+              {
+                "name": "Run python -m tools.quality.run_native_sanitizers --sanitizer address --disable-aslr --output-dir build/acceptance/sanitizer-address",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4,
+                "started_at": "2026-12-02T10:17:20Z",
+                "completed_at": "2026-12-02T10:17:34Z"
+              },
+              {
+                "name": "Run actions/upload-artifact@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5,
+                "started_at": "2026-12-02T10:17:34Z",
+                "completed_at": "2026-12-02T10:17:35Z"
+              },
+              {
+                "name": "Post Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9,
+                "started_at": "2026-12-02T10:17:35Z",
+                "completed_at": "2026-12-02T10:17:35Z"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10,
+                "started_at": "2026-12-02T10:17:35Z",
+                "completed_at": "2026-12-02T10:17:35Z"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11,
+                "started_at": "2026-12-02T10:17:35Z",
+                "completed_at": "2026-12-02T10:17:35Z"
+              }
+            ],
+            "check_run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/check-runs/143384974756",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "runner_id": 1000000887,
+            "runner_name": "GitHub Actions 1000000887",
+            "runner_group_id": 0,
+            "runner_group_name": "GitHub Actions"
+          },
+          {
+            "id": 143384974928,
+            "run_id": 46859578866,
+            "workflow_name": "Hybrid compute and OMS regression",
+            "head_branch": "main",
+            "run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/runs/46859578866",
+            "run_attempt": 1,
+            "node_id": "CR_kwDOV4NrVs8AAAAhYmkWUA",
+            "head_sha": "528eb687a02ebae327881ec3744e4c01916b4502",
+            "url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/actions/jobs/143384974928",
+            "html_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/46859578866/job/143384974928",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-02T10:17:08Z",
+            "started_at": "2026-12-02T10:17:10Z",
+            "completed_at": "2026-12-02T10:17:29Z",
+            "name": "sanitizers (thread)",
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1,
+                "started_at": "2026-12-02T10:17:11Z",
+                "completed_at": "2026-12-02T10:17:12Z"
+              },
+              {
+                "name": "Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2,
+                "started_at": "2026-12-02T10:17:12Z",
+                "completed_at": "2026-12-02T10:17:13Z"
+              },
+              {
+                "name": "Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3,
+                "started_at": "2026-12-02T10:17:13Z",
+                "completed_at": "2026-12-02T10:17:19Z"
+              },
+              {
+                "name": "Run python -m tools.quality.run_native_sanitizers --sanitizer thread --disable-aslr --output-dir build/acceptance/sanitizer-thread",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4,
+                "started_at": "2026-12-02T10:17:19Z",
+                "completed_at": "2026-12-02T10:17:25Z"
+              },
+              {
+                "name": "Run actions/upload-artifact@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 5,
+                "started_at": "2026-12-02T10:17:25Z",
+                "completed_at": "2026-12-02T10:17:26Z"
+              },
+              {
+                "name": "Post Run actions/setup-python@v5",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 9,
+                "started_at": "2026-12-02T10:17:26Z",
+                "completed_at": "2026-12-02T10:17:26Z"
+              },
+              {
+                "name": "Post Run actions/checkout@v4",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 10,
+                "started_at": "2026-12-02T10:17:26Z",
+                "completed_at": "2026-12-02T10:17:27Z"
+              },
+              {
+                "name": "Complete job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 11,
+                "started_at": "2026-12-02T10:17:27Z",
+                "completed_at": "2026-12-02T10:17:27Z"
+              }
+            ],
+            "check_run_url": "https://api.github.com/repos/XunAn523/Xun-Trade-platform/check-runs/143384974928",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "runner_id": 1000000885,
+            "runner_name": "GitHub Actions 1000000885",
+            "runner_group_id": 0,
+            "runner_group_name": "GitHub Actions"
+          }
+        ]
+      }
+    }
+  },
+  "local_wsl_additional_check": {
+    "status": "incomplete",
+    "detail": "local wheel sdist build and wheel build succeeded; dependency installation did not finish, then WSL Service 0x8007274c. No VM restart or unrelated service termination. Ubuntu CI wheel verification passed. Linux benchmark not run."
+  }
+}
