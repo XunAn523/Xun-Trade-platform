@@ -3,7 +3,9 @@ from __future__ import annotations
 import unittest
 from dataclasses import dataclass
 from hashlib import sha256
-from time import sleep
+from threading import Event, get_ident
+from time import monotonic, sleep
+from unittest.mock import patch
 
 from emt_gateway.gateway import (
     CancelIntent,
@@ -392,6 +394,23 @@ class OrderGatewayTests(unittest.TestCase):
     def test_unavailable_postgres_does_not_block_command_or_callback_ack(self) -> None:
         """No PG connection, transaction, or retry is allowed on C0--C7."""
 
+        connecting = Event()
+        release = Event()
+        connector_finished = Event()
+        connector_threads: list[int] = []
+
+        def unavailable_connector(*args: object, **kwargs: object) -> None:
+            connector_threads.append(get_ident())
+            connecting.set()
+            release.wait(10)
+            connector_finished.set()
+            raise ConnectionError("controlled projection connection failure")
+
+        connector_patch = patch(
+            "emt_gateway.order_ledger.PostgresOrderLedger", side_effect=unavailable_connector,
+        )
+        connector_patch.start()
+        self.addCleanup(connector_patch.stop)
         ledger = AsyncPostgresOrderLedger(
             "postgresql://127.0.0.1:1/emt_gateway_unavailable",
             reconnect_delay_seconds=0.01,
@@ -426,6 +445,9 @@ class OrderGatewayTests(unittest.TestCase):
                 )
             )
             self.assertEqual(CommandState.NATIVE_ACCEPTED, submitted.state)
+            self.assertTrue(connecting.wait(5), "background connector did not start")
+            self.assertFalse(connector_finished.is_set(), "submit waited for connection")
+            self.assertNotEqual(get_ident(), connector_threads[0])
             callback_id = gateway.callbacks.receive(
                 "OnOrderEvent",
                 profile="ordinary",
@@ -446,16 +468,19 @@ class OrderGatewayTests(unittest.TestCase):
             self.assertEqual("ok", self.trace.traces[submitted.correlation_id]["outcome"])
             self.assertEqual("ok", self.trace.traces[callback_id]["outcome"])
 
-            # Connection refusal happens on the background worker only. Give
-            # it a bounded scheduling window, then prove the failure is merely
-            # observable rather than propagated into either gateway path.
-            for _ in range(150):
-                if ledger.status().failures:
-                    break
+            # Command and callback ACK must complete while the connector is
+            # still blocked. Only then release a deterministic background failure.
+            self.assertFalse(connector_finished.is_set(), "callback waited for connection")
+            release.set()
+            deadline = monotonic() + 5
+            while not ledger.status().failures and monotonic() < deadline:
                 sleep(0.01)
             self.assertGreaterEqual(ledger.status().failures, 1)
+            self.assertEqual("ConnectionError", ledger.status().last_error)
         finally:
-            ledger.close()
+            # Keep the patch alive until the worker has exited, including failures.
+            release.set()
+            ledger.close(join_seconds=5)
 
     def test_native_zero_return_is_a_recorded_local_rejection(self) -> None:
         self.native.order_return = 0
