@@ -146,8 +146,7 @@ def run(*, orders=32, sdk_delay_us=0, owner_delay_us=0, journal_root=None):
                 elapsed, cpu = perf_counter_ns() - started, process_time_ns() - cpu_start
                 health = owner.health()
             finally:
-                owner.close_admission()
-                journal.close(timeout_seconds=10, handler=owner._on_completion)
+                owner.close(timeout_seconds=10)
         with FileJournal(root / "commands.emtj") as file:
             command_records = len(file.records())
         with FileJournal(root / "events.emtj") as file:

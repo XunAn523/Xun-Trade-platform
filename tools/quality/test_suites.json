@@ -48,7 +48,11 @@
         "tests/test_execution_session_runtime.py",
         "tests/test_consumer_execution_runtime_v1.py",
         "tests/test_execution_scheduler.py",
-        "tests/test_account_ownership_fence.py"
+        "tests/test_account_ownership_fence.py",
+        "tests/test_async_journal_recovery.py",
+        "tests/test_hybrid_journal_lifecycle.py",
+        "tests/test_runtime_lifecycle.py",
+        "tests/test_runtime_fault_supervisor.py"
       ]
     },
     "journal_batch": {

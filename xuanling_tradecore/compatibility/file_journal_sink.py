@@ -13,10 +13,17 @@ from xuanling_tradecore.persistence.async_journal_v1 import JournalEntryV1, Jour
 class FileJournalSink:
     def __init__(self, path: Path):
         self.path = path
-        self._file = FileJournal(path)
+        # The writer needs LSNs and receipts, not an ever-growing query history.
+        # Reading/recovery belongs to a separate bounded, explicit operation.
+        self._file = FileJournal(path, retained_records=0)
+        self._initial_record_count = self._file.record_count
         self._writer: int | None = None
         self._stopped = Event()
         self._guard = Lock()
+
+    @property
+    def initial_record_count(self) -> int:
+        return self._initial_record_count
 
     def bind_writer(self) -> None:
         with self._guard:

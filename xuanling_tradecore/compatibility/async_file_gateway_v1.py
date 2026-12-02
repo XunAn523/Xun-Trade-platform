@@ -19,6 +19,7 @@ from xuanling_tradecore.ems.journal_dispatch_v1 import (
     NativeOutcomeV1,
 )
 from xuanling_tradecore.persistence.async_journal_v1 import AsyncJournalV1
+from xuanling_tradecore.persistence.reconciliation_v1 import ReconciliationResolutionV1
 
 
 class FileGatewayCallbacksV1:
@@ -28,7 +29,10 @@ class FileGatewayCallbacksV1:
         if type(capacity) is not int or not 1 <= capacity <= 4096:
             raise ValueError("callback capacity must be 1..4096")
         self._ring = FastSpiMpscRing(capacity, require_native=True)
+        if not self._ring.close_supported:
+            raise RuntimeError("async lifecycle requires the native callback close API")
         self._gap = Event()
+        self._stopping = Event()
         self._consumer, self._pid, self._claimed = get_ident(), os.getpid(), False
 
     def _claim(self) -> None:
@@ -41,6 +45,9 @@ class FileGatewayCallbacksV1:
             raise RuntimeError("callback ingress cannot be inherited across fork")
         if type(fact) is not CallbackFactV1:
             raise TypeError("immutable normalized callback required")
+        if self._stopping.is_set():
+            self._gap.set()
+            return False
         if self._ring.try_push(fact) is not None:
             return True
         self._gap.set()
@@ -53,6 +60,16 @@ class FileGatewayCallbacksV1:
 
     def gap_detected(self) -> bool:
         return self._gap.is_set()
+
+    def stop_accepting(self) -> None:
+        if self._consumer != get_ident() or self._pid != os.getpid():
+            raise RuntimeError("callback shutdown requires its original owner")
+        self._stopping.set()
+        self._ring.close()
+
+    @property
+    def depth(self) -> int:
+        return self._ring.depth
 
     @property
     def native_available(self) -> bool:
@@ -96,6 +113,7 @@ def compose_async_file_gateway_v1(
     callbacks: FileGatewayCallbacksV1,
     authority: Callable[[DispatchCommandV1], ExecutionAuthorityV1],
     enabled: bool = False,
+    resolution_verifier: Callable[[ReconciliationResolutionV1], bool] | None = None,
 ) -> JournalDispatchV1:
     """Explicit composition seam. Authority must bind to deployment fence/guard.
 
@@ -110,4 +128,5 @@ def compose_async_file_gateway_v1(
         callbacks=callbacks,
         authority=authority,
         enabled=enabled,
+        resolution_verifier=resolution_verifier,
     )

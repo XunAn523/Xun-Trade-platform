@@ -160,6 +160,10 @@ assert "site-packages" in str(module.__file__)
 assert compute.backend_info()["cxx_standard"] == 202002
 assert compute.backend_info()["engine"] == "cpp20"
 importlib.import_module("emt_gateway._fastspi")
+ring=importlib.import_module("emt_gateway._fastspi").NativeMpscRing(1)
+assert ring.try_push(1)
+ring.close()
+assert not ring.try_push(2) and ring.pop()==1 and ring.pop() is None
 if sys.platform == "linux": importlib.import_module("xuanling_tradecore._fastspi_v2")
 assert main(["self-check", "--require-native"]) == 0
 from xuanling_tradecore.compatibility.file_journal_sink import FileJournalSink
@@ -178,6 +182,16 @@ with tempfile.TemporaryDirectory() as directory:
         assert journal.health()["inflight"]==0
     with FileJournal(path) as recovered:
         assert len(recovered.records())==1 and recovered.records()[0].command_id=="wheel-c"
+    from xuanling_tradecore.compatibility.async_file_gateway_v1 import FileGatewayCallbacksV1, compose_async_file_gateway_v1
+    from xuanling_tradecore.ems.journal_dispatch_v1 import JournalDispatchConfigV1, DispatchCommandV1
+    with FileJournalSink(pathlib.Path(directory)/"owner-c.emtj") as c, FileJournalSink(pathlib.Path(directory)/"owner-e.emtj") as e:
+        owned=AsyncJournalV1({1:c,2:e})
+        assert owned.wait_ready(5)
+        owner=compose_async_file_gateway_v1(config=JournalDispatchConfigV1("wheel","EMT","fake"),journal=owned,
+            native=None,callbacks=FileGatewayCallbacksV1(),authority=lambda command:None)
+        assert not owner.admit(DispatchCommandV1("c","t","wheel",1,"client","a"*64,1))
+        owner.close(timeout_seconds=10)
+        assert not owned.health()["writer_alive"] and owned.health()["inflight"]==0
 print(json.dumps({"installed_native":module.__file__,"prefix":sys.prefix,"compiler_standard":202002}))
 """,
         encoding="utf-8",

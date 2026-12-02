@@ -26,7 +26,12 @@ extensions = [
         extra_compile_args=cpp_flags,
         extra_link_args=[] if sys.platform == "win32" else ["-pthread"],
     ),
-    Extension("emt_gateway._fastspi", ["native/fastspi_ring.c"], optional=True),
+    Extension(
+        "emt_gateway._fastspi",
+        ["native/fastspi_ring.c"],
+        extra_compile_args=["/std:c11"] if sys.platform == "win32" else ["-std=c11"],
+        optional=True,
+    ),
 ]
 if sys.platform.startswith("linux"):
     extensions.append(

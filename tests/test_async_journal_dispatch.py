@@ -35,6 +35,10 @@ class GateSink:
         self.attempts = 0
         self.writer = None
 
+    @property
+    def initial_record_count(self):
+        return self.sink.initial_record_count
+
     def bind_writer(self):
         self.writer = get_ident()
         self.sink.bind_writer()
@@ -83,7 +87,17 @@ class FakeNative:
 
 
 class Harness:
-    def __init__(self, root, *, blocked=False, fail_at=None, enabled=True, inflight=4, **config):
+    def __init__(
+        self,
+        root,
+        *,
+        blocked=False,
+        fail_at=None,
+        enabled=True,
+        inflight=4,
+        resolution_verifier=None,
+        **config,
+    ):
         root.mkdir(parents=True, exist_ok=True)
         self.command_sink = GateSink(root / "command.emtj", blocked=blocked, fail_at=fail_at)
         self.event_sink = GateSink(root / "event.emtj")
@@ -102,6 +116,7 @@ class Harness:
             callbacks=self.callbacks,
             authority=lambda command: self.rights,
             enabled=enabled,
+            resolution_verifier=resolution_verifier,
         )
 
     def command(self, identity="c1", **changes):

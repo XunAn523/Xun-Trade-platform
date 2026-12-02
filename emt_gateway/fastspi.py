@@ -31,10 +31,11 @@ class _PythonFallbackRing:
         self._capacity = capacity
         self._items: deque[Any] = deque()
         self._lock = Lock()
+        self._closed = False
 
     def try_push(self, item: Any) -> bool:
         with self._lock:
-            if len(self._items) >= self._capacity:
+            if self._closed or len(self._items) >= self._capacity:
                 return False
             self._items.append(item)
             return True
@@ -42,6 +43,10 @@ class _PythonFallbackRing:
     def pop(self) -> Any | None:
         with self._lock:
             return self._items.popleft() if self._items else None
+
+    def close(self) -> None:
+        with self._lock:
+            self._closed = True
 
     @property
     def depth(self) -> int:
@@ -87,6 +92,15 @@ class FastSpiMpscRing:
 
     def pop(self) -> Any | None:
         return self._backend.pop()
+
+    @property
+    def close_supported(self) -> bool:
+        return callable(getattr(self._backend, "close", None))
+
+    def close(self) -> None:
+        if not self.close_supported:
+            raise FastSpiUnavailable("callback ring close API is required; rebuild the extension")
+        self._backend.close()
 
     @property
     def depth(self) -> int:

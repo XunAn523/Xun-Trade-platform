@@ -148,6 +148,7 @@ class FileJournal:
         timing_history_capacity: int = 0,
         retained_records: int | None = None,
         repair_tail: bool = True,
+        max_recovery_bytes: int | None = None,
     ) -> None:
         if max_record_bytes < 1 or max_record_bytes > 0xFFFF * 3:
             raise ValueError("max_record_bytes must fit the binary frame")
@@ -159,6 +160,10 @@ class FileJournal:
             raise ValueError("retained_records must be a nonnegative integer or None")
         if type(repair_tail) is not bool:
             raise ValueError("repair_tail must be boolean")
+        if max_recovery_bytes is not None and (
+            type(max_recovery_bytes) is not int or not 1 <= max_recovery_bytes <= 1024**3
+        ):
+            raise ValueError("max_recovery_bytes must be in 1..1GiB")
         self._retained_records = retained_records
         self._repair_tail = repair_tail
         self.path = Path(path)
@@ -188,6 +193,10 @@ class FileJournal:
             # write. Recovery still uses the same seekable handle.
             self._file = self.path.open("a+b", buffering=0)
             with self._lock:
+                if max_recovery_bytes is not None:
+                    self._file.seek(0, os.SEEK_END)
+                    if self._file.tell() > max_recovery_bytes:
+                        raise JournalFailure("journal exceeds the recovery byte budget")
                 self._recover_locked()
         except (OSError, LeaseError, JournalFailure) as exc:
             opened_file = getattr(self, "_file", None)

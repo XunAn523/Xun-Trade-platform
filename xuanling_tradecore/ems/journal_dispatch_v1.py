@@ -12,16 +12,18 @@ import re
 from dataclasses import dataclass
 from enum import Enum
 from threading import get_ident
-from time import perf_counter_ns
+from time import monotonic, perf_counter_ns, sleep
 from typing import Callable, Protocol
 
 from xuntrade_omsems.journal_channel import JournalCompletion
 
 from xuanling_tradecore.persistence.async_journal_v1 import (
+    AsyncJournalCloseTimeout,
     AsyncJournalFailure,
     AsyncJournalV1,
     JournalEntryV1,
 )
+from xuanling_tradecore.persistence.reconciliation_v1 import ReconciliationResolutionV1
 
 
 def _text(value: str) -> None:
@@ -44,6 +46,7 @@ class DispatchStateV1(str, Enum):
     REJECTED = "REJECTED"
     NOT_EXECUTED = "NOT_EXECUTED"
     RECONCILE = "RECONCILE"
+    RESOLVED = "RESOLVED"
 
 
 @dataclass(frozen=True)
@@ -140,6 +143,9 @@ class CallbackFactV1:
 class CallbackIngressV1(Protocol):
     def pop(self) -> CallbackFactV1 | None: ...
     def gap_detected(self) -> bool: ...
+    def stop_accepting(self) -> None: ...
+    @property
+    def depth(self) -> int: ...
 
 
 class _NativeExecutionV1(Protocol):
@@ -166,6 +172,7 @@ class JournalDispatchConfigV1:
     result_budget: int = 16
     round_budget_ns: int = 2_000_000
     producer_ids: tuple[str, ...] = ("sdk",)
+    maximum_unresolved: int | None = None
 
     def __post_init__(self) -> None:
         for value in (self.account_id, self.venue_id, self.session_id):
@@ -193,6 +200,20 @@ class JournalDispatchConfigV1:
             raise ValueError("provide 1..64 fixed callback producers")
         for value in self.producer_ids:
             _text(value)
+        if self.maximum_unresolved is not None:
+            _positive(self.maximum_unresolved, 8192)
+            if self.maximum_unresolved <= self.cancel_capacity:
+                raise ValueError(
+                    "reconciliation capacity must reserve cancel slots and at least one new-order slot"
+                )
+
+    @property
+    def reconciliation_capacity(self) -> int:
+        return (
+            self.maximum_unresolved
+            if self.maximum_unresolved is not None
+            else self.new_order_capacity + self.cancel_capacity
+        )
 
 
 @dataclass(frozen=True)
@@ -203,6 +224,8 @@ class DispatchSnapshotV1:
     native_id: int | None
     reason: str | None
     durable_terminal_callback: bool
+    reconciliation_reference: str | None = None
+    reconciliation_required: bool = False
 
 
 @dataclass
@@ -215,6 +238,9 @@ class _OwnedCommand:
     reason: str | None = None
     result_kind: str | None = None
     terminal: bool = False
+    reconciliation_reference: str | None = None
+    integrity_unknown: bool = False
+    reconciled_outcome: str | None = None
 
 
 @dataclass
@@ -239,14 +265,25 @@ class JournalDispatchV1:
         authority: Callable[[DispatchCommandV1], ExecutionAuthorityV1],
         enabled: bool = False,
         clock: Callable[[], int] = perf_counter_ns,
+        resolution_verifier: Callable[[ReconciliationResolutionV1], bool] | None = None,
     ) -> None:
         if type(enabled) is not bool:
             raise TypeError("enabled must be a bool")
         if not {config.command_journal, config.event_journal}.issubset(journal.journal_ids):
             raise ValueError("owner journal identities are not bound to this writer")
+        counts = journal.initial_record_counts
+        if (
+            counts[config.command_journal] != 0
+            or counts[config.event_journal] != 0
+            or journal.channel.stats()["peak_inflight"] != 0
+        ):
+            raise RuntimeError(
+                "existing/unknown journal state requires controlled recovery and generation handoff"
+            )
         self.config, self.journal = config, journal
         self._native, self._callbacks, self._authority = native, callbacks, authority
         self._enabled, self._clock = enabled, clock
+        self._resolution_verifier = resolution_verifier
         self._owner, self._pid = get_ident(), os.getpid()
         self._commands: dict[str, _OwnedCommand] = {}
         self._pending: list[_Pending] = []
@@ -254,6 +291,7 @@ class JournalDispatchV1:
         self._sequences = {producer: 0 for producer in config.producer_ids}
         self._closed_reason: str | None = None
         self._in_tick = False
+        self._shutdown_complete = False
         self._last_lsn = {config.command_journal: 0, config.event_journal: 0}
         self._metrics = dict(
             rounds=0,
@@ -280,6 +318,21 @@ class JournalDispatchV1:
         _text(reason)
         if self._closed_reason is None:
             self._closed_reason = reason
+        # All still-working commands in this account may need authoritative
+        # reconciliation after a gap or shutdown. Keep their journal pipeline
+        # states intact so already-entered results can still become durable.
+        for record in self._commands.values():
+            if (
+                record.entered
+                and not record.terminal
+                and record.state
+                not in (
+                    DispatchStateV1.RESOLVED,
+                    DispatchStateV1.REJECTED,
+                    DispatchStateV1.NOT_EXECUTED,
+                )
+            ):
+                record.integrity_unknown = True
 
     def admit(self, command: DispatchCommandV1) -> bool:
         self._check_owner()
@@ -304,6 +357,12 @@ class JournalDispatchV1:
         ):
             return False
         is_cancel = command.target_command_id is not None
+        reserved = sum(self._needs_slot(record) for record in self._commands.values())
+        limit_for_lane = self.config.reconciliation_capacity - (
+            0 if is_cancel else self.config.cancel_capacity
+        )
+        if reserved >= limit_for_lane:
+            return False
         limit = self.config.cancel_capacity if is_cancel else self.config.new_order_capacity
         if (
             sum(
@@ -338,6 +397,8 @@ class JournalDispatchV1:
             record.native_id,
             record.reason,
             record.terminal,
+            record.reconciliation_reference,
+            record.integrity_unknown or record.state is DispatchStateV1.RECONCILE,
         )
 
     def health(self) -> dict[str, object]:
@@ -349,11 +410,74 @@ class JournalDispatchV1:
             "retained_commands": len(self._commands),
             "pending_journals": len(self._pending),
             "callback_work": len(self._callback_work),
+            "reconciliation_capacity": self.config.reconciliation_capacity,
+            "reconciliation_slots_used": sum(self._needs_slot(r) for r in self._commands.values()),
+            "reconciliation_required": sum(
+                r.integrity_unknown or r.state is DispatchStateV1.RECONCILE
+                for r in self._commands.values()
+            ),
             "journal": self.journal.health(),
             "oldest_pending_ns": max(
                 (self._clock() - w.published_ns for w in self._pending), default=0
             ),
         }
+
+    @staticmethod
+    def _needs_slot(record: _OwnedCommand) -> bool:
+        if record.integrity_unknown:
+            return True
+        if record.state in (
+            DispatchStateV1.NOT_EXECUTED,
+            DispatchStateV1.REJECTED,
+            DispatchStateV1.RESOLVED,
+        ):
+            return False
+        return not (record.state is DispatchStateV1.ACCEPTED and record.terminal)
+
+    def pending_reconciliation(self) -> tuple[DispatchSnapshotV1, ...]:
+        self._check_owner()
+        return tuple(
+            self.snapshot(key)
+            for key, record in self._commands.items()
+            if record.integrity_unknown or record.state is DispatchStateV1.RECONCILE
+        )
+
+    def resolve(self, evidence: ReconciliationResolutionV1) -> None:
+        """Accept already-durable external evidence; never releases OMS money or rearms.
+
+        The injected verifier must check authoritative persisted reconciliation
+        facts. It is absent by default. Recovery still consults that evidence
+        separately; a transient in-memory resolution is never a resend permit.
+        """
+        self._check_owner()
+        if self._in_tick or type(evidence) is not ReconciliationResolutionV1:
+            raise RuntimeError("resolution requires an immutable owner-side decision")
+        record = self._commands[evidence.command_id]
+        if (evidence.account_id, evidence.epoch, evidence.payload_hash) != (
+            record.command.account_id,
+            record.command.epoch,
+            record.command.payload_hash,
+        ):
+            raise ValueError("reconciliation identity mismatch")
+        if record.state is DispatchStateV1.RESOLVED:
+            if (
+                record.reconciliation_reference != evidence.evidence_sha256
+                or record.reconciled_outcome != evidence.outcome
+            ):
+                raise ValueError("reconciliation evidence conflict")
+            return
+        if not record.integrity_unknown and record.state is not DispatchStateV1.RECONCILE:
+            raise ValueError("command is not awaiting reconciliation")
+        if record.state in {DispatchStateV1.RESULT_PENDING, DispatchStateV1.WAIT_RESULT} or any(
+            w.command is record for w in self._pending + self._callback_work
+        ):
+            raise RuntimeError("settle transport work before applying reconciliation evidence")
+        if self._resolution_verifier is None or self._resolution_verifier(evidence) is not True:
+            raise RuntimeError("authoritative durable reconciliation evidence is required")
+        record.reconciliation_reference = evidence.evidence_sha256
+        record.integrity_unknown = False
+        record.reconciled_outcome = evidence.outcome
+        record.state, record.reason = DispatchStateV1.RESOLVED, "externally-reconciled"
 
     def _publish(self, work: _Pending) -> bool:
         # Reserve the Python association BEFORE native publication. No growing
@@ -431,6 +555,8 @@ class JournalDispatchV1:
                 "LOCAL_SEND_REJECTED": DispatchStateV1.REJECTED,
                 "SUBMIT_UNKNOWN": DispatchStateV1.RECONCILE,
             }[work.kind]
+            if record.state is DispatchStateV1.REJECTED:
+                record.integrity_unknown = False
 
     def _collect_callbacks(self) -> None:
         if self._callbacks.gap_detected():
@@ -567,6 +693,8 @@ class JournalDispatchV1:
 
     def tick(self) -> None:
         self._check_owner()
+        if self._shutdown_complete:
+            raise RuntimeError("owner has finished shutdown")
         if self._in_tick:
             raise RuntimeError("owner tick is not reentrant")
         self._in_tick = True
@@ -577,6 +705,55 @@ class JournalDispatchV1:
             raise
         finally:
             self._in_tick = False
+
+    def close(self, *, timeout_seconds: float = 2.0) -> None:
+        """Disarm, settle owned work and join; never close caller-owned sinks.
+
+        Timeout retains the owner, payloads, writer and file leases. The caller
+        must quiesce the SDK/session before releasing its execution fence.
+        """
+        self._check_owner()
+        self.journal._validate_timeout(timeout_seconds)
+        if self._in_tick:
+            raise RuntimeError("cannot close the owner from native execution")
+        if self._shutdown_complete:
+            return
+        self.close_admission("shutdown")
+        self._callbacks.stop_accepting()
+        deadline = monotonic() + timeout_seconds
+        active_states = {
+            DispatchStateV1.QUEUED,
+            DispatchStateV1.WAIT_CALL_STARTED,
+            DispatchStateV1.READY_NATIVE,
+            DispatchStateV1.RESULT_PENDING,
+            DispatchStateV1.WAIT_RESULT,
+        }
+        while True:
+            if (
+                not self._pending
+                and not self._callback_work
+                and self._callbacks.depth == 0
+                and not any(r.state in active_states for r in self._commands.values())
+            ):
+                break
+            if monotonic() >= deadline:
+                raise AsyncJournalCloseTimeout("owner drain timed out; retain leases and retry")
+            self.tick()
+            if self.journal.health()["failed"]:
+                # A fenced writer can settle already-published work but cannot
+                # accept unpublished callbacks. Preserve their business state
+                # as unresolved, without claiming callback durability.
+                for work in self._callback_work:
+                    work.command.state, work.command.reason = (
+                        DispatchStateV1.RECONCILE,
+                        "callback-not-durable",
+                    )
+                self._callback_work.clear()
+            sleep(min(0.001, max(0, deadline - monotonic())))
+        self.journal.close(
+            timeout_seconds=max(0, deadline - monotonic()), handler=self._on_completion
+        )
+        self._shutdown_complete = True
 
     def _tick(self) -> None:
         started = self._clock()

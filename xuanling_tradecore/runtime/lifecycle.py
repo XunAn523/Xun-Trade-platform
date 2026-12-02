@@ -39,6 +39,9 @@ class RuntimeShutdownCoordinatorV1:
         self._drain_workers = tuple(drain_workers)
         self._release_ownership_fences = tuple(release_ownership_fences)
         self._state = RuntimeLifecycleStateV1.CREATED
+        self._admission_stopped = False
+        self._drained_count = 0
+        self._released_count = 0
 
     @property
     def state(self) -> RuntimeLifecycleStateV1:
@@ -52,31 +55,38 @@ class RuntimeShutdownCoordinatorV1:
         self._state = RuntimeLifecycleStateV1.RUNNING_DISARMED
 
     def request_stop(self, *, reason: str, deadline_monotonic_ns: int) -> None:
-        """Execute the bounded stop chain, retaining the disarmed state on failure."""
+        """Stop or explicitly retry; failed drains retain all ownership fences.
+
+        A participant that raises must support retry. Successfully completed
+        participants are not called again, including fence releases.
+        """
 
         reason = require_text(reason, "runtime stop reason", max_length=160)
         require_nonnegative(deadline_monotonic_ns, "runtime shutdown deadline")
         if self._state is RuntimeLifecycleStateV1.STOPPED_DISARMED:
             return
-        if self._state is not RuntimeLifecycleStateV1.RUNNING_DISARMED:
+        if self._state not in (
+            RuntimeLifecycleStateV1.RUNNING_DISARMED,
+            RuntimeLifecycleStateV1.FAILED_DISARMED,
+        ):
             raise RuntimeLifecycleErrorV1("runtime is not running in the disarmed state")
 
         self._state = RuntimeLifecycleStateV1.STOPPING_DISARMED
-        failure: BaseException | None = None
         try:
-            self._stop_new_admissions(reason)
-            for drain_worker in self._drain_workers:
-                drain_worker(deadline_monotonic_ns)
+            if not self._admission_stopped:
+                self._stop_new_admissions(reason)
+                self._admission_stopped = True
+            while self._drained_count < len(self._drain_workers):
+                self._drain_workers[self._drained_count](deadline_monotonic_ns)
+                self._drained_count += 1
+            # Never enter this phase while any worker may still call the SDK
+            # or touch a journal. A finally block here would allow two owners.
+            while self._released_count < len(self._release_ownership_fences):
+                self._release_ownership_fences[self._released_count]()
+                self._released_count += 1
         except BaseException as exc:
-            failure = exc
-        finally:
-            for release_fence in self._release_ownership_fences:
-                try:
-                    release_fence()
-                except BaseException as exc:
-                    if failure is None:
-                        failure = exc
-        if failure is not None:
             self._state = RuntimeLifecycleStateV1.FAILED_DISARMED
-            raise RuntimeLifecycleErrorV1("runtime shutdown chain failed") from failure
+            raise RuntimeLifecycleErrorV1(
+                "runtime shutdown failed; unfinished ownership retained"
+            ) from exc
         self._state = RuntimeLifecycleStateV1.STOPPED_DISARMED

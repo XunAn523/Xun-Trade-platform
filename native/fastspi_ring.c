@@ -8,11 +8,16 @@ typedef struct {
     Py_ssize_t head;
     Py_ssize_t tail;
     Py_ssize_t size;
+    int closed;
 } NativeMpscRing;
 
 static int NativeMpscRing_init(NativeMpscRing *self, PyObject *args, PyObject *kwargs) {
     Py_ssize_t capacity = 0;
     static char *keywords[] = {"capacity", NULL};
+    if (self->items != NULL) {
+        PyErr_SetString(PyExc_RuntimeError, "native callback ring cannot be reinitialized");
+        return -1;
+    }
     if (!PyArg_ParseTupleAndKeywords(args, kwargs, "n", keywords, &capacity)) return -1;
     if (capacity <= 0) {
         PyErr_SetString(PyExc_ValueError, "capacity must be positive");
@@ -22,6 +27,7 @@ static int NativeMpscRing_init(NativeMpscRing *self, PyObject *args, PyObject *k
     if (self->items == NULL) return PyErr_NoMemory(), -1;
     self->capacity = capacity;
     self->head = self->tail = self->size = 0;
+    self->closed = 0;
     return 0;
 }
 
@@ -35,7 +41,7 @@ static void NativeMpscRing_dealloc(NativeMpscRing *self) {
 }
 
 static PyObject *NativeMpscRing_try_push(NativeMpscRing *self, PyObject *item) {
-    if (self->size >= self->capacity) Py_RETURN_FALSE;
+    if (self->closed || self->size >= self->capacity) Py_RETURN_FALSE;
     Py_INCREF(item);
     self->items[self->tail] = item;
     self->tail = (self->tail + 1) % self->capacity;
@@ -57,9 +63,17 @@ static PyObject *NativeMpscRing_get_depth(NativeMpscRing *self, void *closure) {
     return PyLong_FromSsize_t(self->size);
 }
 
+static PyObject *NativeMpscRing_close(NativeMpscRing *self, PyObject *ignored) {
+    /* Like try_push/pop, this linearizes while holding the CPython 3.10 GIL.
+       Already accepted items remain available for the sole consumer to drain. */
+    self->closed = 1;
+    Py_RETURN_NONE;
+}
+
 static PyMethodDef NativeMpscRing_methods[] = {
     {"try_push", (PyCFunction) NativeMpscRing_try_push, METH_O, "Try to append one item."},
     {"pop", (PyCFunction) NativeMpscRing_pop, METH_NOARGS, "Pop one item or None."},
+    {"close", (PyCFunction) NativeMpscRing_close, METH_NOARGS, "Reject future pushes; preserve accepted items."},
     {NULL, NULL, 0, NULL}
 };
 

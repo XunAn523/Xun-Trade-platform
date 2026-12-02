@@ -180,6 +180,15 @@ class AsyncJournalV1:
         self.channel.stats()
         return tuple(self._sinks)
 
+    @property
+    def initial_record_counts(self) -> dict[int, int | None]:
+        self.channel.stats()
+        counts: dict[int, int | None] = {}
+        for key, sink in self._sinks.items():
+            value = getattr(sink, "initial_record_count", None)
+            counts[key] = value if type(value) is int and value >= 0 else None
+        return counts
+
     def _claim_completion_consumer(self, consumer: object) -> None:
         self.channel.stats()
         if self._completion_consumer is not None:
