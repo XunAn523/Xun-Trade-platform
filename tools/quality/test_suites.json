@@ -52,7 +52,8 @@
         "tests/test_async_journal_recovery.py",
         "tests/test_hybrid_journal_lifecycle.py",
         "tests/test_runtime_lifecycle.py",
-        "tests/test_runtime_fault_supervisor.py"
+        "tests/test_runtime_fault_supervisor.py",
+        "tests/test_hybrid_profile.py"
       ]
     },
     "journal_batch": {

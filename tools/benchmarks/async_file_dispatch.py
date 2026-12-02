@@ -30,7 +30,8 @@ from xuntrade_omsems.compute import backend_info
 from xuntrade_omsems.journal_channel import JournalChannelConfig
 
 
-def run(*, orders=32, sdk_delay_us=0, owner_delay_us=0, journal_root=None):
+def run(*, orders=32, sdk_delay_us=0, owner_delay_us=0, journal_root=None,
+        journal_factory=AsyncJournalV1):
     if any(type(v) is not int for v in (orders, sdk_delay_us, owner_delay_us)) or not (
         1 <= orders <= 4096 and 0 <= sdk_delay_us <= 10000 and 0 <= owner_delay_us <= 10000
     ):
@@ -88,7 +89,7 @@ def run(*, orders=32, sdk_delay_us=0, owner_delay_us=0, journal_root=None):
                 return 0
 
         with Sink(root / "commands.emtj") as commands, Sink(root / "events.emtj") as events:
-            journal = AsyncJournalV1(
+            journal = journal_factory(
                 {1: commands, 2: events}, JournalChannelConfig(16, 512, 16, 8192)
             )
             assert journal.wait_ready(5)
