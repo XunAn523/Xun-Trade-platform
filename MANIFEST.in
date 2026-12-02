@@ -1,3 +1,4 @@
 include CMakeLists.txt
 recursive-include native *.hpp *.cpp *.c
+recursive-include native/third_party *.h *.json LICENSE
 recursive-include contracts *.json

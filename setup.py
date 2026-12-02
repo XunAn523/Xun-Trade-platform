@@ -14,8 +14,13 @@ cpp_flags = (
 extensions = [
     Extension(
         "xuntrade_omsems._native",
-        ["native/src/kernels.cpp", "native/src/compute_budget.cpp", "native/src/python_module.cpp"],
-        include_dirs=["native/include"],
+        [
+            "native/src/kernels.cpp",
+            "native/src/compute_budget.cpp",
+            "native/src/journal_channel.cpp",
+            "native/src/python_module.cpp",
+        ],
+        include_dirs=["native/include", "native/third_party"],
         language="c++",
         extra_compile_args=cpp_flags,
         extra_link_args=[] if sys.platform == "win32" else ["-pthread"],

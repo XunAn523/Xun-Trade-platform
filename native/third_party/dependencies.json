@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "dependencies": [
+    {
+      "name": "rigtorp/SPSCQueue",
+      "repository": "https://github.com/rigtorp/SPSCQueue",
+      "commit": "cd49c7cb430fbb298d981c1793c0d46348c4c9d5",
+      "version": "git-cd49c7cb430fbb298d981c1793c0d46348c4c9d5",
+      "license": "MIT",
+      "local_patches": [],
+      "files": [
+        {
+          "upstream_path": "include/rigtorp/SPSCQueue.h",
+          "local_path": "native/third_party/rigtorp/SPSCQueue.h",
+          "sha256": "206b58bf70d62da689a8dcd0063a3f64e09548d8357d2189e34cde6c1c1b3b2d",
+          "source_url": "https://raw.githubusercontent.com/rigtorp/SPSCQueue/cd49c7cb430fbb298d981c1793c0d46348c4c9d5/include/rigtorp/SPSCQueue.h"
+        },
+        {
+          "upstream_path": "LICENSE",
+          "local_path": "native/third_party/rigtorp/LICENSE",
+          "sha256": "21d7e737765bc0c986ee78f16a3e25ee3cb5ad424feece274b64a10654c31912",
+          "source_url": "https://raw.githubusercontent.com/rigtorp/SPSCQueue/cd49c7cb430fbb298d981c1793c0d46348c4c9d5/LICENSE"
+        }
+      ]
+    }
+  ]
+}
