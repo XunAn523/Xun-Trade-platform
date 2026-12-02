@@ -10,7 +10,7 @@
 | `max_inflight_requests` | 1024 | 1..65536 | 所有已准入、未交付的调用总数 |
 | `max_inflight_records` | 4096 | 1..1048576 | 上述调用持有的记录总数 |
 | `max_inflight_bytes` | 16777216 | 1..1073741824 | 上述调用的编码帧字节总数 |
-| `max_record_bytes` | 65536 | 1..196678 | 单条完整编码帧上限；底层 FileJournal 可有更严格限制 |
+| `max_record_bytes` | 65536 | 1..196683 | 单条完整编码帧上限；底层 FileJournal 可有更严格限制 |
 | `max_batch_size` | 64 | 1..1024 | 每次底层刷盘记录上限，独立于在途上限 |
 
 以上整数参数拒绝 bool、浮点数、零、负数及超界值。字节口径是现有 FileJournal 的

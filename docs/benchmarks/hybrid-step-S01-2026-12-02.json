@@ -1,0 +1,466 @@
+{
+  "implementation_commit": "c1daee0b6b6b1c0480f2d6791edb1da78c2628c6",
+  "acceptance": {
+    "linux": {
+      "path": "build/acceptance/S01/linux/summary.json",
+      "sha256": "1f6c741a69572b5115ece22dfa58ac6e1d06dad861daf6fa0d098f7666b95984",
+      "source": {
+        "commit": "c1daee0b6b6b1c0480f2d6791edb1da78c2628c6",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "c6cffdde6cb2cca37644aa96f9778f946694460b25f9f8a3fff0883a48cfb27d"
+      },
+      "counts": {
+        "passed": 60,
+        "skipped": 3
+      },
+      "skips": [
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+          "duration_seconds": 0.00031619914807379246,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+          "duration_seconds": 0.00034906482324004173,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+          "duration_seconds": 0.00047688581980764866,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        }
+      ]
+    },
+    "windows": {
+      "path": "build/acceptance/S01/windows/summary.json",
+      "sha256": "e22c9e105541fdb4dcc1716cfbfd3725fccb6b0eec110ef64b0179a3bcfa9d09",
+      "source": {
+        "commit": "c1daee0b6b6b1c0480f2d6791edb1da78c2628c6",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "c6cffdde6cb2cca37644aa96f9778f946694460b25f9f8a3fff0883a48cfb27d"
+      },
+      "counts": {
+        "passed": 60,
+        "skipped": 3
+      },
+      "skips": [
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_async_projection_persists_mapping_but_restart_never_uses_pg_for_cancel",
+          "duration_seconds": 0.0003890001680701971,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_durable_emt_callbacks_project_order_and_trade_and_dedupe_replay",
+          "duration_seconds": 0.00034229992888867855,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        },
+        {
+          "nodeid": "tests/test_gateway.py::OrderGatewayTests::test_unknown_emt_callback_requires_reconciliation_without_guessing_an_order",
+          "duration_seconds": 0.000501600094139576,
+          "outcome": "skipped",
+          "reason": "Skipped: set EMT_GATEWAY_TEST_POSTGRES_DSN to run PostgreSQL ledger tests",
+          "category": "postgres",
+          "prerequisite": "Provide an isolated PostgreSQL test database and EMT_GATEWAY_TEST_POSTGRES_DSN."
+        }
+      ]
+    }
+  },
+  "experiments": {
+    "linux-normal": {
+      "source": {
+        "commit": "c1daee0b6b6b1c0480f2d6791edb1da78c2628c6",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "c6cffdde6cb2cca37644aa96f9778f946694460b25f9f8a3fff0883a48cfb27d"
+      },
+      "composition": "concurrent_sync_group_commit_v1",
+      "load_model": "closed loop, fixed submitter threads; no stable capacity or SDK SLA claim",
+      "backend": {
+        "engine": "cpp20",
+        "crc32c": "x86-sse4.2",
+        "api_version": 1,
+        "maximum_workers": 32,
+        "cxx_standard": 202002,
+        "maximum_batch_bytes": 67108864,
+        "maximum_compute_bytes": 268435456,
+        "maximum_compute_calls": 4,
+        "active_calls": 0,
+        "active_workers": 0,
+        "active_bytes": 0,
+        "worker_pool_threads": 0,
+        "compiler": "GCC 13.3.0",
+        "mode": "native"
+      },
+      "storage": {
+        "path": "/tmp/xuntrade-group-d7hpuxe3",
+        "free_bytes": 987099844608,
+        "mount": {
+          "filesystems": [
+            {
+              "target": "/",
+              "fstype": "ext4",
+              "source": "/dev/sdd"
+            }
+          ]
+        }
+      },
+      "submitters": 4,
+      "requests_per_submitter": 16,
+      "records_per_request": 2,
+      "offered": 64,
+      "completed": 64,
+      "rejected": 0,
+      "failed": 0,
+      "unresolved": 0,
+      "recovered_records": 128,
+      "capacity": {
+        "requests": 0,
+        "records": 0,
+        "bytes": 0,
+        "peak_requests": 4,
+        "peak_records": 8,
+        "peak_bytes": 816,
+        "max_requests": 4,
+        "max_records": 4096,
+        "max_bytes": 16777216
+      },
+      "elapsed_ns": 3173396394,
+      "completed_wait": {
+        "count": 64,
+        "p50_ns": 180704829,
+        "p95_ns": 563430829,
+        "p99_ns": 563818533,
+        "max_ns": 563818533
+      },
+      "rejected_wait": {
+        "count": 0,
+        "p50_ns": 0,
+        "p95_ns": 0,
+        "p99_ns": 0,
+        "max_ns": 0
+      },
+      "durable_flush": {
+        "count": 17,
+        "p50_ns": 178953797,
+        "p95_ns": 561921929,
+        "p99_ns": 561921929,
+        "max_ns": 561921929
+      },
+      "flush_batch_sizes": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        6,
+        8,
+        8,
+        8,
+        8,
+        8,
+        2
+      ]
+    },
+    "linux-overload": {
+      "source": {
+        "commit": "c1daee0b6b6b1c0480f2d6791edb1da78c2628c6",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "c6cffdde6cb2cca37644aa96f9778f946694460b25f9f8a3fff0883a48cfb27d"
+      },
+      "composition": "concurrent_sync_group_commit_v1",
+      "load_model": "closed loop, fixed submitter threads; no stable capacity or SDK SLA claim",
+      "backend": {
+        "engine": "cpp20",
+        "crc32c": "x86-sse4.2",
+        "api_version": 1,
+        "maximum_workers": 32,
+        "cxx_standard": 202002,
+        "maximum_batch_bytes": 67108864,
+        "maximum_compute_bytes": 268435456,
+        "maximum_compute_calls": 4,
+        "active_calls": 0,
+        "active_workers": 0,
+        "active_bytes": 0,
+        "worker_pool_threads": 0,
+        "compiler": "GCC 13.3.0",
+        "mode": "native"
+      },
+      "storage": {
+        "path": "/tmp/xuntrade-group-4y4944ht",
+        "free_bytes": 987115458560,
+        "mount": {
+          "filesystems": [
+            {
+              "target": "/",
+              "fstype": "ext4",
+              "source": "/dev/sdd"
+            }
+          ]
+        }
+      },
+      "submitters": 4,
+      "requests_per_submitter": 16,
+      "records_per_request": 2,
+      "offered": 64,
+      "completed": 16,
+      "rejected": 48,
+      "failed": 0,
+      "unresolved": 0,
+      "recovered_records": 32,
+      "capacity": {
+        "requests": 0,
+        "records": 0,
+        "bytes": 0,
+        "peak_requests": 1,
+        "peak_records": 2,
+        "peak_bytes": 204,
+        "max_requests": 1,
+        "max_records": 4096,
+        "max_bytes": 16777216
+      },
+      "elapsed_ns": 8388492106,
+      "completed_wait": {
+        "count": 16,
+        "p50_ns": 649774415,
+        "p95_ns": 935620616,
+        "p99_ns": 935620616,
+        "max_ns": 935620616
+      },
+      "rejected_wait": {
+        "count": 48,
+        "p50_ns": 3610,
+        "p95_ns": 20862,
+        "p99_ns": 27997,
+        "max_ns": 27997
+      },
+      "durable_flush": {
+        "count": 16,
+        "p50_ns": 640046055,
+        "p95_ns": 934277826,
+        "p99_ns": 934277826,
+        "max_ns": 934277826
+      },
+      "flush_batch_sizes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "windows-normal": {
+      "source": {
+        "commit": "c1daee0b6b6b1c0480f2d6791edb1da78c2628c6",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "c6cffdde6cb2cca37644aa96f9778f946694460b25f9f8a3fff0883a48cfb27d"
+      },
+      "composition": "concurrent_sync_group_commit_v1",
+      "load_model": "closed loop, fixed submitter threads; no stable capacity or SDK SLA claim",
+      "backend": {
+        "engine": "cpp20",
+        "crc32c": "x86-sse4.2",
+        "api_version": 1,
+        "maximum_workers": 32,
+        "cxx_standard": 202002,
+        "maximum_batch_bytes": 67108864,
+        "maximum_compute_bytes": 268435456,
+        "maximum_compute_calls": 4,
+        "active_calls": 0,
+        "active_workers": 0,
+        "active_bytes": 0,
+        "worker_pool_threads": 0,
+        "compiler": "MSVC 194435228",
+        "mode": "native"
+      },
+      "storage": {
+        "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-group-h1bkd34l",
+        "free_bytes": 16432189440
+      },
+      "submitters": 4,
+      "requests_per_submitter": 16,
+      "records_per_request": 2,
+      "offered": 64,
+      "completed": 64,
+      "rejected": 0,
+      "failed": 0,
+      "unresolved": 0,
+      "recovered_records": 128,
+      "capacity": {
+        "requests": 0,
+        "records": 0,
+        "bytes": 0,
+        "peak_requests": 4,
+        "peak_records": 8,
+        "peak_bytes": 816,
+        "max_requests": 4,
+        "max_records": 4096,
+        "max_bytes": 16777216
+      },
+      "elapsed_ns": 56489900,
+      "completed_wait": {
+        "count": 64,
+        "p50_ns": 2448800,
+        "p95_ns": 7026600,
+        "p99_ns": 7307100,
+        "max_ns": 7307100
+      },
+      "rejected_wait": {
+        "count": 0,
+        "p50_ns": 0,
+        "p95_ns": 0,
+        "p99_ns": 0,
+        "max_ns": 0
+      },
+      "durable_flush": {
+        "count": 16,
+        "p50_ns": 1211700,
+        "p95_ns": 5915900,
+        "p99_ns": 5915900,
+        "max_ns": 5915900
+      },
+      "flush_batch_sizes": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "windows-overload": {
+      "source": {
+        "commit": "c1daee0b6b6b1c0480f2d6791edb1da78c2628c6",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "c6cffdde6cb2cca37644aa96f9778f946694460b25f9f8a3fff0883a48cfb27d"
+      },
+      "composition": "concurrent_sync_group_commit_v1",
+      "load_model": "closed loop, fixed submitter threads; no stable capacity or SDK SLA claim",
+      "backend": {
+        "engine": "cpp20",
+        "crc32c": "x86-sse4.2",
+        "api_version": 1,
+        "maximum_workers": 32,
+        "cxx_standard": 202002,
+        "maximum_batch_bytes": 67108864,
+        "maximum_compute_bytes": 268435456,
+        "maximum_compute_calls": 4,
+        "active_calls": 0,
+        "active_workers": 0,
+        "active_bytes": 0,
+        "worker_pool_threads": 0,
+        "compiler": "MSVC 194435228",
+        "mode": "native"
+      },
+      "storage": {
+        "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-group-26mphx4h",
+        "free_bytes": 16432181248
+      },
+      "submitters": 4,
+      "requests_per_submitter": 16,
+      "records_per_request": 2,
+      "offered": 64,
+      "completed": 16,
+      "rejected": 48,
+      "failed": 0,
+      "unresolved": 0,
+      "recovered_records": 32,
+      "capacity": {
+        "requests": 0,
+        "records": 0,
+        "bytes": 0,
+        "peak_requests": 1,
+        "peak_records": 2,
+        "peak_bytes": 204,
+        "max_requests": 1,
+        "max_records": 4096,
+        "max_bytes": 16777216
+      },
+      "elapsed_ns": 1372437000,
+      "completed_wait": {
+        "count": 16,
+        "p50_ns": 7761300,
+        "p95_ns": 341899600,
+        "p99_ns": 341899600,
+        "max_ns": 341899600
+      },
+      "rejected_wait": {
+        "count": 48,
+        "p50_ns": 3000,
+        "p95_ns": 4700,
+        "p99_ns": 74000,
+        "max_ns": 74000
+      },
+      "durable_flush": {
+        "count": 16,
+        "p50_ns": 6538700,
+        "p95_ns": 340664200,
+        "p99_ns": 340664200,
+        "max_ns": 340664200
+      },
+      "flush_batch_sizes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  }
+}
