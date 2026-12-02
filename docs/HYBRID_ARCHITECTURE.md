@@ -87,3 +87,6 @@ flowchart TD
 
 历史文档保留作来源参考，其中里程碑、环境路径和验收记录不代表本仓库已执行的验证。
 本版本验证结果见 [VALIDATION.md](VALIDATION.md)。
+
+高并发低延迟的后续实施顺序、持久化契约与验收条件见
+[架构优化方案](LOW_LATENCY_OPTIMIZATION.md)。
