@@ -15,7 +15,7 @@ import platform
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import monotonic, monotonic_ns, sleep
+from time import get_clock_info, monotonic, perf_counter_ns, sleep
 
 import msgspec
 import psutil
@@ -93,13 +93,13 @@ def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None) -> dic
             pids = _owned_pids(runtime, background)
             assert len(pids) <= config.shards + 2 + int(mixed)
             planned = config.duration_seconds * config.rate_per_account
-            start = monotonic_ns()
+            start = perf_counter_ns()
             stop = start + config.duration_seconds * 1_000_000_000
             settle = stop + 30_000_000_000
             next_index = 0
             next_sample = start
-            while monotonic_ns() < stop or pending or next_index < planned:
-                now = monotonic_ns()
+            while perf_counter_ns() < stop or pending or next_index < planned:
+                now = perf_counter_ns()
                 if now >= settle:
                     break
                 # Catch up to the original arrival schedule, recording lateness.
@@ -112,7 +112,7 @@ def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None) -> dic
                     for spec in specs:
                         command = msgspec.json.decode(command_for(spec, next_index + 4), type=DispatchCommandV1)
                         command = replace(command, deadline_ns=due + config.roundtrip_limit_ms * 1_000_000)
-                        offered = monotonic_ns()
+                        offered = perf_counter_ns()
                         ticket = runtime.offer(spec.account_id, msgspec.json.encode(command))
                         row = {"account": spec.account_id, "index": next_index, "scheduled_ns": due,
                                "offered_ns": offered, "lateness_ns": max(0, offered - due),
@@ -128,7 +128,7 @@ def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None) -> dic
                     reply = runtime.take(ticket)
                     if reply is not None:
                         row = pending.pop(ticket)
-                        row["latency_ns"] = monotonic_ns() - row["scheduled_ns"]
+                        row["latency_ns"] = perf_counter_ns() - row["scheduled_ns"]
                         if reply.status == "RESULT":
                             body = msgspec.json.decode(reply.payload)
                             row["status"], row["native_id"] = body["state"], body["native_id"]
@@ -141,7 +141,7 @@ def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None) -> dic
                                       "oldest_pending_ns": max((max(0, now - row["offered_ns"]) for row in pending.values()), default=0)})
                     next_sample = now + 1_000_000_000
                 sleep(0.0005)
-            elapsed = monotonic_ns() - start
+            elapsed = perf_counter_ns() - start
             if background is not None:
                 background_report = background.stop()
             try:
@@ -186,6 +186,9 @@ def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None) -> dic
             return {"source": source, "config": asdict(config), "mixed": mixed,
                     "status": "passed" if all(checks.values()) else "failed", "checks": checks,
                     "platform": platform.platform(), "python": platform.python_version(),
+                    "clock": {"name": "perf_counter_ns",
+                              "implementation": get_clock_info("perf_counter").implementation,
+                              "resolution_seconds": get_clock_info("perf_counter").resolution},
                     "elapsed_ns": elapsed, "warmup_per_account": 4,
                     "offered": len(rows), "completed": len(completed), "rejected": rejected,
                     "failed": failed, "unresolved": unresolved, "within_local_deadline": before_deadline,

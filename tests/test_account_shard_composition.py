@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import multiprocessing as mp
 from dataclasses import replace
-from time import monotonic, sleep
+from time import monotonic, perf_counter_ns, sleep
 
 import msgspec
 import pytest
 from emt_gateway.journal import FileJournal
 from tools.benchmarks.shard_fixture import FakeShardDependencies, command_for, specs_for
 from xuanling_tradecore.compatibility.async_file_shards_v1 import AsyncFileShardFactoryV1
+from xuanling_tradecore.ems.journal_dispatch_v1 import DispatchCommandV1
 from xuanling_tradecore.runtime.account_shards_v1 import (
     AccountShardsV1,
     ShardHostBudgetV1,
@@ -282,4 +283,24 @@ def test_close_timeout_retains_domain_and_can_retry_without_restarting(tmp_path)
         assert runtime.health()["a0"]["stopped"]
     finally:
         gate.set()
+        contain(runtime)
+
+
+def test_expired_shared_perf_counter_deadline_never_enters_child_sdk(tmp_path):
+    specs = specs_for(tmp_path, 1)
+    runtime = AccountShardsV1(specs, AsyncFileShardFactoryV1(FakeShardDependencies()), enabled=True)
+    try:
+        runtime.start()
+        command = msgspec.json.decode(command_for(specs[0], 0), type=DispatchCommandV1)
+        command = replace(command, deadline_ns=perf_counter_ns() - 1)
+        reply = drain(runtime, [runtime.offer("a0", msgspec.json.encode(command))])[0]
+        assert reply.status == "RESULT"
+        assert msgspec.json.decode(reply.payload)["state"] == "NOT_EXECUTED"
+        runtime.close()
+        root = specs[0].root / specs[0].domain_id / specs[0].generation
+        with FileJournal(root / "commands.emtj") as journal:
+            assert all(row.kind != "NATIVE_ACCEPTED" for row in journal.records())
+        with FileJournal(root / "events.emtj") as journal:
+            assert journal.record_count == 0
+    finally:
         contain(runtime)

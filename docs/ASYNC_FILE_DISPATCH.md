@@ -29,6 +29,9 @@ owner 独占 AsyncJournal 完成消费者与回报 ring；两个 owner 不能共
 
 `admit()` 成功只表示 owner 保留了有界状态，`try_submit()` 成功只表示日志发布；两者均不是交易接受。
 没有接受外部“已持久化凭据”的公共下单方法，也没有 skip-journal 开关。
+`DispatchCommandV1.deadline_ns` 必须与 owner 的时钟一致：默认使用同机 `time.perf_counter_ns()`，
+注入测试时钟时调用方也必须使用该时钟。Windows CPython 3.10 的 `monotonic_ns()` 可能使用
+粗粒度 GetTickCount64，不能与 QueryPerformanceCounter 的期限混用，也不能直接传跨主机或墙钟时间。
 同步 Gateway 保留原语义；只抽取共享的私有 native 调用/异常归类函数，原 C0–C4 标记顺序保持一致。
 
 新单、撤单保留表分别有上限，默认 128/16；已完成记录在本步仍保留，以防忘记去重事实。

@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from time import monotonic_ns
+from time import perf_counter_ns
 
 import msgspec
 from xuanling_tradecore.compatibility.async_file_shards_v1 import FileShardDependenciesV1
@@ -70,5 +70,5 @@ def command_for(spec: AccountShardSpecV1, index: int) -> bytes:
     identity = f"order-{index}"
     return msgspec.json.encode(DispatchCommandV1(
         identity, "trace-" + identity, spec.account_id, spec.epoch, identity,
-        "a" * 64, monotonic_ns() + 60_000_000_000,
+        "a" * 64, perf_counter_ns() + 60_000_000_000,
     ))
