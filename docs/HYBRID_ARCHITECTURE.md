@@ -9,7 +9,7 @@
 ```mermaid
 flowchart TD
     Client[策略 / Consumer API] --> OMS[Python OMS: 校验、身份、幂等]
-    OMS --> J[Python durable journal / 账户 fence]
+    OMS --> J[Python journal 提交屏障 / 账户 fence]
     J --> CRC[C++20 CRC32C: CPU 指令 / 可移植实现]
     OMS --> EMS[Python EMS: 不可变路由计划、限流、撤单]
     EMS --> Batch[C++20 批量分片计算]
@@ -24,13 +24,16 @@ flowchart TD
 | `AccountSessionShardRouter.route_execution_ids` | Python 校验与拓扑，C++ 批量计算 | 与单笔 BLAKE2s-128 / `tcshard1` 完全相同 |
 | `compute.assess_orders` | C++ int64，检查乘法溢出 | 每行独立快照；不会预留共享现金、下单或替代权威风控 |
 | 单笔路由与密码学签名 | 原实现 / hashlib / cryptography | 已有原生库负责计算，无须重复迁移 |
-| OMS、订单状态、恢复、持久化屏障 | Python | 继续先写 durable journal 再进入券商调用 |
+| OMS、订单状态、恢复、持久化屏障 | Python | 按运行配置完成对应 journal 提交屏障后才进入券商调用 |
 | SPI ring | 保留原有 C 扩展 | Linux v2 ring 不与新 C++ 计算层混为一体 |
 
 `EmsControlPlaneV1.create_plan()` 在快照新鲜且可用后，把完整子单集合交给
 `AccountSessionShardRouter.route_executions()` 一次批量计算，按输入顺序生成路由计划。
 跨账户批次在计算前拒绝，计算失败不发布部分计划。该步骤只生成待执行计划，
 没有新增直接调用券商、跳过账户 fence 或跳过持久化证据的入口。
+
+同步日志成功返回要求同步刷盘完成；mmap 路径现有提交标记提供进程崩溃恢复屏障，
+不表示宿主机掉电后的持久性。两类契约及性能结果分别验收，详见[架构优化方案的持久化契约](LOW_LATENCY_OPTIMIZATION.md#持久化契约)。
 
 ## 原生计算约束
 
@@ -91,4 +94,5 @@ flowchart TD
 高并发低延迟架构已选定**混合式方案 A**：日志请求与提交确认分别使用 `rigtorp/SPSCQueue`，
 回报入口保留现有 C11 MPSC ring，计算池保留现有 C++20 有界 MPMC 锁队列；跨进程接入继续使用 UDS/socket。
 其中 SPSC 依赖与异步日志集成尚待实施，生产启用需通过同契约基准、恢复与故障验收。
+首个集成版本使用 C++20 队列与固定 Python 日志写者，沿用同步文件日志格式；原生文件写者属于后续热点迁移。
 具体实施顺序、持久化契约、开源参考和验收条件见[架构优化方案](LOW_LATENCY_OPTIMIZATION.md)。
