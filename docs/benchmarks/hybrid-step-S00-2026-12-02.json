@@ -1,0 +1,4857 @@
+{
+  "source_commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+  "capacity_reports": {
+    "linux-normal": {
+      "source": {
+        "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+      },
+      "scope": "offline fsync component chain; independent process per trial; not live SDK/fence/network acceptance",
+      "status": "passed",
+      "expected_trials": 6,
+      "finished_trials": 6,
+      "threshold_status": "no production SLA asserted; process/accounting verification only",
+      "percentile_method": "nearest rank per trial; summary min/median/max of trial P99, not pooled P99",
+      "sample_limit": "bounded sample; not a long-duration soak or statistically established production capacity",
+      "summary": [
+        {
+          "target_rate_per_second": 50.0,
+          "successful_trials": 3,
+          "completed": {
+            "min": 120,
+            "median": 120,
+            "max": 120
+          },
+          "rejected": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "throughput_per_second": {
+            "min": 50.27004523709209,
+            "median": 50.27910597927249,
+            "max": 50.295721047648854
+          },
+          "completion_ratio": {
+            "min": 1.0,
+            "median": 1.0,
+            "max": 1.0
+          },
+          "per_trial_latency_p99_ms": {
+            "min": 8.731521,
+            "median": 9.143673,
+            "max": 14.98735
+          },
+          "per_trial_generator_p99_ms": {
+            "min": 0.459205,
+            "median": 0.619722,
+            "max": 0.875727
+          },
+          "per_trial_queue_p99_ms": {
+            "min": 0.495285,
+            "median": 0.517827,
+            "max": 0.54043
+          },
+          "trials_with_completions": 3,
+          "within_deadline_ratio_of_offered": {
+            "min": 1.0,
+            "median": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "target_rate_per_second": 0.0,
+          "successful_trials": 3,
+          "completed": {
+            "min": 120,
+            "median": 120,
+            "max": 120
+          },
+          "rejected": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "throughput_per_second": {
+            "min": 8.47072491073952,
+            "median": 13.608046280184297,
+            "max": 198.93095532418718
+          },
+          "completion_ratio": {
+            "min": 1.0,
+            "median": 1.0,
+            "max": 1.0
+          },
+          "per_trial_latency_p99_ms": {
+            "min": 595.015565,
+            "median": 8804.376691,
+            "max": 14157.632284
+          },
+          "per_trial_generator_p99_ms": {
+            "min": 0.587513,
+            "median": 0.591349,
+            "max": 0.749113
+          },
+          "per_trial_queue_p99_ms": {
+            "min": 590.10291,
+            "median": 8797.310919,
+            "max": 14144.569933
+          },
+          "trials_with_completions": 3,
+          "within_deadline_ratio_of_offered": {
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.14166666666666666
+          }
+        }
+      ],
+      "trials": [
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 5.801262414082885,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-normal/trial-000-fed5580866b14e75a27f1524cc89a3f3/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 50.0,
+          "repeat": 1,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:46.233789+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-6vjaavbs",
+              "free_bytes": 987120963584,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 50.0,
+            "scheduled_offer_window_ns": 2400000000,
+            "last_scheduled_arrival_ns": 2380000000,
+            "actual_offer_window_ns": 2380236637,
+            "actual_offered_per_second": 49.99502912869415,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 2385888849,
+            "process_cpu_ns": 112232896,
+            "process_lifetime_peak_rss_bytes": 55525376,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 50.295721047648854,
+            "completed_during_offer": 119,
+            "completed_during_offer_per_second": 49.99502912869415,
+            "drain_ns": 5564877,
+            "deadline_ms": 100.0,
+            "within_deadline": 120,
+            "within_deadline_ratio_of_offered": 1.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 5512199,
+              "p95_ns": 7674252,
+              "p99_ns": 8731521,
+              "max_ns": 13004398
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 149564,
+              "p95_ns": 378149,
+              "p99_ns": 619722,
+              "max_ns": 640907
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 171337,
+              "p95_ns": 214254,
+              "p99_ns": 495285,
+              "max_ns": 525648
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 304546,
+              "p95_ns": 343743,
+              "p99_ns": 343743,
+              "max_ns": 343743
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 1540088,
+              "p95_ns": 2268778,
+              "p99_ns": 3086470,
+              "max_ns": 7988571
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 1621697,
+              "p95_ns": 2358387,
+              "p99_ns": 3226799,
+              "max_ns": 8136802
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 4251,
+              "p95_ns": 6396,
+              "p99_ns": 7034,
+              "max_ns": 7159
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 5033451,
+              "p95_ns": 7281597,
+              "p99_ns": 8289323,
+              "max_ns": 12533046
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 5.294609799049795,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-normal/trial-001-9ebbe57367064364a55bc7ae737d18d0/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 50.0,
+          "repeat": 2,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:51.526786+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-c37js3cd",
+              "free_bytes": 987120283648,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 50.0,
+            "scheduled_offer_window_ns": 2400000000,
+            "last_scheduled_arrival_ns": 2380000000,
+            "actual_offer_window_ns": 2380584773,
+            "actual_offered_per_second": 49.98771787069647,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 2387107460,
+            "process_cpu_ns": 111879619,
+            "process_lifetime_peak_rss_bytes": 55943168,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 50.27004523709209,
+            "completed_during_offer": 119,
+            "completed_during_offer_per_second": 49.98771787069647,
+            "drain_ns": 6414291,
+            "deadline_ms": 100.0,
+            "within_deadline": 120,
+            "within_deadline_ratio_of_offered": 1.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 5606509,
+              "p95_ns": 7599609,
+              "p99_ns": 14987350,
+              "max_ns": 21679057
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 172670,
+              "p95_ns": 281718,
+              "p99_ns": 459205,
+              "max_ns": 577528
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 174077,
+              "p95_ns": 252223,
+              "p99_ns": 540430,
+              "max_ns": 1573841
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 318052,
+              "p95_ns": 336389,
+              "p99_ns": 336389,
+              "max_ns": 336389
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 1561650,
+              "p95_ns": 2410072,
+              "p99_ns": 4013787,
+              "max_ns": 16119913
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 1651248,
+              "p95_ns": 2509756,
+              "p99_ns": 4123992,
+              "max_ns": 16272196
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 4740,
+              "p95_ns": 6947,
+              "p99_ns": 15277,
+              "max_ns": 24880
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 5182015,
+              "p95_ns": 7135638,
+              "p99_ns": 14545973,
+              "max_ns": 21050246
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 5.806678046006709,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-normal/trial-002-38c0ac0de8e04e908d31416b56e8c7a8/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 50.0,
+          "repeat": 3,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:55.585751+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-kv61wsw7",
+              "free_bytes": 987119898624,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 50.0,
+            "scheduled_offer_window_ns": 2400000000,
+            "last_scheduled_arrival_ns": 2380000000,
+            "actual_offer_window_ns": 2380357424,
+            "actual_offered_per_second": 49.992492219941504,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 2386677282,
+            "process_cpu_ns": 112773079,
+            "process_lifetime_peak_rss_bytes": 55558144,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 50.27910597927249,
+            "completed_during_offer": 119,
+            "completed_during_offer_per_second": 49.992492219941504,
+            "drain_ns": 6220337,
+            "deadline_ms": 100.0,
+            "within_deadline": 120,
+            "within_deadline_ratio_of_offered": 1.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 5656294,
+              "p95_ns": 7166358,
+              "p99_ns": 9143673,
+              "max_ns": 12999376
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 286969,
+              "p95_ns": 527569,
+              "p99_ns": 875727,
+              "max_ns": 1008477
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 177844,
+              "p95_ns": 232250,
+              "p99_ns": 517827,
+              "max_ns": 538946
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 321540,
+              "p95_ns": 328854,
+              "p99_ns": 328854,
+              "max_ns": 328854
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 1541525,
+              "p95_ns": 2146195,
+              "p99_ns": 3044130,
+              "max_ns": 8280801
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 1626587,
+              "p95_ns": 2272209,
+              "p99_ns": 3117247,
+              "max_ns": 8408181
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 4557,
+              "p95_ns": 6352,
+              "p99_ns": 9047,
+              "max_ns": 120829
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 5085358,
+              "p95_ns": 6566406,
+              "p99_ns": 8688578,
+              "max_ns": 12419031
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 3.6891690930351615,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-normal/trial-003-74d855f382dc4ed2b57ef3f65c0f5b40/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 1,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:59.343160+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-6zw38qrv",
+              "free_bytes": 987122110464,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 2440693,
+            "actual_offered_per_second": 48756.6441170602,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 603224369,
+            "process_cpu_ns": 62709512,
+            "process_lifetime_peak_rss_bytes": 55214080,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 198.93095532418718,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 600672273,
+            "deadline_ms": 100.0,
+            "within_deadline": 17,
+            "within_deadline_ratio_of_offered": 0.14166666666666666,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 307026704,
+              "p95_ns": 569187488,
+              "p99_ns": 595015565,
+              "max_ns": 601057259
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 375095,
+              "p95_ns": 723248,
+              "p99_ns": 749113,
+              "max_ns": 754882
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 298954523,
+              "p95_ns": 563465731,
+              "p99_ns": 590102910,
+              "max_ns": 594673602
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 229370,
+              "p95_ns": 384369,
+              "p99_ns": 384369,
+              "max_ns": 384369
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 1402471,
+              "p95_ns": 2363320,
+              "p99_ns": 3243430,
+              "max_ns": 4161388
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 1456210,
+              "p95_ns": 2455437,
+              "p99_ns": 3332669,
+              "max_ns": 4242413
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 3732,
+              "p95_ns": 7141,
+              "p99_ns": 9503,
+              "max_ns": 10940
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 4616213,
+              "p95_ns": 6998163,
+              "p99_ns": 8044913,
+              "max_ns": 8607921
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 12.283207696862519,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-normal/trial-004-e9bca21d265b447f8591abc9d53ed9a6/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 2,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:35:11.580318+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-0nrtip6z",
+              "free_bytes": 987107430400,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 2178936,
+            "actual_offered_per_second": 54613.811511673586,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 8818312161,
+            "process_cpu_ns": 96915236,
+            "process_lifetime_peak_rss_bytes": 55758848,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 13.608046280184297,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 8816018669,
+            "deadline_ms": 100.0,
+            "within_deadline": 0,
+            "within_deadline_ratio_of_offered": 0.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 7411966295,
+              "p95_ns": 8676574217,
+              "p99_ns": 8804376691,
+              "max_ns": 8816389915
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 365831,
+              "p95_ns": 565040,
+              "p99_ns": 591349,
+              "max_ns": 596642
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 7399725956,
+              "p95_ns": 8659221167,
+              "p99_ns": 8797310919,
+              "max_ns": 8804078239
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 241076,
+              "p95_ns": 335077,
+              "p99_ns": 335077,
+              "max_ns": 335077
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 4517724,
+              "p95_ns": 93988032,
+              "p99_ns": 447670502,
+              "max_ns": 670896587
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 4594231,
+              "p95_ns": 94141555,
+              "p99_ns": 447798688,
+              "max_ns": 671022627
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 5999,
+              "p95_ns": 8421,
+              "p99_ns": 13953,
+              "max_ns": 13984
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 15270090,
+              "p95_ns": 375055393,
+              "p99_ns": 952482281,
+              "max_ns": 1023428445
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 19.072331486037,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-normal/trial-005-aee5ebd1f568434faefc74ebe1b6b0fa/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 3,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:35:28.876117+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-3k83dpqd",
+              "free_bytes": 987106500608,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 2158112,
+            "actual_offered_per_second": 55140.78972731721,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 14166438087,
+            "process_cpu_ns": 102163944,
+            "process_lifetime_peak_rss_bytes": 55971840,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 8.47072491073952,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 14164135710,
+            "deadline_ms": 100.0,
+            "within_deadline": 0,
+            "within_deadline_ratio_of_offered": 0.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 7353292472,
+              "p95_ns": 9771758544,
+              "p99_ns": 14157632284,
+              "max_ns": 14164484582
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 346597,
+              "p95_ns": 560155,
+              "p99_ns": 587513,
+              "max_ns": 593100
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 7283964345,
+              "p95_ns": 9759592907,
+              "p99_ns": 14144569933,
+              "max_ns": 14157350981
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 214473,
+              "p95_ns": 319170,
+              "p99_ns": 319170,
+              "max_ns": 319170
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 4884353,
+              "p95_ns": 188105134,
+              "p99_ns": 349222259,
+              "max_ns": 2934239158
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 5016769,
+              "p95_ns": 188199207,
+              "p99_ns": 349336226,
+              "max_ns": 2934378143
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 6295,
+              "p95_ns": 8954,
+              "p99_ns": 9439,
+              "max_ns": 23628
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 17144652,
+              "p95_ns": 455104507,
+              "p99_ns": 889935461,
+              "max_ns": 2955128551
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        }
+      ]
+    },
+    "linux-overload": {
+      "source": {
+        "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+      },
+      "scope": "offline fsync component chain; independent process per trial; not live SDK/fence/network acceptance",
+      "status": "passed",
+      "expected_trials": 6,
+      "finished_trials": 6,
+      "threshold_status": "no production SLA asserted; process/accounting verification only",
+      "percentile_method": "nearest rank per trial; summary min/median/max of trial P99, not pooled P99",
+      "sample_limit": "bounded sample; not a long-duration soak or statistically established production capacity",
+      "summary": [
+        {
+          "target_rate_per_second": 2000.0,
+          "successful_trials": 3,
+          "completed": {
+            "min": 7,
+            "median": 7,
+            "max": 8
+          },
+          "rejected": {
+            "min": 112,
+            "median": 113,
+            "max": 113
+          },
+          "throughput_per_second": {
+            "min": 1.0852958468616998,
+            "median": 23.736914767171776,
+            "max": 31.1534584745174
+          },
+          "completion_ratio": {
+            "min": 0.058333333333333334,
+            "median": 0.058333333333333334,
+            "max": 0.06666666666666667
+          },
+          "per_trial_latency_p99_ms": {
+            "min": 234.339303,
+            "median": 292.788338,
+            "max": 6447.757299
+          },
+          "per_trial_generator_p99_ms": {
+            "min": 0.190237,
+            "median": 0.346196,
+            "max": 0.508707
+          },
+          "per_trial_queue_p99_ms": {
+            "min": 212.77639,
+            "median": 278.344554,
+            "max": 6120.273403
+          },
+          "trials_with_completions": 3,
+          "within_deadline_ratio_of_offered": {
+            "min": 0.0,
+            "median": 0.008333333333333333,
+            "max": 0.016666666666666666
+          }
+        },
+        {
+          "target_rate_per_second": 0.0,
+          "successful_trials": 3,
+          "completed": {
+            "min": 6,
+            "median": 6,
+            "max": 6
+          },
+          "rejected": {
+            "min": 114,
+            "median": 114,
+            "max": 114
+          },
+          "throughput_per_second": {
+            "min": 2.2348336950181977,
+            "median": 128.72173694365767,
+            "max": 137.18995641475084
+          },
+          "completion_ratio": {
+            "min": 0.05,
+            "median": 0.05,
+            "max": 0.05
+          },
+          "per_trial_latency_p99_ms": {
+            "min": 43.389083,
+            "median": 46.298965,
+            "max": 2684.387663
+          },
+          "per_trial_generator_p99_ms": {
+            "min": 0.484721,
+            "median": 0.504612,
+            "max": 0.5055
+          },
+          "per_trial_queue_p99_ms": {
+            "min": 36.469844,
+            "median": 38.393609,
+            "max": 2618.44259
+          },
+          "trials_with_completions": 3,
+          "within_deadline_ratio_of_offered": {
+            "min": 0.0,
+            "median": 0.05,
+            "max": 0.05
+          }
+        }
+      ],
+      "trials": [
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 3.889068376040086,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-overload/trial-000-9b6b1296020a4615bcba51d5401f9f57/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 2000.0,
+          "repeat": 1,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:35:33.885871+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-lgnk9b12",
+              "free_bytes": 987120115712,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 2000.0,
+            "scheduled_offer_window_ns": 60000000,
+            "last_scheduled_arrival_ns": 59500000,
+            "actual_offer_window_ns": 59626585,
+            "actual_offered_per_second": 1995.7540751327617,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 7,
+            "rejected": 113,
+            "fake_broker_calls": 7,
+            "elapsed_ns": 294899319,
+            "process_cpu_ns": 13044888,
+            "process_lifetime_peak_rss_bytes": 55975936,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.058333333333333334,
+            "rejection_ratio": 0.9416666666666667,
+            "throughput_per_second": 23.736914767171776,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 235161753,
+            "deadline_ms": 100.0,
+            "within_deadline": 2,
+            "within_deadline_ratio_of_offered": 0.016666666666666666,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 7,
+              "p50_ns": 184042402,
+              "p95_ns": 292788338,
+              "p99_ns": 292788338,
+              "max_ns": 292788338
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 102674,
+              "p95_ns": 190247,
+              "p99_ns": 346196,
+              "max_ns": 597900
+            },
+            "rejection_latency": {
+              "count": 113,
+              "p50_ns": 127754,
+              "p95_ns": 221468,
+              "p99_ns": 331749,
+              "max_ns": 404238
+            },
+            "queue_wait": {
+              "count": 7,
+              "p50_ns": 107930755,
+              "p95_ns": 278344554,
+              "p99_ns": 278344554,
+              "max_ns": 278344554
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 287113,
+              "p95_ns": 427651,
+              "p99_ns": 427651,
+              "max_ns": 427651
+            },
+            "journal_flush": {
+              "count": 21,
+              "p50_ns": 4892269,
+              "p95_ns": 64339231,
+              "p99_ns": 66948458,
+              "max_ns": 66948458
+            },
+            "journal_call_wait": {
+              "count": 21,
+              "p50_ns": 5002571,
+              "p95_ns": 64509214,
+              "p99_ns": 67072876,
+              "max_ns": 67072876
+            },
+            "simulated_sdk_call": {
+              "count": 7,
+              "p50_ns": 2172217,
+              "p95_ns": 2294824,
+              "p99_ns": 2294824,
+              "max_ns": 2294824
+            },
+            "gateway_c0_c7": {
+              "count": 7,
+              "p50_ns": 19658961,
+              "p95_ns": 76550457,
+              "p99_ns": 76550457,
+              "max_ns": 76550457
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 3.6881968090310693,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-overload/trial-001-c10c6b9c6ce94a0796e661366d5360e4/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 2000.0,
+          "repeat": 2,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:35:37.575843+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-haph0kfx",
+              "free_bytes": 987121471488,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 2000.0,
+            "scheduled_offer_window_ns": 60000000,
+            "last_scheduled_arrival_ns": 59500000,
+            "actual_offer_window_ns": 59616668,
+            "actual_offered_per_second": 1996.0860610324617,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 8,
+            "rejected": 112,
+            "fake_broker_calls": 8,
+            "elapsed_ns": 256793319,
+            "process_cpu_ns": 13525719,
+            "process_lifetime_peak_rss_bytes": 55980032,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.06666666666666667,
+            "rejection_ratio": 0.9333333333333333,
+            "throughput_per_second": 31.1534584745174,
+            "completed_during_offer": 1,
+            "completed_during_offer_per_second": 16.77383244565094,
+            "drain_ns": 197085086,
+            "deadline_ms": 100.0,
+            "within_deadline": 1,
+            "within_deadline_ratio_of_offered": 0.008333333333333333,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 8,
+              "p50_ns": 139469043,
+              "p95_ns": 234339303,
+              "p99_ns": 234339303,
+              "max_ns": 234339303
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 104201,
+              "p95_ns": 161860,
+              "p99_ns": 508707,
+              "max_ns": 613845
+            },
+            "rejection_latency": {
+              "count": 112,
+              "p50_ns": 125141,
+              "p95_ns": 168064,
+              "p99_ns": 251143,
+              "max_ns": 553195
+            },
+            "queue_wait": {
+              "count": 8,
+              "p50_ns": 123490737,
+              "p95_ns": 212776390,
+              "p99_ns": 212776390,
+              "max_ns": 212776390
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 293924,
+              "p95_ns": 328647,
+              "p99_ns": 328647,
+              "max_ns": 328647
+            },
+            "journal_flush": {
+              "count": 24,
+              "p50_ns": 4190337,
+              "p95_ns": 41298523,
+              "p99_ns": 73699183,
+              "max_ns": 73699183
+            },
+            "journal_call_wait": {
+              "count": 24,
+              "p50_ns": 4270744,
+              "p95_ns": 41453283,
+              "p99_ns": 73840349,
+              "max_ns": 73840349
+            },
+            "simulated_sdk_call": {
+              "count": 8,
+              "p50_ns": 2226472,
+              "p95_ns": 2258063,
+              "p99_ns": 2258063,
+              "max_ns": 2258063
+            },
+            "gateway_c0_c7": {
+              "count": 8,
+              "p50_ns": 20295268,
+              "p95_ns": 83966802,
+              "p99_ns": 83966802,
+              "max_ns": 83966802
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 12.17992129502818,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-overload/trial-002-8e66fa54f11944ea971212c7744e9955/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 2000.0,
+          "repeat": 3,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:35:49.775631+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-imjz_f1d",
+              "free_bytes": 987121250304,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 2000.0,
+            "scheduled_offer_window_ns": 60000000,
+            "last_scheduled_arrival_ns": 59500000,
+            "actual_offer_window_ns": 59656887,
+            "actual_offered_per_second": 1994.7403557949647,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 7,
+            "rejected": 113,
+            "fake_broker_calls": 7,
+            "elapsed_ns": 6449854222,
+            "process_cpu_ns": 14504847,
+            "process_lifetime_peak_rss_bytes": 55537664,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.058333333333333334,
+            "rejection_ratio": 0.9416666666666667,
+            "throughput_per_second": 1.0852958468616998,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 6390100412,
+            "deadline_ms": 100.0,
+            "within_deadline": 0,
+            "within_deadline_ratio_of_offered": 0.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 7,
+              "p50_ns": 3625286566,
+              "p95_ns": 6447757299,
+              "p99_ns": 6447757299,
+              "max_ns": 6447757299
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 103405,
+              "p95_ns": 145359,
+              "p99_ns": 190237,
+              "max_ns": 566226
+            },
+            "rejection_latency": {
+              "count": 113,
+              "p50_ns": 127793,
+              "p95_ns": 174229,
+              "p99_ns": 225430,
+              "max_ns": 226575
+            },
+            "queue_wait": {
+              "count": 7,
+              "p50_ns": 1692197605,
+              "p95_ns": 6120273403,
+              "p99_ns": 6120273403,
+              "max_ns": 6120273403
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 313390,
+              "p95_ns": 467539,
+              "p99_ns": 467539,
+              "max_ns": 467539
+            },
+            "journal_flush": {
+              "count": 21,
+              "p50_ns": 117501591,
+              "p95_ns": 923585347,
+              "p99_ns": 970477104,
+              "max_ns": 970477104
+            },
+            "journal_call_wait": {
+              "count": 21,
+              "p50_ns": 117620072,
+              "p95_ns": 923727590,
+              "p99_ns": 970604792,
+              "max_ns": 970604792
+            },
+            "simulated_sdk_call": {
+              "count": 7,
+              "p50_ns": 2166748,
+              "p95_ns": 2194052,
+              "p99_ns": 2194052,
+              "max_ns": 2194052
+            },
+            "gateway_c0_c7": {
+              "count": 7,
+              "p50_ns": 753686461,
+              "p95_ns": 1932928398,
+              "p99_ns": 1932928398,
+              "max_ns": 1932928398
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 2.9964054620359093,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-overload/trial-003-c45fc64644a84196b65c93f35aa95195/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 1,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:35:51.621295+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-rompgp6q",
+              "free_bytes": 987106295808,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 1643464,
+            "actual_offered_per_second": 72408.03570993949,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 6,
+            "rejected": 114,
+            "fake_broker_calls": 6,
+            "elapsed_ns": 46612174,
+            "process_cpu_ns": 5264852,
+            "process_lifetime_peak_rss_bytes": 56233984,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.05,
+            "rejection_ratio": 0.95,
+            "throughput_per_second": 128.72173694365767,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 44874882,
+            "deadline_ms": 100.0,
+            "within_deadline": 6,
+            "within_deadline_ratio_of_offered": 0.05,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 6,
+              "p50_ns": 22559344,
+              "p95_ns": 46298965,
+              "p99_ns": 46298965,
+              "max_ns": 46298965
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 294521,
+              "p95_ns": 468850,
+              "p99_ns": 484721,
+              "max_ns": 487975
+            },
+            "rejection_latency": {
+              "count": 114,
+              "p50_ns": 291269,
+              "p95_ns": 474352,
+              "p99_ns": 487120,
+              "max_ns": 490363
+            },
+            "queue_wait": {
+              "count": 6,
+              "p50_ns": 15273386,
+              "p95_ns": 38393609,
+              "p99_ns": 38393609,
+              "max_ns": 38393609
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 214175,
+              "p95_ns": 310166,
+              "p99_ns": 310166,
+              "max_ns": 310166
+            },
+            "journal_flush": {
+              "count": 18,
+              "p50_ns": 1517535,
+              "p95_ns": 2196915,
+              "p99_ns": 2196915,
+              "max_ns": 2196915
+            },
+            "journal_call_wait": {
+              "count": 18,
+              "p50_ns": 1603794,
+              "p95_ns": 2260740,
+              "p99_ns": 2260740,
+              "max_ns": 2260740
+            },
+            "simulated_sdk_call": {
+              "count": 6,
+              "p50_ns": 2148237,
+              "p95_ns": 2210486,
+              "p99_ns": 2210486,
+              "max_ns": 2210486
+            },
+            "gateway_c0_c7": {
+              "count": 6,
+              "p50_ns": 7040290,
+              "p95_ns": 9024635,
+              "p99_ns": 9024635,
+              "max_ns": 9024635
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 3.291683972114697,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-overload/trial-004-7fc7e14ddba74d8a9d5747bb4fea22bc/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 2,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:35:54.954572+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-7ma8vdl0",
+              "free_bytes": 987106017280,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 1683787,
+            "actual_offered_per_second": 70674.02230804728,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 6,
+            "rejected": 114,
+            "fake_broker_calls": 6,
+            "elapsed_ns": 43734980,
+            "process_cpu_ns": 4873079,
+            "process_lifetime_peak_rss_bytes": 55439360,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.05,
+            "rejection_ratio": 0.95,
+            "throughput_per_second": 137.18995641475084,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 41991425,
+            "deadline_ms": 100.0,
+            "within_deadline": 6,
+            "within_deadline_ratio_of_offered": 0.05,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 6,
+              "p50_ns": 23436843,
+              "p95_ns": 43389083,
+              "p99_ns": 43389083,
+              "max_ns": 43389083
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 274168,
+              "p95_ns": 488093,
+              "p99_ns": 504612,
+              "max_ns": 508146
+            },
+            "rejection_latency": {
+              "count": 114,
+              "p50_ns": 270431,
+              "p95_ns": 494080,
+              "p99_ns": 507192,
+              "max_ns": 510565
+            },
+            "queue_wait": {
+              "count": 6,
+              "p50_ns": 16410899,
+              "p95_ns": 36469844,
+              "p99_ns": 36469844,
+              "max_ns": 36469844
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 203854,
+              "p95_ns": 326548,
+              "p99_ns": 326548,
+              "max_ns": 326548
+            },
+            "journal_flush": {
+              "count": 18,
+              "p50_ns": 1361017,
+              "p95_ns": 2568695,
+              "p99_ns": 2568695,
+              "max_ns": 2568695
+            },
+            "journal_call_wait": {
+              "count": 18,
+              "p50_ns": 1424264,
+              "p95_ns": 2666215,
+              "p99_ns": 2666215,
+              "max_ns": 2666215
+            },
+            "simulated_sdk_call": {
+              "count": 6,
+              "p50_ns": 2141598,
+              "p95_ns": 2211513,
+              "p99_ns": 2211513,
+              "max_ns": 2211513
+            },
+            "gateway_c0_c7": {
+              "count": 6,
+              "p50_ns": 6657701,
+              "p95_ns": 7998969,
+              "p99_ns": 7998969,
+              "max_ns": 7998969
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 6.75228395499289,
+          "log": "/mnt/d/荨安/XunTradeOMSEMS/build/capacity/S00/linux-overload/trial-005-2ee8a7b796e04a1282c06d6cd01836de/trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 3,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:36:01.694342+00:00",
+            "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+            "python": "3.10.18",
+            "processor": "x86_64",
+            "logical_cpus": 20,
+            "cpu_affinity": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-09
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "5e9bb1d4efb4568989a9170369f4f54b865817b1cae08dbb0124606dc4b408f5",
+            "environment_kind": "wsl",
+            "storage": {
+              "path": "/tmp/xuntrade-offline-qjh0_8cm",
+              "free_bytes": 987105964032,
+              "mount": {
+                "filesystems": [
+                  {
+                    "target": "/",
+                    "fstype": "ext4",
+                    "source": "/dev/sdd"
+                  }
+                ]
+              }
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 1646414,
+            "actual_offered_per_second": 72278.2969532572,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "GCC 13.3.0",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 6,
+            "rejected": 114,
+            "fake_broker_calls": 6,
+            "elapsed_ns": 2684763530,
+            "process_cpu_ns": 7176882,
+            "process_lifetime_peak_rss_bytes": 55177216,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.05,
+            "rejection_ratio": 0.95,
+            "throughput_per_second": 2.2348336950181977,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 2682995090,
+            "deadline_ms": 100.0,
+            "within_deadline": 0,
+            "within_deadline_ratio_of_offered": 0.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 6,
+              "p50_ns": 2533724600,
+              "p95_ns": 2684387663,
+              "p99_ns": 2684387663,
+              "max_ns": 2684387663
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 272356,
+              "p95_ns": 489725,
+              "p99_ns": 505500,
+              "max_ns": 508706
+            },
+            "rejection_latency": {
+              "count": 114,
+              "p50_ns": 268672,
+              "p95_ns": 495293,
+              "p99_ns": 507855,
+              "max_ns": 511092
+            },
+            "queue_wait": {
+              "count": 6,
+              "p50_ns": 2455924470,
+              "p95_ns": 2618442590,
+              "p99_ns": 2618442590,
+              "max_ns": 2618442590
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 203516,
+              "p95_ns": 324884,
+              "p99_ns": 324884,
+              "max_ns": 324884
+            },
+            "journal_flush": {
+              "count": 18,
+              "p50_ns": 9533068,
+              "p95_ns": 708390918,
+              "p99_ns": 708390918,
+              "max_ns": 708390918
+            },
+            "journal_call_wait": {
+              "count": 18,
+              "p50_ns": 9642581,
+              "p95_ns": 708540651,
+              "p99_ns": 708540651,
+              "max_ns": 708540651
+            },
+            "simulated_sdk_call": {
+              "count": 6,
+              "p50_ns": 2204481,
+              "p95_ns": 2248775,
+              "p99_ns": 2248775,
+              "max_ns": 2248775
+            },
+            "gateway_c0_c7": {
+              "count": 6,
+              "p50_ns": 68588178,
+              "p95_ns": 1791499851,
+              "p99_ns": 1791499851,
+              "max_ns": 1791499851
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        }
+      ]
+    },
+    "windows-normal": {
+      "source": {
+        "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+      },
+      "scope": "offline fsync component chain; independent process per trial; not live SDK/fence/network acceptance",
+      "status": "passed",
+      "expected_trials": 6,
+      "finished_trials": 6,
+      "threshold_status": "no production SLA asserted; process/accounting verification only",
+      "percentile_method": "nearest rank per trial; summary min/median/max of trial P99, not pooled P99",
+      "sample_limit": "bounded sample; not a long-duration soak or statistically established production capacity",
+      "summary": [
+        {
+          "target_rate_per_second": 50.0,
+          "successful_trials": 3,
+          "completed": {
+            "min": 120,
+            "median": 120,
+            "max": 120
+          },
+          "rejected": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "throughput_per_second": {
+            "min": 5.941397971729521,
+            "median": 50.05514199580112,
+            "max": 50.1196565032635
+          },
+          "completion_ratio": {
+            "min": 1.0,
+            "median": 1.0,
+            "max": 1.0
+          },
+          "per_trial_latency_p99_ms": {
+            "min": 30.6782,
+            "median": 48.7619,
+            "max": 18149.2162
+          },
+          "per_trial_generator_p99_ms": {
+            "min": 15.0874,
+            "median": 15.7615,
+            "max": 16.0844
+          },
+          "per_trial_queue_p99_ms": {
+            "min": 7.835,
+            "median": 15.6048,
+            "max": 18126.414
+          },
+          "trials_with_completions": 3,
+          "within_deadline_ratio_of_offered": {
+            "min": 0.008333333333333333,
+            "median": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "target_rate_per_second": 0.0,
+          "successful_trials": 3,
+          "completed": {
+            "min": 120,
+            "median": 120,
+            "max": 120
+          },
+          "rejected": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "throughput_per_second": {
+            "min": 20.509819067332728,
+            "median": 40.98034968327483,
+            "max": 75.57065289265567
+          },
+          "completion_ratio": {
+            "min": 1.0,
+            "median": 1.0,
+            "max": 1.0
+          },
+          "per_trial_latency_p99_ms": {
+            "min": 1575.6347,
+            "median": 2918.5215,
+            "max": 5844.2082
+          },
+          "per_trial_generator_p99_ms": {
+            "min": 0.4735,
+            "median": 0.5323,
+            "max": 0.5896
+          },
+          "per_trial_queue_p99_ms": {
+            "min": 1564.6976,
+            "median": 2912.8948,
+            "max": 5786.7544
+          },
+          "trials_with_completions": 3,
+          "within_deadline_ratio_of_offered": {
+            "min": 0.008333333333333333,
+            "median": 0.03333333333333333,
+            "max": 0.05
+          }
+        }
+      ],
+      "trials": [
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 21.375,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-normal\\trial-000-1bebe5496e7943c0bbe08a108b58cf4b\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 50.0,
+          "repeat": 1,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:33:48.429803+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-0ll5a924",
+              "free_bytes": 16398323712
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 50.0,
+            "scheduled_offer_window_ns": 2400000000,
+            "last_scheduled_arrival_ns": 2380000000,
+            "actual_offer_window_ns": 2386999700,
+            "actual_offered_per_second": 49.85337869962866,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 20197266800,
+            "process_cpu_ns": 46875000,
+            "process_lifetime_peak_rss_bytes": 50925568,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 5.941397971729521,
+            "completed_during_offer": 17,
+            "completed_during_offer_per_second": 7.121911242804094,
+            "drain_ns": 17810218200,
+            "deadline_ms": 100.0,
+            "within_deadline": 1,
+            "within_deadline_ratio_of_offered": 0.008333333333333333,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 10206821100,
+              "p95_ns": 18081714500,
+              "p99_ns": 18149216200,
+              "max_ns": 18156771400
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 7779300,
+              "p95_ns": 14903900,
+              "p99_ns": 15761500,
+              "max_ns": 16433700
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 10035026900,
+              "p95_ns": 18044005000,
+              "p99_ns": 18126414000,
+              "max_ns": 18127460800
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 247200,
+              "p95_ns": 591400,
+              "p99_ns": 591400,
+              "max_ns": 591400
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 3593300,
+              "p95_ns": 324625400,
+              "p99_ns": 555976600,
+              "max_ns": 734698600
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 3728400,
+              "p95_ns": 324716900,
+              "p99_ns": 556073500,
+              "max_ns": 734783300
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 3800,
+              "p95_ns": 5300,
+              "p99_ns": 8300,
+              "max_ns": 83900
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 70303100,
+              "p95_ns": 540184000,
+              "p99_ns": 841692700,
+              "max_ns": 1388403300
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 3.5,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-normal\\trial-001-11d8545db19949148eef0fa22414db8b\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 50.0,
+          "repeat": 2,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:33:51.939046+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-25dl6r_u",
+              "free_bytes": 16395591680
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 50.0,
+            "scheduled_offer_window_ns": 2400000000,
+            "last_scheduled_arrival_ns": 2380000000,
+            "actual_offer_window_ns": 2386253800,
+            "actual_offered_per_second": 49.86896196875622,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 2394270200,
+            "process_cpu_ns": 125000000,
+            "process_lifetime_peak_rss_bytes": 51101696,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 50.1196565032635,
+            "completed_during_offer": 119,
+            "completed_during_offer_per_second": 49.86896196875622,
+            "drain_ns": 7916000,
+            "deadline_ms": 100.0,
+            "within_deadline": 120,
+            "within_deadline_ratio_of_offered": 1.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 19431800,
+              "p95_ns": 34655000,
+              "p99_ns": 48761900,
+              "max_ns": 56351300
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 7943900,
+              "p95_ns": 14739900,
+              "p99_ns": 16084400,
+              "max_ns": 16216400
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 141900,
+              "p95_ns": 6115200,
+              "p99_ns": 15604800,
+              "max_ns": 36189400
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 476400,
+              "p95_ns": 631000,
+              "p99_ns": 631000,
+              "max_ns": 631000
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 3374600,
+              "p95_ns": 6905400,
+              "p99_ns": 11920600,
+              "max_ns": 13528400
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 3439000,
+              "p95_ns": 7001400,
+              "p99_ns": 12086700,
+              "max_ns": 13631200
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 3200,
+              "p95_ns": 4200,
+              "p99_ns": 4700,
+              "max_ns": 5300
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 7967100,
+              "p95_ns": 24281300,
+              "p99_ns": 32757100,
+              "max_ns": 34329300
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 3.125,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-normal\\trial-002-34ff92ce88e34b51814b785f75ae19c8\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 50.0,
+          "repeat": 3,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:33:55.081241+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-f67gv620",
+              "free_bytes": 16395841536
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 50.0,
+            "scheduled_offer_window_ns": 2400000000,
+            "last_scheduled_arrival_ns": 2380000000,
+            "actual_offer_window_ns": 2389320300,
+            "actual_offered_per_second": 49.80495917604684,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 2397356100,
+            "process_cpu_ns": 78125000,
+            "process_lifetime_peak_rss_bytes": 50876416,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 50.05514199580112,
+            "completed_during_offer": 119,
+            "completed_during_offer_per_second": 49.80495917604684,
+            "drain_ns": 7958200,
+            "deadline_ms": 100.0,
+            "within_deadline": 120,
+            "within_deadline_ratio_of_offered": 1.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 18436800,
+              "p95_ns": 26306400,
+              "p99_ns": 30678200,
+              "max_ns": 34691300
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 8012900,
+              "p95_ns": 14893600,
+              "p99_ns": 15087400,
+              "max_ns": 15753500
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 140200,
+              "p95_ns": 411700,
+              "p99_ns": 7835000,
+              "max_ns": 9100400
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 347300,
+              "p95_ns": 418200,
+              "p99_ns": 418200,
+              "max_ns": 418200
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 3377200,
+              "p95_ns": 6828700,
+              "p99_ns": 9668300,
+              "max_ns": 13906300
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 3445500,
+              "p95_ns": 6912400,
+              "p99_ns": 9849800,
+              "max_ns": 13996200
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 3200,
+              "p95_ns": 4800,
+              "p99_ns": 5900,
+              "max_ns": 13600
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 7922900,
+              "p95_ns": 19653400,
+              "p99_ns": 23970100,
+              "max_ns": 25588500
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 2.359999999869615,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-normal\\trial-003-a08cac336f10483e9e6ac102ea3321fb\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 1,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:33:57.452953+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-f81s4c93",
+              "free_bytes": 16395206656
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 2195500,
+            "actual_offered_per_second": 54201.77636073787,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 1587918000,
+            "process_cpu_ns": 109375000,
+            "process_lifetime_peak_rss_bytes": 50925568,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 75.57065289265567,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 1585663300,
+            "deadline_ms": 100.0,
+            "within_deadline": 4,
+            "within_deadline_ratio_of_offered": 0.03333333333333333,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 760237000,
+              "p95_ns": 1523097500,
+              "p99_ns": 1575634700,
+              "max_ns": 1586114900
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 293500,
+              "p95_ns": 448800,
+              "p99_ns": 473500,
+              "max_ns": 478500
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 749491700,
+              "p95_ns": 1512413300,
+              "p99_ns": 1564697600,
+              "max_ns": 1575226300
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 169600,
+              "p95_ns": 278600,
+              "p99_ns": 278600,
+              "max_ns": 278600
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 3386100,
+              "p95_ns": 6882100,
+              "p99_ns": 10679500,
+              "max_ns": 17102500
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 3444200,
+              "p95_ns": 6951900,
+              "p99_ns": 10782800,
+              "max_ns": 17247200
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 3500,
+              "p95_ns": 5200,
+              "p99_ns": 15400,
+              "max_ns": 16700
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 10547400,
+              "p95_ns": 24010000,
+              "p99_ns": 27868900,
+              "max_ns": 35599500
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 6.608999999938533,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-normal\\trial-004-43011f2736f7494fb33d640e11a3aff0\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 2,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:04.006603+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-8jb0zlol",
+              "free_bytes": 16395206656
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 2460900,
+            "actual_offered_per_second": 48356.29241334471,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 5850856100,
+            "process_cpu_ns": 78125000,
+            "process_lifetime_peak_rss_bytes": 51044352,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 20.509819067332728,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 5848331400,
+            "deadline_ms": 100.0,
+            "within_deadline": 6,
+            "within_deadline_ratio_of_offered": 0.05,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 717696200,
+              "p95_ns": 5764722900,
+              "p99_ns": 5844208200,
+              "max_ns": 5848617900
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 408400,
+              "p95_ns": 513300,
+              "p99_ns": 532300,
+              "max_ns": 537200
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 706717200,
+              "p95_ns": 5759616000,
+              "p99_ns": 5786754400,
+              "max_ns": 5843964700
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 267200,
+              "p95_ns": 340400,
+              "p99_ns": 340400,
+              "max_ns": 340400
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 3345300,
+              "p95_ns": 6836100,
+              "p99_ns": 601141100,
+              "max_ns": 1877256000
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 3408300,
+              "p95_ns": 6914700,
+              "p99_ns": 601211900,
+              "max_ns": 1877321900
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 3300,
+              "p95_ns": 5100,
+              "p99_ns": 7700,
+              "max_ns": 8900
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 10473500,
+              "p95_ns": 57193000,
+              "p99_ns": 1374937400,
+              "max_ns": 1880346000
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 3.702999999979511,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-normal\\trial-005-3967aa485b4e4448bac27118fbc4f05e\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 3,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:07.784611+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 64,
+              "lane_inflight_limit": 64,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-6c8ajsg_",
+              "free_bytes": 16396156928
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 64,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 2729500,
+            "actual_offered_per_second": 43597.72852170727,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 120,
+            "rejected": 0,
+            "fake_broker_calls": 120,
+            "elapsed_ns": 2928232700,
+            "process_cpu_ns": 93750000,
+            "process_lifetime_peak_rss_bytes": 50954240,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 1.0,
+            "rejection_ratio": 0.0,
+            "throughput_per_second": 40.98034968327483,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 2925449000,
+            "deadline_ms": 100.0,
+            "within_deadline": 1,
+            "within_deadline_ratio_of_offered": 0.008333333333333333,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 120,
+              "p50_ns": 2423388600,
+              "p95_ns": 2841537900,
+              "p99_ns": 2918521500,
+              "max_ns": 2925861300
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 422900,
+              "p95_ns": 521700,
+              "p99_ns": 589600,
+              "max_ns": 596300
+            },
+            "rejection_latency": {
+              "count": 0,
+              "p50_ns": 0,
+              "p95_ns": 0,
+              "p99_ns": 0,
+              "max_ns": 0
+            },
+            "queue_wait": {
+              "count": 120,
+              "p50_ns": 2419904200,
+              "p95_ns": 2839431700,
+              "p99_ns": 2912894800,
+              "max_ns": 2918152800
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 245900,
+              "p95_ns": 336500,
+              "p99_ns": 336500,
+              "max_ns": 336500
+            },
+            "journal_flush": {
+              "count": 360,
+              "p50_ns": 901700,
+              "p95_ns": 34075800,
+              "p99_ns": 187156600,
+              "max_ns": 408758500
+            },
+            "journal_call_wait": {
+              "count": 360,
+              "p50_ns": 957300,
+              "p95_ns": 34137400,
+              "p99_ns": 187225400,
+              "max_ns": 408835100
+            },
+            "simulated_sdk_call": {
+              "count": 120,
+              "p50_ns": 2600,
+              "p95_ns": 4800,
+              "p99_ns": 6400,
+              "max_ns": 7000
+            },
+            "gateway_c0_c7": {
+              "count": 120,
+              "p50_ns": 5206500,
+              "p95_ns": 79329800,
+              "p99_ns": 377119300,
+              "max_ns": 480864500
+            },
+            "broker_delay_us": 0,
+            "generator_delay_us": 0
+          }
+        }
+      ]
+    },
+    "windows-overload": {
+      "source": {
+        "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+        "working_tree_dirty": false,
+        "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+        "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+      },
+      "scope": "offline fsync component chain; independent process per trial; not live SDK/fence/network acceptance",
+      "status": "passed",
+      "expected_trials": 6,
+      "finished_trials": 6,
+      "threshold_status": "no production SLA asserted; process/accounting verification only",
+      "percentile_method": "nearest rank per trial; summary min/median/max of trial P99, not pooled P99",
+      "sample_limit": "bounded sample; not a long-duration soak or statistically established production capacity",
+      "summary": [
+        {
+          "target_rate_per_second": 2000.0,
+          "successful_trials": 3,
+          "completed": {
+            "min": 7,
+            "median": 7,
+            "max": 7
+          },
+          "rejected": {
+            "min": 113,
+            "median": 113,
+            "max": 113
+          },
+          "throughput_per_second": {
+            "min": 1.0720246663686948,
+            "median": 2.294483144726819,
+            "max": 14.260615602254319
+          },
+          "completion_ratio": {
+            "min": 0.058333333333333334,
+            "median": 0.058333333333333334,
+            "max": 0.058333333333333334
+          },
+          "per_trial_latency_p99_ms": {
+            "min": 487.3008,
+            "median": 3048.7281,
+            "max": 6526.1373
+          },
+          "per_trial_generator_p99_ms": {
+            "min": 14.7206,
+            "median": 15.069,
+            "max": 15.4264
+          },
+          "per_trial_queue_p99_ms": {
+            "min": 466.3242,
+            "median": 2964.2354,
+            "max": 6445.4342
+          },
+          "trials_with_completions": 3,
+          "within_deadline_ratio_of_offered": {
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          }
+        },
+        {
+          "target_rate_per_second": 0.0,
+          "successful_trials": 3,
+          "completed": {
+            "min": 7,
+            "median": 7,
+            "max": 7
+          },
+          "rejected": {
+            "min": 113,
+            "median": 113,
+            "max": 113
+          },
+          "throughput_per_second": {
+            "min": 59.00371386233253,
+            "median": 62.052666757677244,
+            "max": 66.69988956403999
+          },
+          "completion_ratio": {
+            "min": 0.058333333333333334,
+            "median": 0.058333333333333334,
+            "max": 0.058333333333333334
+          },
+          "per_trial_latency_p99_ms": {
+            "min": 103.8457,
+            "median": 111.7312,
+            "max": 116.7105
+          },
+          "per_trial_generator_p99_ms": {
+            "min": 0.4625,
+            "median": 0.4753,
+            "max": 0.614
+          },
+          "per_trial_queue_p99_ms": {
+            "min": 87.6729,
+            "median": 96.2546,
+            "max": 98.4701
+          },
+          "trials_with_completions": 3,
+          "within_deadline_ratio_of_offered": {
+            "min": 0.05,
+            "median": 0.05,
+            "max": 0.05
+          }
+        }
+      ],
+      "trials": [
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 1.875,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-overload\\trial-000-19163957ba434e07bda388e013afde85\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 2000.0,
+          "repeat": 1,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:09.843298+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-vtdhv9nh",
+              "free_bytes": 16395939840
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 2000.0,
+            "scheduled_offer_window_ns": 60000000,
+            "last_scheduled_arrival_ns": 59500000,
+            "actual_offer_window_ns": 70544400,
+            "actual_offered_per_second": 1686.8808863637653,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 7,
+            "rejected": 113,
+            "fake_broker_calls": 7,
+            "elapsed_ns": 490862400,
+            "process_cpu_ns": 0,
+            "process_lifetime_peak_rss_bytes": 50720768,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.058333333333333334,
+            "rejection_ratio": 0.9416666666666667,
+            "throughput_per_second": 14.260615602254319,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 420256400,
+            "deadline_ms": 100.0,
+            "within_deadline": 0,
+            "within_deadline_ratio_of_offered": 0.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 7,
+              "p50_ns": 446758800,
+              "p95_ns": 487300800,
+              "p99_ns": 487300800,
+              "max_ns": 487300800
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 7119900,
+              "p95_ns": 14545000,
+              "p99_ns": 15069000,
+              "max_ns": 15426500
+            },
+            "rejection_latency": {
+              "count": 113,
+              "p50_ns": 7690300,
+              "p95_ns": 14663600,
+              "p99_ns": 15139400,
+              "max_ns": 15476700
+            },
+            "queue_wait": {
+              "count": 7,
+              "p50_ns": 424988300,
+              "p95_ns": 466324200,
+              "p99_ns": 466324200,
+              "max_ns": 466324200
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 255600,
+              "p95_ns": 326700,
+              "p99_ns": 326700,
+              "max_ns": 326700
+            },
+            "journal_flush": {
+              "count": 21,
+              "p50_ns": 848900,
+              "p95_ns": 72057400,
+              "p99_ns": 291357400,
+              "max_ns": 291357400
+            },
+            "journal_call_wait": {
+              "count": 21,
+              "p50_ns": 1001500,
+              "p95_ns": 72217900,
+              "p99_ns": 291975500,
+              "max_ns": 291975500
+            },
+            "simulated_sdk_call": {
+              "count": 7,
+              "p50_ns": 12848900,
+              "p95_ns": 14416100,
+              "p99_ns": 14416100,
+              "max_ns": 14416100
+            },
+            "gateway_c0_c7": {
+              "count": 7,
+              "p50_ns": 15576700,
+              "p95_ns": 386144500,
+              "p99_ns": 386144500,
+              "max_ns": 386144500
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 3.8909999998286366,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-overload\\trial-001-c28f2e819be54a238ee50be8eda9485c\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 2000.0,
+          "repeat": 2,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:13.721147+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-i0lpx7ow",
+              "free_bytes": 16395808768
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 2000.0,
+            "scheduled_offer_window_ns": 60000000,
+            "last_scheduled_arrival_ns": 59500000,
+            "actual_offer_window_ns": 60098800,
+            "actual_offered_per_second": 1980.072813433879,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 7,
+            "rejected": 113,
+            "fake_broker_calls": 7,
+            "elapsed_ns": 3050796000,
+            "process_cpu_ns": 0,
+            "process_lifetime_peak_rss_bytes": 50520064,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.058333333333333334,
+            "rejection_ratio": 0.9416666666666667,
+            "throughput_per_second": 2.294483144726819,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 2990629300,
+            "deadline_ms": 100.0,
+            "within_deadline": 0,
+            "within_deadline_ratio_of_offered": 0.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 7,
+              "p50_ns": 1878868100,
+              "p95_ns": 3048728100,
+              "p99_ns": 3048728100,
+              "max_ns": 3048728100
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 7053100,
+              "p95_ns": 13785400,
+              "p99_ns": 14720600,
+              "max_ns": 15153300
+            },
+            "rejection_latency": {
+              "count": 113,
+              "p50_ns": 7047200,
+              "p95_ns": 14205200,
+              "p99_ns": 14757700,
+              "max_ns": 15204600
+            },
+            "queue_wait": {
+              "count": 7,
+              "p50_ns": 1531105500,
+              "p95_ns": 2964235400,
+              "p99_ns": 2964235400,
+              "max_ns": 2964235400
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 244900,
+              "p95_ns": 281500,
+              "p99_ns": 281500,
+              "max_ns": 281500
+            },
+            "journal_flush": {
+              "count": 21,
+              "p50_ns": 57300600,
+              "p95_ns": 487468100,
+              "p99_ns": 502085300,
+              "max_ns": 502085300
+            },
+            "journal_call_wait": {
+              "count": 21,
+              "p50_ns": 57423700,
+              "p95_ns": 502231600,
+              "p99_ns": 557992900,
+              "max_ns": 557992900
+            },
+            "simulated_sdk_call": {
+              "count": 7,
+              "p50_ns": 15189000,
+              "p95_ns": 16855900,
+              "p99_ns": 16855900,
+              "max_ns": 16855900
+            },
+            "gateway_c0_c7": {
+              "count": 7,
+              "p50_ns": 360760900,
+              "p95_ns": 891147400,
+              "p99_ns": 891147400,
+              "max_ns": 891147400
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 7.452999999979511,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-overload\\trial-002-e5c4e6fb9a8b48d383c0b7ba14d163aa\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 2000.0,
+          "repeat": 3,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:21.200643+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-c05oe04i",
+              "free_bytes": 16397688832
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "open-loop fixed rate",
+            "target_rate_per_second": 2000.0,
+            "scheduled_offer_window_ns": 60000000,
+            "last_scheduled_arrival_ns": 59500000,
+            "actual_offer_window_ns": 59927900,
+            "actual_offered_per_second": 1985.7195062733717,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 7,
+            "rejected": 113,
+            "fake_broker_calls": 7,
+            "elapsed_ns": 6529700500,
+            "process_cpu_ns": 15625000,
+            "process_lifetime_peak_rss_bytes": 50524160,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.058333333333333334,
+            "rejection_ratio": 0.9416666666666667,
+            "throughput_per_second": 1.0720246663686948,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 6469709400,
+            "deadline_ms": 100.0,
+            "within_deadline": 0,
+            "within_deadline_ratio_of_offered": 0.0,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 7,
+              "p50_ns": 6351753000,
+              "p95_ns": 6526137300,
+              "p99_ns": 6526137300,
+              "max_ns": 6526137300
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 7173700,
+              "p95_ns": 14522500,
+              "p99_ns": 15426400,
+              "max_ns": 15742700
+            },
+            "rejection_latency": {
+              "count": 113,
+              "p50_ns": 7175900,
+              "p95_ns": 14582900,
+              "p99_ns": 15496000,
+              "max_ns": 15821300
+            },
+            "queue_wait": {
+              "count": 7,
+              "p50_ns": 5979608300,
+              "p95_ns": 6445434200,
+              "p99_ns": 6445434200,
+              "max_ns": 6445434200
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 240500,
+              "p95_ns": 304500,
+              "p99_ns": 304500,
+              "max_ns": 304500
+            },
+            "journal_flush": {
+              "count": 21,
+              "p50_ns": 6892300,
+              "p95_ns": 463368000,
+              "p99_ns": 4307574600,
+              "max_ns": 4307574600
+            },
+            "journal_call_wait": {
+              "count": 21,
+              "p50_ns": 9644200,
+              "p95_ns": 636424800,
+              "p99_ns": 4307786800,
+              "max_ns": 4307786800
+            },
+            "simulated_sdk_call": {
+              "count": 7,
+              "p50_ns": 14575900,
+              "p95_ns": 17022500,
+              "p99_ns": 17022500,
+              "max_ns": 17022500
+            },
+            "gateway_c0_c7": {
+              "count": 7,
+              "p50_ns": 361441200,
+              "p95_ns": 4517224000,
+              "p99_ns": 4517224000,
+              "max_ns": 4517224000
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 0.9380000000819564,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-overload\\trial-003-e2919de250dc470bbc6edba699fea80c\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 1,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:22.174600+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-r13dy0zb",
+              "free_bytes": 16416497664
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 2022500,
+            "actual_offered_per_second": 58838.0716934487,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 7,
+            "rejected": 113,
+            "fake_broker_calls": 7,
+            "elapsed_ns": 104947700,
+            "process_cpu_ns": 15625000,
+            "process_lifetime_peak_rss_bytes": 50659328,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.058333333333333334,
+            "rejection_ratio": 0.9416666666666667,
+            "throughput_per_second": 66.69988956403999,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 102857800,
+            "deadline_ms": 100.0,
+            "within_deadline": 6,
+            "within_deadline_ratio_of_offered": 0.05,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 7,
+              "p50_ns": 58706200,
+              "p95_ns": 103845700,
+              "p99_ns": 103845700,
+              "max_ns": 103845700
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 349300,
+              "p95_ns": 456100,
+              "p99_ns": 462500,
+              "max_ns": 464700
+            },
+            "rejection_latency": {
+              "count": 113,
+              "p50_ns": 350800,
+              "p95_ns": 459000,
+              "p99_ns": 464700,
+              "max_ns": 466800
+            },
+            "queue_wait": {
+              "count": 7,
+              "p50_ns": 42207400,
+              "p95_ns": 87672900,
+              "p99_ns": 87672900,
+              "max_ns": 87672900
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 201100,
+              "p95_ns": 332400,
+              "p99_ns": 332400,
+              "max_ns": 332400
+            },
+            "journal_flush": {
+              "count": 21,
+              "p50_ns": 647500,
+              "p95_ns": 1365100,
+              "p99_ns": 1368300,
+              "max_ns": 1368300
+            },
+            "journal_call_wait": {
+              "count": 21,
+              "p50_ns": 846500,
+              "p95_ns": 1410900,
+              "p99_ns": 1677100,
+              "max_ns": 1677100
+            },
+            "simulated_sdk_call": {
+              "count": 7,
+              "p50_ns": 12700400,
+              "p95_ns": 13338300,
+              "p99_ns": 13338300,
+              "max_ns": 13338300
+            },
+            "gateway_c0_c7": {
+              "count": 7,
+              "p50_ns": 15420200,
+              "p95_ns": 16082400,
+              "p99_ns": 16082400,
+              "max_ns": 16082400
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 0.8910000000614673,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-overload\\trial-004-00ff2e089cde41ad9496514c257dcb56\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 2,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:23.081398+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-tbvgu4d0",
+              "free_bytes": 16416432128
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 1998200,
+            "actual_offered_per_second": 59553.598238414575,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 7,
+            "rejected": 113,
+            "fake_broker_calls": 7,
+            "elapsed_ns": 112807400,
+            "process_cpu_ns": 0,
+            "process_lifetime_peak_rss_bytes": 50671616,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.058333333333333334,
+            "rejection_ratio": 0.9416666666666667,
+            "throughput_per_second": 62.052666757677244,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 110750400,
+            "deadline_ms": 100.0,
+            "within_deadline": 6,
+            "within_deadline_ratio_of_offered": 0.05,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 7,
+              "p50_ns": 66108100,
+              "p95_ns": 111731200,
+              "p99_ns": 111731200,
+              "max_ns": 111731200
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 352700,
+              "p95_ns": 460000,
+              "p99_ns": 475300,
+              "max_ns": 478600
+            },
+            "rejection_latency": {
+              "count": 113,
+              "p50_ns": 350500,
+              "p95_ns": 465200,
+              "p99_ns": 477600,
+              "max_ns": 480900
+            },
+            "queue_wait": {
+              "count": 7,
+              "p50_ns": 50865400,
+              "p95_ns": 96254600,
+              "p99_ns": 96254600,
+              "max_ns": 96254600
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 200500,
+              "p95_ns": 339100,
+              "p99_ns": 339100,
+              "max_ns": 339100
+            },
+            "journal_flush": {
+              "count": 21,
+              "p50_ns": 586000,
+              "p95_ns": 1016600,
+              "p99_ns": 1092600,
+              "max_ns": 1092600
+            },
+            "journal_call_wait": {
+              "count": 21,
+              "p50_ns": 725500,
+              "p95_ns": 1227400,
+              "p99_ns": 1318800,
+              "max_ns": 1318800
+            },
+            "simulated_sdk_call": {
+              "count": 7,
+              "p50_ns": 13148800,
+              "p95_ns": 16132300,
+              "p99_ns": 16132300,
+              "max_ns": 16132300
+            },
+            "gateway_c0_c7": {
+              "count": 7,
+              "p50_ns": 15276000,
+              "p95_ns": 20144600,
+              "p99_ns": 20144600,
+              "max_ns": 20144600
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        },
+        {
+          "status": "passed",
+          "returncode": 0,
+          "elapsed_seconds": 0.9839999999385327,
+          "log": "D:\\荨安\\XunTradeOMSEMS\\build\\capacity\\S00\\windows-overload\\trial-005-3c68cf39c0fa417483705dc4a93d035a\\trial.log",
+          "timeout_seconds": 180,
+          "target_rate_per_second": 0.0,
+          "repeat": 3,
+          "measurement": {
+            "measured_at_utc": "2026-12-02T08:34:23.994109+00:00",
+            "platform": "Windows-10-10.0.26200-SP0",
+            "python": "3.10.11",
+            "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+            "logical_cpus": 20,
+            "cpu_affinity": null,
+            "source": {
+              "commit": "392fdfe473b1b9ec43c339fb71c40e7f6e0641fe",
+              "working_tree_dirty": false,
+              "lock_sha256": "b3b05d0279dca2d935d686353083c8163596c1b5db7a5bbf191f7113eec2e107",
+              "test_manifest_sha256": "ec5bdf63857fdf64ca7ba25c2ce053a92bce085fe9500096ca310841f8e83348"
+            },
+            "composition": {
+              "schema_version": 1,
+              "name": "offline_sync_file_v1",
+              "entry": "tools.benchmarks.offline_pipeline.run_pipeline",
+              "journal": "FileJournal",
+              "durability": "os.fsync before append returns",
+              "group_commit": false,
+              "mmap": false,
+              "spsc": false,
+              "sdk": "simulated broker",
+              "production_owner_count": 0,
+              "dispatch_threads": 1,
+              "writer_threads": 0,
+              "sdk_call_thread": "offline-dispatch",
+              "journal_call_thread": "offline-dispatch",
+              "callback_route": "simulated receive -> normalize (fsync) -> ACK",
+              "scheduler_lanes": 3,
+              "lane_pending_limit": 2,
+              "lane_inflight_limit": 2,
+              "callback_capacity": 16,
+              "input_distribution": "one synthetic account; sequential deterministic IDs",
+              "input_seed": null,
+              "clock": {
+                "implementation": "QueryPerformanceCounter()",
+                "monotonic": true,
+                "adjustable": false,
+                "resolution": 1e-07
+              },
+              "production_sla": "not specified",
+              "routing_execution": "synchronous on producer; GIL release is not async completion"
+            },
+            "native_binary_sha256": "916ab1d307d91bffe5bf465309f7b8d2cd77abe90d894e0976f66f1705eeaec1",
+            "environment_kind": "windows",
+            "storage": {
+              "path": "C:\\Users\\94915\\AppData\\Local\\Temp\\xuntrade-offline-z1um097f",
+              "free_bytes": 16416366592
+            },
+            "batch_size": 32,
+            "capacity_per_lane": 2,
+            "routing_workers": 1,
+            "arrival_profile": "unpaced bounded burst",
+            "target_rate_per_second": 0.0,
+            "scheduled_offer_window_ns": null,
+            "last_scheduled_arrival_ns": null,
+            "actual_offer_window_ns": 2687000,
+            "actual_offered_per_second": 44287.30926684034,
+            "scope": "offline components only; simulated broker; no live risk/fence/SDK/network",
+            "backend": {
+              "engine": "cpp20",
+              "crc32c": "x86-sse4.2",
+              "api_version": 1,
+              "maximum_workers": 32,
+              "cxx_standard": 202002,
+              "maximum_batch_bytes": 67108864,
+              "maximum_compute_bytes": 268435456,
+              "maximum_compute_calls": 4,
+              "active_calls": 0,
+              "active_workers": 0,
+              "active_bytes": 0,
+              "worker_pool_threads": 0,
+              "compiler": "MSVC 194435228",
+              "mode": "native"
+            },
+            "offered": 120,
+            "completed": 7,
+            "rejected": 113,
+            "fake_broker_calls": 7,
+            "elapsed_ns": 118636600,
+            "process_cpu_ns": 15625000,
+            "process_lifetime_peak_rss_bytes": 50581504,
+            "rss_scope": "whole process, including imports and bounded benchmark history; not steady-state OMS memory",
+            "completion_ratio": 0.058333333333333334,
+            "rejection_ratio": 0.9416666666666667,
+            "throughput_per_second": 59.00371386233253,
+            "completed_during_offer": 0,
+            "completed_during_offer_per_second": 0.0,
+            "drain_ns": 115843600,
+            "deadline_ms": 100.0,
+            "within_deadline": 6,
+            "within_deadline_ratio_of_offered": 0.05,
+            "latency_population": "completed only; scheduled arrival through ACK after callback durability; ACK itself does not fsync; rejected excluded",
+            "latency": {
+              "count": 7,
+              "p50_ns": 68610700,
+              "p95_ns": 116710500,
+              "p99_ns": 116710500,
+              "max_ns": 116710500
+            },
+            "generator_lateness": {
+              "count": 120,
+              "p50_ns": 456000,
+              "p95_ns": 604300,
+              "p99_ns": 614000,
+              "max_ns": 616800
+            },
+            "rejection_latency": {
+              "count": 113,
+              "p50_ns": 476500,
+              "p95_ns": 610100,
+              "p99_ns": 616100,
+              "max_ns": 618900
+            },
+            "queue_wait": {
+              "count": 7,
+              "p50_ns": 53301300,
+              "p95_ns": 98470100,
+              "p99_ns": 98470100,
+              "max_ns": 98470100
+            },
+            "routing_and_domain_batch": {
+              "count": 4,
+              "p50_ns": 262400,
+              "p95_ns": 444400,
+              "p99_ns": 444400,
+              "max_ns": 444400
+            },
+            "journal_flush": {
+              "count": 21,
+              "p50_ns": 617100,
+              "p95_ns": 2100000,
+              "p99_ns": 2710700,
+              "max_ns": 2710700
+            },
+            "journal_call_wait": {
+              "count": 21,
+              "p50_ns": 786500,
+              "p95_ns": 2304000,
+              "p99_ns": 3154400,
+              "max_ns": 3154400
+            },
+            "simulated_sdk_call": {
+              "count": 7,
+              "p50_ns": 12830600,
+              "p95_ns": 16712300,
+              "p99_ns": 16712300,
+              "max_ns": 16712300
+            },
+            "gateway_c0_c7": {
+              "count": 7,
+              "p50_ns": 15186700,
+              "p95_ns": 22392400,
+              "p99_ns": 22392400,
+              "max_ns": 22392400
+            },
+            "broker_delay_us": 2000,
+            "generator_delay_us": 0
+          }
+        }
+      ]
+    }
+  }
+}
