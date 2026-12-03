@@ -50,7 +50,7 @@ def analyze(driver, traces, enabled):
     reasons = Counter()
     samples = {name: [] for name in (*METRICS, "command_to_reply", "scheduled_to_reply",
                                     "scheduling_lateness", "fact_to_capture")}
-    stages = {n: {} for n in range(1, 7)}
+    stages = {n: {} for n in range(1, 12)}
     for lane in traces:
         if lane["dropped"]:
             errors.append("trace overflow")
@@ -212,7 +212,7 @@ def power2(n):
 
 
 def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
-              trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False):
+              trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False, runtime_factory=OfflineRuntime):
     directory.mkdir(parents=True, exist_ok=False)
     total = orders + warmup
     cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=1024,
@@ -220,7 +220,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
                  emergency_slots=64, lock_pages=lock_pages,
                  wal_max_segments=math.ceil((total * 3 + 1) / 8192),
                  trace_capacity=power2(total * 8 + 64) if trace else 0)
-    runtime = OfflineRuntime(directory / "wal", cfg, native_ingress=True)
+    runtime = runtime_factory(directory / "wal", cfg, native_ingress=True)
     raw = {"config": asdict(cfg), "rate": rate, "lanes": lanes,
            "driver_columns": DRIVER_COLUMNS, "trace_columns": TRACE_COLUMNS,
            "deadline_ms": deadline_ms, "resource_samples": []}

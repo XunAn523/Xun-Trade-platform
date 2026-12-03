@@ -20,7 +20,8 @@ struct Settings {
     std::uint64_t max_age_ns{15000000000ULL};
     std::uint32_t trace_capacity{0}; // Zero disables instrumentation, including extra clock reads.
 };
-enum TraceStage : unsigned { sdk_enter = 1, sdk_exit, fact_publish, capture_commit, durable_batch, oms_apply };
+enum TraceStage : unsigned { sdk_enter = 1, sdk_exit, fact_publish, capture_commit, durable_batch, oms_apply,
+    wal_encode, wal_write, wal_data_flush, wal_marker_write, wal_marker_flush };
 struct TraceEntry {
     std::uint64_t timestamp{}, key{}, value{}, correlation{};
     std::uint32_t stage{}, producer{};

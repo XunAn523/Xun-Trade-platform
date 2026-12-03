@@ -168,8 +168,8 @@ void Wal::prepare() {
         }
     }
 }
-Wal::Wal(Mapping& m, std::filesystem::path path, WalSettings c, std::uint64_t token)
-    : m_(m), root_(std::move(path)), c_(c), token_(token) {
+Wal::Wal(Mapping& m, std::filesystem::path path, WalSettings c, std::uint64_t token, bool diagnose)
+    : m_(m), root_(std::move(path)), c_(c), diagnose_(diagnose && m.trace(2).enabled()), token_(token) {
     if (!c.batch_bytes || c.batch_bytes > 1048576 || c.batch_bytes % 512 || !c.batch_ns || c.batch_ns > 1000000000 ||
         !c.segment_frames || c.segment_frames > 1048576 || !c.max_segments || c.max_segments > 65536)
         throw std::invalid_argument("invalid WAL limits");
@@ -191,6 +191,8 @@ bool Wal::step(bool force, unsigned fault) {
         if (segment >= c_.max_segments) { h.fault.value.fetch_or(capacity_exhausted, release); return false; }
         auto limit = std::min<std::size_t>(batch_.size(), c_.segment_frames - durable % c_.segment_frames);
         std::size_t count = 0; std::uint64_t last_timestamp = 0;
+        auto clock = [&]() noexcept { return diagnose_ ? monotonic_ns() : 0; };
+        auto start = clock();
         for (; count < limit; ++count) {
             auto* e = queue.at(count);
             if (!e || e->event_seq > h.captured.value.load(acquire)) break;
@@ -200,15 +202,27 @@ bool Wal::step(bool force, unsigned fault) {
         }
         auto now = monotonic_ns(); if (!first_pending_) first_pending_ = now;
         if (!force && count < limit && now - first_pending_ < c_.batch_ns) return false;
+        auto detail = [&](unsigned stage, std::uint64_t begin) noexcept {
+            if (diagnose_) m_.trace(2).append(stage, durable + count, monotonic_ns(), begin, count);
+        };
+        detail(wal_encode, start); // Final encoding pass only; earlier pending passes are excluded.
+        start = clock();
         if (segment != open_segment_) { data_ = std::make_unique<ColdFile>(segment_path(segment), false); open_segment_ = segment; }
         if (fault == 1) throw std::runtime_error("injected write failure");
         data_->write((durable % c_.segment_frames) * frame_size, batch_.data(), count * frame_size);
+        detail(wal_write, start);
         if (fault == 2) throw std::runtime_error("injected data flush failure");
+        start = clock();
         data_->flush();
+        detail(wal_data_flush, start);
+        start = clock();
         ++commit_counter_; auto commit = marker(durable + count, last_timestamp);
         marker_->write((commit_counter_ % 2) * frame_size, commit.data(), commit.size());
+        detail(wal_marker_write, start);
         if (fault == 3) throw std::runtime_error("injected commit flush failure");
+        start = clock();
         marker_->flush();
+        detail(wal_marker_flush, start);
         if (fault == 4) throw std::runtime_error("injected crash after flush before RAM ack");
         h.durable_timestamp_ns.value.store(last_timestamp, release);
         h.durable.value.store(durable + count, release);

@@ -23,6 +23,7 @@ class Wal {
     Mapping& m_;
     std::filesystem::path root_;
     WalSettings c_;
+    bool diagnose_{};
     std::uint64_t token_, commit_counter_{}, first_pending_{}, open_segment_{UINT64_MAX};
     std::unique_ptr<ColdFile> lease_, marker_, data_;
     std::vector<Frame> batch_;
@@ -30,7 +31,7 @@ class Wal {
     Frame marker(std::uint64_t seq, std::uint64_t timestamp) const noexcept;
     void prepare();
 public:
-    Wal(Mapping&, std::filesystem::path, WalSettings, std::uint64_t token);
+    Wal(Mapping&, std::filesystem::path, WalSettings, std::uint64_t token, bool diagnose = false);
     ~Wal();
     // Faults: 1 before write, 2 before data flush, 3 before marker flush, 4 after flush before RAM ack.
     bool step(bool force = false, unsigned fault = 0);

@@ -1,6 +1,8 @@
 import copy
 
 import pytest
+from tools.benchmarks.dual_channel_outliers import inspect
+from tools.benchmarks.dual_channel_tail_probe import ProbeRuntime, Recorder, summarize
 from tools.benchmarks.dual_channel_v2 import METRICS, analyze, quantiles, run_trial
 from xuanling_tradecore.dual_channel_v2.config import Config
 
@@ -71,3 +73,37 @@ def test_native_driver_actual_four_process_chain(tmp_path, trace, deadline):
         assert all(not samples[name] for name in METRICS)
     if not trace:
         assert all(not samples[name] for name in METRICS if name != "callback_to_strategy")
+
+
+def test_probe_bounded_recording():
+    rec = Recorder(capacity=2)
+    measured = rec.wrap("fixture", lambda: 42)
+    assert [measured() for _ in range(3)] == [42, 42, 42]
+    assert len(rec.rows) == 2 and rec.dropped == 1
+    assert all(row[2] >= row[1] and row[3] >= 0 for row in rec.rows)
+
+
+def test_outlier_timeline_matches_known_intervals():
+    driver, lanes = fixture()
+    result = inspect({"driver": driver, "traces": lanes})
+    assert result["command_to_sdk"]["max_ns"] == 9
+    assert result["sdk_call"]["max_ns"] == 1
+    assert result["callback_to_strategy"]["max_ns"] == 9
+    assert result["fact_to_oms"]["max_ns"] == 35
+    assert result["fact_to_durable"]["max_ns"] == 45
+
+
+def test_diagnostic_four_process_spans(tmp_path):
+    import gzip
+    import json
+
+    folder = tmp_path / "probe"
+    report, _ = run_trial(folder, orders=64, warmup=8, rate=500, runtime_factory=ProbeRuntime)
+    assert report["measurement_valid"], report["errors"]
+    raw = json.loads(gzip.decompress((folder / "raw.json.gz").read_bytes()))
+    oms = json.loads(gzip.decompress((folder / "wal/oms-probe.json.gz").read_bytes()))
+    # Short trials need not include a periodic snapshot after warmup; validate all recorded spans.
+    assert oms["dropped"] == 0 and any(r[0] == "snapshot_fsync" for r in oms["rows"])
+    detail = summarize(raw, oms)
+    assert "wal_data_flush" in detail["stages"] and "oms_pump" in detail["stages"]
+    assert all(r[2] >= r[1] for r in oms["rows"])

@@ -182,11 +182,12 @@ PyObject* run_capture(PyObject*, PyObject* obj) {
 }
 PyObject* create_wal(PyObject*, PyObject* args) {
     PyObject* obj; const char* path; unsigned batch, segment, maximum; unsigned long long ns, token;
-    if (!PyArg_ParseTuple(args, "OsIIIKK", &obj, &path, &batch, &segment, &maximum, &ns, &token)) return nullptr;
+    int diagnose = 0;
+    if (!PyArg_ParseTuple(args, "OsIIIKK|p", &obj, &path, &batch, &segment, &maximum, &ns, &token, &diagnose)) return nullptr;
     auto* m = mapping(obj); if (!m) return nullptr;
     try {
         auto holder = std::make_unique<WorkerHandle<Wal>>(obj, std::make_unique<Wal>(*m,
-            std::filesystem::u8path(path), WalSettings{batch, segment, maximum, ns}, token));
+            std::filesystem::u8path(path), WalSettings{batch, segment, maximum, ns}, token, diagnose != 0));
         auto* result = PyCapsule_New(holder.get(), wal_name, destroy_wal);
         if (result) holder.release(); return result;
     } catch (...) { translate(); return nullptr; }
