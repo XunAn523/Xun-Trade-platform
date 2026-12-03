@@ -193,6 +193,10 @@ bool Wal::step(bool force, unsigned fault) {
         std::size_t count = 0; std::uint64_t last_timestamp = 0;
         auto clock = [&]() noexcept { return diagnose_ ? monotonic_ns() : 0; };
         auto start = clock();
+        auto cpu_start = diagnose_ ? thread_cpu_ns() : 0;
+        auto begin_stage = [&]() noexcept {
+            start = clock(); cpu_start = diagnose_ ? thread_cpu_ns() : 0;
+        };
         for (; count < limit; ++count) {
             auto* e = queue.at(count);
             if (!e || e->event_seq > h.captured.value.load(acquire)) break;
@@ -203,24 +207,30 @@ bool Wal::step(bool force, unsigned fault) {
         auto now = monotonic_ns(); if (!first_pending_) first_pending_ = now;
         if (!force && count < limit && now - first_pending_ < c_.batch_ns) return false;
         auto detail = [&](unsigned stage, std::uint64_t begin) noexcept {
-            if (diagnose_) m_.trace(2).append(stage, durable + count, monotonic_ns(), begin, count);
+            if (diagnose_) {
+                auto end = monotonic_ns(); auto cpu_end = thread_cpu_ns();
+                auto cpu = cpu_start == UINT64_MAX || cpu_end == UINT64_MAX || cpu_end < cpu_start
+                    ? UINT64_MAX : cpu_end - cpu_start;
+                m_.trace(2).append(stage, durable + count, end, begin, count);
+                m_.trace(2).append(stage + 5, durable + count, end, cpu, count);
+            }
         };
         detail(wal_encode, start); // Final encoding pass only; earlier pending passes are excluded.
-        start = clock();
+        begin_stage();
         if (segment != open_segment_) { data_ = std::make_unique<ColdFile>(segment_path(segment), false); open_segment_ = segment; }
         if (fault == 1) throw std::runtime_error("injected write failure");
         data_->write((durable % c_.segment_frames) * frame_size, batch_.data(), count * frame_size);
         detail(wal_write, start);
         if (fault == 2) throw std::runtime_error("injected data flush failure");
-        start = clock();
+        begin_stage();
         data_->flush();
         detail(wal_data_flush, start);
-        start = clock();
+        begin_stage();
         ++commit_counter_; auto commit = marker(durable + count, last_timestamp);
         marker_->write((commit_counter_ % 2) * frame_size, commit.data(), commit.size());
         detail(wal_marker_write, start);
         if (fault == 3) throw std::runtime_error("injected commit flush failure");
-        start = clock();
+        begin_stage();
         marker_->flush();
         detail(wal_marker_flush, start);
         if (fault == 4) throw std::runtime_error("injected crash after flush before RAM ack");

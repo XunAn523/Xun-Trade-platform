@@ -102,12 +102,32 @@ def summarize(raw, oms):
     start, end = raw["driver"]["begin_ns"], raw["driver"]["end_ns"]
     groups = defaultdict(list)
     errors = []
+    cpu = {(seq, stage - 5): value for lane in raw["traces"]
+           for _, seq, value, _, stage, _ in lane["rows"] if 12 <= stage <= 16}
+    phases = defaultdict(dict)
+    facts, captures, acknowledgements = {}, {}, {}
     for lane in raw["traces"]:
         for finish, seq, begin, count, stage, _ in lane["rows"]:
+            if stage == 3:
+                facts[seq] = finish
+            elif stage == 4:
+                captures[seq] = finish
+            elif stage == 5:
+                acknowledgements[seq] = (finish, begin)
+            if stage in WAL_STAGES:
+                phases[seq][stage] = (begin, finish)
+                if finish < begin:
+                    errors.append("negative WAL span")
             if stage in WAL_STAGES and start <= begin <= finish <= end:
-                groups[WAL_STAGES[stage]].append({"begin_ns": begin, "end_ns": finish,
-                                                "last_seq": seq, "frames": count})
+                row = {"begin_ns": begin, "end_ns": finish, "last_seq": seq, "frames": count}
+                value = cpu.get((seq, stage))
+                if value is not None and value != 2**64 - 1:
+                    row["thread_cpu_ns"] = value
+                    row["non_cpu_ns_estimate"] = max(0, finish - begin - value)
+                groups[WAL_STAGES[stage]].append(row)
     for stage, begin, finish, cpu, before, after in oms["rows"]:
+        if finish < begin:
+            errors.append("negative OMS/snapshot span")
         if start <= begin <= finish <= end:
             groups[stage].append({"begin_ns": begin, "end_ns": finish, "thread_cpu_ns": cpu,
                                   "prefix_before": before, "prefix_after": after})
@@ -119,14 +139,33 @@ def summarize(raw, oms):
         result[stage] = {"latency": quantiles([r["end_ns"] - r["begin_ns"] for r in rows]),
                          "wall_total_seconds": sum(r["end_ns"] - r["begin_ns"] for r in rows) / 1e9,
                          "thread_cpu_seconds": (sum(r["thread_cpu_ns"] for r in rows) / 1e9
-                                                if "thread_cpu_ns" in rows[0] else None),
+                                                if all("thread_cpu_ns" in r for r in rows) else None),
                          "largest_spans": rows[:5]}
     if oms["dropped"]:
         errors.append("OMS probe overflow")
     if not set(WAL_STAGES.values()) <= result.keys() or "oms_pump" not in result:
         errors.append("missing cold stages")
+    batches = []
+    for last, (ack, first) in acknowledgements.items():
+        if first not in facts or first not in captures or 7 not in phases[last]:
+            continue
+        published, captured = facts[first], captures[first]
+        work = phases[last][7][0]
+        if not start <= published <= ack <= end:
+            continue
+        row = {"first_seq": first, "last_seq": last, "first_fact_to_ack_ns": ack - published,
+               "first_fact_to_capture_ns": captured - published,
+               "published_to_final_encode_ns": work - published,
+               "capture_to_final_encode_ns_estimate": max(0, work - captured),
+               "capture_observed_after_encode_start": work < captured,
+               "final_encode_to_ack_ns": ack - work,
+               "phase_wall_ns": {WAL_STAGES[k]: b - a for k, (a, b) in phases[last].items()}}
+        if work < published:
+            errors.append("invalid publication/encode ordering")
+        batches.append(row)
+    batches.sort(key=lambda r: r["first_fact_to_ack_ns"], reverse=True)
     # Inner snapshot stages are nested within snapshot_total; do not sum nested spans as elapsed time.
-    return {"stages": result, "errors": errors,
+    return {"stages": result, "errors": errors, "slowest_batches": batches[:10],
             "window": "only complete spans within measured traffic plus drain; boundary-crossing spans excluded"}
 
 

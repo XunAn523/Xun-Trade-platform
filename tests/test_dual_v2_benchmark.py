@@ -93,6 +93,23 @@ def test_outlier_timeline_matches_known_intervals():
     assert result["fact_to_durable"]["max_ns"] == 45
 
 
+def test_flush_cpu_pairing_and_batch_queue_decomposition():
+    traces = [{"rows": [[10, 1, 10, 1, 3, 1], [11, 1, 0, 0, 4, 0], [70, 1, 1, 0, 5, 0]]}]
+    for stage in range(7, 12):
+        begin = 20 + (stage - 7) * 10
+        traces[0]["rows"].extend([[begin + 10, 1, begin, 1, stage, 0],
+                                   [begin + 10, 1, 2, 1, stage + 5, 0]])
+    result = summarize({"driver": {"begin_ns": 1, "end_ns": 100}, "traces": traces},
+                       {"rows": [["oms_pump", 71, 90, 5, 0, 1]], "dropped": 0})
+    assert not result["errors"]
+    flush = result["stages"]["wal_data_flush"]["largest_spans"][0]
+    assert flush["thread_cpu_ns"] == 2 and flush["non_cpu_ns_estimate"] == 8
+    batch = result["slowest_batches"][0]
+    assert batch["first_fact_to_ack_ns"] == 60
+    assert batch["published_to_final_encode_ns"] == 10
+    assert batch["final_encode_to_ack_ns"] == 50
+
+
 def test_diagnostic_five_process_spans(tmp_path):
     import gzip
     import json

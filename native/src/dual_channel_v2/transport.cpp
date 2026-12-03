@@ -1,5 +1,6 @@
 #include "xuntrade/dual_channel_v2/transport.hpp"
 #include <chrono>
+#include <ctime>
 #include <new>
 #include <stdexcept>
 #ifdef _WIN32
@@ -27,6 +28,18 @@ std::size_t layout_bytes(const Settings& c) {
 std::uint64_t monotonic_ns() noexcept {
     return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count());
+}
+std::uint64_t thread_cpu_ns() noexcept {
+#ifdef _WIN32
+    FILETIME created{}, exited{}, kernel{}, user{};
+    if (!GetThreadTimes(GetCurrentThread(), &created, &exited, &kernel, &user)) return UINT64_MAX;
+    auto ticks = [](FILETIME t) { return (std::uint64_t(t.dwHighDateTime) << 32) | t.dwLowDateTime; };
+    return (ticks(kernel) + ticks(user)) * 100;
+#else
+    timespec t{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t)) return UINT64_MAX;
+    return std::uint64_t(t.tv_sec) * 1000000000ULL + std::uint64_t(t.tv_nsec);
+#endif
 }
 std::uint64_t Ring::size() const noexcept {
     // Single endpoint owns either head or tail; external monitoring is approximate.

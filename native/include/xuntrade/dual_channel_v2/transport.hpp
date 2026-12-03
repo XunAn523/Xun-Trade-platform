@@ -21,7 +21,8 @@ struct Settings {
     std::uint32_t trace_capacity{0}; // Zero disables instrumentation, including extra clock reads.
 };
 enum TraceStage : unsigned { sdk_enter = 1, sdk_exit, fact_publish, capture_commit, durable_batch, oms_apply,
-    wal_encode, wal_write, wal_data_flush, wal_marker_write, wal_marker_flush };
+    wal_encode, wal_write, wal_data_flush, wal_marker_write, wal_marker_flush,
+    wal_cpu_encode, wal_cpu_write, wal_cpu_data_flush, wal_cpu_marker_write, wal_cpu_marker_flush };
 struct TraceEntry {
     std::uint64_t timestamp{}, key{}, value{}, correlation{};
     std::uint32_t stage{}, producer{};
@@ -31,6 +32,7 @@ struct alignas(64) TraceHeader {
     std::uint64_t offset{}, capacity{};
 };
 std::uint64_t monotonic_ns() noexcept;
+std::uint64_t thread_cpu_ns() noexcept; // UINT64_MAX means unavailable; diagnostic cold workers only.
 // One append-only lane per worker. Export only after all writers have joined.
 class Trace {
     TraceHeader* h_;

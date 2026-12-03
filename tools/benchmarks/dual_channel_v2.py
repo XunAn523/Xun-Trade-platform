@@ -50,7 +50,7 @@ def analyze(driver, traces, enabled):
     reasons = Counter()
     samples = {name: [] for name in (*METRICS, "command_to_reply", "scheduled_to_reply",
                                     "scheduling_lateness", "fact_to_capture")}
-    stages = {n: {} for n in range(1, 12)}
+    stages = {n: {} for n in range(1, 17)}
     for lane in traces:
         if lane["dropped"]:
             errors.append("trace overflow")

@@ -25,14 +25,16 @@ int main() {
         check(m.header().durable.value.load() == (fault ? 0u : 1u));
         check(m.ring(retained).size() == (fault ? 1u : 0u));
         if (!fault) {
-            check(m.header().traces[2].written.value.load() == 6);
+            check(m.header().traces[2].written.value.load() == 11);
             auto trace = m.trace(2);
             for (unsigned n = 0; n < 5; ++n) {
-                const auto& row = trace.at(n);
+                const auto& row = trace.at(n * 2);
                 check(row.stage == wal_encode + n && row.key == 1 && row.correlation == 1);
                 check(row.timestamp >= row.value && row.value > 0);
+                check(trace.at(n * 2 + 1).stage == row.stage + 5);
+                check(trace.at(n * 2 + 1).timestamp == row.timestamp);
             }
-            check(trace.at(5).stage == durable_batch);
+            check(trace.at(10).stage == durable_batch);
         }
     }
     // Only this test's freshly-created unique temporary directory is removed.
