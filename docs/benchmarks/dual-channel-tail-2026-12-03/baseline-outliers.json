@@ -1,0 +1,818 @@
+{
+  "baseline_source": {
+    "commit": "0d0c8823fc2f808c0520749c29d5fab641a33ca5",
+    "dirty": false,
+    "native_inputs_sha256": {
+      "CMakeLists.txt": "93476dd93cad37b369a608d4887b7d17ee3081f0999028ffe8e92d38d9c09f0f",
+      "native/include/xuntrade/dual_channel_v2/benchmark.hpp": "ed914de679933ec345d12e8fd8b8b4d05426dfb47169577cb80e3e9097be666c",
+      "native/include/xuntrade/dual_channel_v2/owner.hpp": "4aa192615b7946aabe700ad11c7ac7dba515f9af08e7bb5dcbd00d22dd39b7ce",
+      "native/include/xuntrade/dual_channel_v2/persistence.hpp": "2b64e1bb29215646edb347a55f2fd945b47be473236a7a519acb479d8b8fca7b",
+      "native/include/xuntrade/dual_channel_v2/protocol.hpp": "4506f96ef29709b158505c6fa8146c36289eac24f93ecbf535a233def4187735",
+      "native/include/xuntrade/dual_channel_v2/transport.hpp": "6d7953a8e19133bed1c5a068ae293261084624ca9e7436b80129517d89c3cbe8",
+      "native/src/dual_channel_v2/benchmark.cpp": "76c4e33c6c9d8010797e5e871f1bb1c3a90796f3f19cf5e159774d86b0547527",
+      "native/src/dual_channel_v2/owner.cpp": "65c666486882454bcc93b7780cdb9603138af0f1f69a1bc6ea796c7f8bd00a1a",
+      "native/src/dual_channel_v2/persistence.cpp": "838d5671d02fbcae72998c1ae6c446af7e513d4bf4e07b9387bc45b470800d78",
+      "native/src/dual_channel_v2/python.cpp": "cd39789270e858a397e663d89a0c75cf6ce661a682cdac41952dad7e1eaa9ef5",
+      "native/src/dual_channel_v2/transport.cpp": "4a18086e4f1fea5732268ead420dbdc7e4265f253d584fd0032d29ae2c0bdb6f",
+      "setup.py": "a9e04182b18cf8e853dc7d5e88fe7f7b387cf859832c92b8ddab9fd73cf815eb"
+    },
+    "extension_sha256": "c27f68b42244f8757179fcffa452dbb9a2b119053d1550ae050f30c51856fcb8",
+    "extension_file": "_dual_v2.cp310-win_amd64.pyd",
+    "python": "3.10.11",
+    "cplusplus": 202002
+  },
+  "runs": [
+    {
+      "name": "r500-n1-trace1",
+      "raw_sha256": "3749a2963f14093c9f841ed8d2c9b90605ceb28627bb66b4d7493503f735f98e",
+      "outliers": {
+        "command_to_sdk": {
+          "max_ns": 988600,
+          "producer": 3,
+          "command_seq": 3579,
+          "timestamps_ns": {
+            "scheduled": 1889237993445500,
+            "attempt": 1889237993462100,
+            "intent": 1889237994450300,
+            "sdk_enter": 1889237994450700,
+            "sdk_exit": 1889237994452100,
+            "result_fact": 1889237994452400,
+            "reply": 1889237994452600,
+            "callback_enter": 1889237994453100,
+            "callback_fact": 1889237994454000,
+            "callback_seen": 1889237994454200
+          },
+          "relative_to_attempt_us": {
+            "scheduled": -16.6,
+            "attempt": 0.0,
+            "intent": 988.2,
+            "sdk_enter": 988.6,
+            "sdk_exit": 990.0,
+            "result_fact": 990.3,
+            "reply": 990.5,
+            "callback_enter": 991.0,
+            "callback_fact": 991.9,
+            "callback_seen": 992.1
+          },
+          "over_100us": 43,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "sdk_call": {
+          "max_ns": 43700,
+          "producer": 3,
+          "command_seq": 5875,
+          "timestamps_ns": {
+            "scheduled": 1889242585445500,
+            "attempt": 1889242585445500,
+            "intent": 1889242585446100,
+            "sdk_enter": 1889242585446200,
+            "sdk_exit": 1889242585489900,
+            "result_fact": 1889242585490100,
+            "reply": 1889242585490400,
+            "callback_enter": 1889242585490500,
+            "callback_fact": 1889242585491100,
+            "callback_seen": 1889242585491400
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 0.6,
+            "sdk_enter": 0.7,
+            "sdk_exit": 44.4,
+            "result_fact": 44.6,
+            "reply": 44.9,
+            "callback_enter": 45.0,
+            "callback_fact": 45.6,
+            "callback_seen": 45.9
+          },
+          "over_100us": 0,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "callback_to_strategy": {
+          "max_ns": 165100,
+          "producer": 2,
+          "command_seq": 6806,
+          "timestamps_ns": {
+            "scheduled": 1889244447445500,
+            "attempt": 1889244447566000,
+            "intent": 1889244447567500,
+            "sdk_enter": 1889244447567700,
+            "sdk_exit": 1889244447568100,
+            "result_fact": 1889244447568200,
+            "reply": 1889244447568500,
+            "callback_enter": 1889244447568600,
+            "callback_fact": 1889244447569300,
+            "callback_seen": 1889244447733700
+          },
+          "relative_to_attempt_us": {
+            "scheduled": -120.5,
+            "attempt": 0.0,
+            "intent": 1.5,
+            "sdk_enter": 1.7,
+            "sdk_exit": 2.1,
+            "result_fact": 2.2,
+            "reply": 2.5,
+            "callback_enter": 2.6,
+            "callback_fact": 3.3,
+            "callback_seen": 167.7
+          },
+          "over_100us": 1,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "fact_to_oms": {
+          "max_ns": 4401037700,
+          "fact_seq": 18115,
+          "kind": 14,
+          "producer": 2,
+          "command_seq": 6038,
+          "published_ns": 1889242911449200,
+          "captured_ns": 1889242911457500,
+          "durable_ns": 1889243323527500,
+          "oms_ns": 1889247312486900,
+          "previous_oms_ns": 1889247312436100,
+          "batch_first": 17423,
+          "batch_last": 18298,
+          "previous_batch_ack_ns": 1889243016812100
+        },
+        "fact_to_durable": {
+          "max_ns": 3084640900,
+          "fact_seq": 10946,
+          "kind": 10,
+          "producer": 1,
+          "command_seq": 3649,
+          "published_ns": 1889238133451300,
+          "captured_ns": 1889238133453300,
+          "durable_ns": 1889241218092200,
+          "oms_ns": 1889241497962500,
+          "previous_oms_ns": 1889241115236400,
+          "batch_first": 10946,
+          "batch_last": 11752,
+          "previous_batch_ack_ns": 1889238657561800
+        }
+      }
+    },
+    {
+      "name": "r500-n2-trace1",
+      "raw_sha256": "e43d30dbaf0016d71298b5a55327864c3df9fdb3b5cca3747ef3d022b33e17fc",
+      "outliers": {
+        "command_to_sdk": {
+          "max_ns": 6270400,
+          "producer": 3,
+          "command_seq": 575,
+          "timestamps_ns": {
+            "scheduled": 1889261982817300,
+            "attempt": 1889261984106000,
+            "intent": 1889261990376400,
+            "sdk_enter": 1889261990376400,
+            "sdk_exit": 1889261990376400,
+            "result_fact": 1889261990376500,
+            "reply": 1889261990377900,
+            "callback_enter": 1889261990378200,
+            "callback_fact": 1889261990381300,
+            "callback_seen": 1889261990381400
+          },
+          "relative_to_attempt_us": {
+            "scheduled": -1288.7,
+            "attempt": 0.0,
+            "intent": 6270.4,
+            "sdk_enter": 6270.4,
+            "sdk_exit": 6270.4,
+            "result_fact": 6270.5,
+            "reply": 6271.9,
+            "callback_enter": 6272.2,
+            "callback_fact": 6275.3,
+            "callback_seen": 6275.4
+          },
+          "over_100us": 61,
+          "over_1ms": 10,
+          "count": 10000
+        },
+        "sdk_call": {
+          "max_ns": 164500,
+          "producer": 3,
+          "command_seq": 1419,
+          "timestamps_ns": {
+            "scheduled": 1889263670817300,
+            "attempt": 1889263670817300,
+            "intent": 1889263670819300,
+            "sdk_enter": 1889263670819400,
+            "sdk_exit": 1889263670983900,
+            "result_fact": 1889263670984100,
+            "reply": 1889263670984600,
+            "callback_enter": 1889263670984800,
+            "callback_fact": 1889263670985300,
+            "callback_seen": 1889263670985500
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 2.0,
+            "sdk_enter": 2.1,
+            "sdk_exit": 166.6,
+            "result_fact": 166.8,
+            "reply": 167.3,
+            "callback_enter": 167.5,
+            "callback_fact": 168.0,
+            "callback_seen": 168.2
+          },
+          "over_100us": 1,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "callback_to_strategy": {
+          "max_ns": 288500,
+          "producer": 4,
+          "command_seq": 504,
+          "timestamps_ns": {
+            "scheduled": 1889261840817300,
+            "attempt": 1889261840817400,
+            "intent": 1889261840819800,
+            "sdk_enter": 1889261840820000,
+            "sdk_exit": 1889261840820500,
+            "result_fact": 1889261840820700,
+            "reply": 1889261840821000,
+            "callback_enter": 1889261840821400,
+            "callback_fact": 1889261841022800,
+            "callback_seen": 1889261841109900
+          },
+          "relative_to_attempt_us": {
+            "scheduled": -0.1,
+            "attempt": 0.0,
+            "intent": 2.4,
+            "sdk_enter": 2.6,
+            "sdk_exit": 3.1,
+            "result_fact": 3.3,
+            "reply": 3.6,
+            "callback_enter": 4.0,
+            "callback_fact": 205.4,
+            "callback_seen": 292.5
+          },
+          "over_100us": 5,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "fact_to_oms": {
+          "max_ns": 2674245900,
+          "fact_seq": 18001,
+          "kind": 14,
+          "producer": 4,
+          "command_seq": 6000,
+          "published_ns": 1889272832820200,
+          "captured_ns": 1889272832822200,
+          "durable_ns": 1889273519331700,
+          "oms_ns": 1889275507066100,
+          "previous_oms_ns": 1889273762929300,
+          "batch_first": 17681,
+          "batch_last": 18910,
+          "previous_batch_ack_ns": 1889273417576000
+        },
+        "fact_to_durable": {
+          "max_ns": 2077713400,
+          "fact_seq": 19043,
+          "kind": 10,
+          "producer": 4,
+          "command_seq": 6348,
+          "published_ns": 1889273528818600,
+          "captured_ns": 1889273528819800,
+          "durable_ns": 1889275606532000,
+          "oms_ns": 1889275646632300,
+          "previous_oms_ns": 1889275646609000,
+          "batch_first": 19043,
+          "batch_last": 21090,
+          "previous_batch_ack_ns": 1889275407900700
+        }
+      }
+    },
+    {
+      "name": "r500-n3-trace1",
+      "raw_sha256": "1b3fe52ba49ec17b32fdfd2bd450c07b2e1617943fbe0a9669e24d29e1a1c5ba",
+      "outliers": {
+        "command_to_sdk": {
+          "max_ns": 1512500,
+          "producer": 2,
+          "command_seq": 4594,
+          "timestamps_ns": {
+            "scheduled": 1889346573649300,
+            "attempt": 1889346573649300,
+            "intent": 1889346575161400,
+            "sdk_enter": 1889346575161800,
+            "sdk_exit": 1889346575163100,
+            "result_fact": 1889346575163200,
+            "reply": 1889346575163400,
+            "callback_enter": 1889346575163900,
+            "callback_fact": 1889346575164700,
+            "callback_seen": 1889346575164900
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 1512.1,
+            "sdk_enter": 1512.5,
+            "sdk_exit": 1513.8,
+            "result_fact": 1513.9,
+            "reply": 1514.1,
+            "callback_enter": 1514.6,
+            "callback_fact": 1515.4,
+            "callback_seen": 1515.6
+          },
+          "over_100us": 56,
+          "over_1ms": 3,
+          "count": 10000
+        },
+        "sdk_call": {
+          "max_ns": 177800,
+          "producer": 3,
+          "command_seq": 10039,
+          "timestamps_ns": {
+            "scheduled": 1889357463649300,
+            "attempt": 1889357463688700,
+            "intent": 1889357463783200,
+            "sdk_enter": 1889357463783400,
+            "sdk_exit": 1889357463961200,
+            "result_fact": 1889357463961500,
+            "reply": 1889357463961800,
+            "callback_enter": 1889357463962200,
+            "callback_fact": 1889357463963000,
+            "callback_seen": 1889357463963100
+          },
+          "relative_to_attempt_us": {
+            "scheduled": -39.4,
+            "attempt": 0.0,
+            "intent": 94.5,
+            "sdk_enter": 94.7,
+            "sdk_exit": 272.5,
+            "result_fact": 272.8,
+            "reply": 273.1,
+            "callback_enter": 273.5,
+            "callback_fact": 274.3,
+            "callback_seen": 274.4
+          },
+          "over_100us": 2,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "callback_to_strategy": {
+          "max_ns": 354400,
+          "producer": 4,
+          "command_seq": 9568,
+          "timestamps_ns": {
+            "scheduled": 1889356521649300,
+            "attempt": 1889356521649300,
+            "intent": 1889356521650700,
+            "sdk_enter": 1889356521650900,
+            "sdk_exit": 1889356521651600,
+            "result_fact": 1889356521651700,
+            "reply": 1889356521651900,
+            "callback_enter": 1889356521652200,
+            "callback_fact": 1889356522006300,
+            "callback_seen": 1889356522006600
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 1.4,
+            "sdk_enter": 1.6,
+            "sdk_exit": 2.3,
+            "result_fact": 2.4,
+            "reply": 2.6,
+            "callback_enter": 2.9,
+            "callback_fact": 357.0,
+            "callback_seen": 357.3
+          },
+          "over_100us": 4,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "fact_to_oms": {
+          "max_ns": 4848215200,
+          "fact_seq": 14356,
+          "kind": 14,
+          "producer": 1,
+          "command_seq": 4785,
+          "published_ns": 1889346955652400,
+          "captured_ns": 1889346955652700,
+          "durable_ns": 1889350083960000,
+          "oms_ns": 1889351803867600,
+          "previous_oms_ns": 1889351803817400,
+          "batch_first": 13033,
+          "batch_last": 15080,
+          "previous_batch_ack_ns": 1889348166467700
+        },
+        "fact_to_durable": {
+          "max_ns": 4340210900,
+          "fact_seq": 15081,
+          "kind": 11,
+          "producer": 3,
+          "command_seq": 5027,
+          "published_ns": 1889347439655600,
+          "captured_ns": 1889347439657000,
+          "durable_ns": 1889351779866500,
+          "oms_ns": 1889351880399100,
+          "previous_oms_ns": 1889351880375900,
+          "batch_first": 15081,
+          "batch_last": 16384,
+          "previous_batch_ack_ns": 1889350083960000
+        }
+      }
+    },
+    {
+      "name": "r2000-n1-trace1",
+      "raw_sha256": "f6dacd1dc4c4a823cdf13ea48f3a365749cf6642ef2394ef8fedb871e9c1fc63",
+      "outliers": {
+        "command_to_sdk": {
+          "max_ns": 912200,
+          "producer": 2,
+          "command_seq": 3806,
+          "timestamps_ns": {
+            "scheduled": 1889382180335000,
+            "attempt": 1889382180335000,
+            "intent": 1889382181246800,
+            "sdk_enter": 1889382181247200,
+            "sdk_exit": 1889382181247700,
+            "result_fact": 1889382181247900,
+            "reply": 1889382181248100,
+            "callback_enter": 1889382181248600,
+            "callback_fact": 1889382181249400,
+            "callback_seen": 1889382181249700
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 911.8,
+            "sdk_enter": 912.2,
+            "sdk_exit": 912.7,
+            "result_fact": 912.9,
+            "reply": 913.1,
+            "callback_enter": 913.6,
+            "callback_fact": 914.4,
+            "callback_seen": 914.7
+          },
+          "over_100us": 58,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "sdk_call": {
+          "max_ns": 27900,
+          "producer": 4,
+          "command_seq": 3008,
+          "timestamps_ns": {
+            "scheduled": 1889381781335000,
+            "attempt": 1889381781341200,
+            "intent": 1889381781483100,
+            "sdk_enter": 1889381781483300,
+            "sdk_exit": 1889381781511200,
+            "result_fact": 1889381781511400,
+            "reply": 1889381781511900,
+            "callback_enter": 1889381781512200,
+            "callback_fact": 1889381781512700,
+            "callback_seen": 1889381781513000
+          },
+          "relative_to_attempt_us": {
+            "scheduled": -6.2,
+            "attempt": 0.0,
+            "intent": 141.9,
+            "sdk_enter": 142.1,
+            "sdk_exit": 170.0,
+            "result_fact": 170.2,
+            "reply": 170.7,
+            "callback_enter": 171.0,
+            "callback_fact": 171.5,
+            "callback_seen": 171.8
+          },
+          "over_100us": 0,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "callback_to_strategy": {
+          "max_ns": 123400,
+          "producer": 1,
+          "command_seq": 2093,
+          "timestamps_ns": {
+            "scheduled": 1889381323835000,
+            "attempt": 1889381323835900,
+            "intent": 1889381323839100,
+            "sdk_enter": 1889381323839200,
+            "sdk_exit": 1889381323839500,
+            "result_fact": 1889381323839700,
+            "reply": 1889381323840000,
+            "callback_enter": 1889381323840200,
+            "callback_fact": 1889381323963400,
+            "callback_seen": 1889381323963600
+          },
+          "relative_to_attempt_us": {
+            "scheduled": -0.9,
+            "attempt": 0.0,
+            "intent": 3.2,
+            "sdk_enter": 3.3,
+            "sdk_exit": 3.6,
+            "result_fact": 3.8,
+            "reply": 4.1,
+            "callback_enter": 4.3,
+            "callback_fact": 127.5,
+            "callback_seen": 127.7
+          },
+          "over_100us": 2,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "fact_to_oms": {
+          "max_ns": 8689379300,
+          "fact_seq": 29164,
+          "kind": 14,
+          "producer": 1,
+          "command_seq": 9721,
+          "published_ns": 1889385137836500,
+          "captured_ns": 1889385137836800,
+          "durable_ns": 1889387971234300,
+          "oms_ns": 1889393827215800,
+          "previous_oms_ns": 1889392749738900,
+          "batch_first": 28673,
+          "batch_last": 30720,
+          "previous_batch_ack_ns": 1889387273261800
+        },
+        "fact_to_durable": {
+          "max_ns": 2914898400,
+          "fact_seq": 28673,
+          "kind": 10,
+          "producer": 2,
+          "command_seq": 9558,
+          "published_ns": 1889385056335900,
+          "captured_ns": 1889385056338000,
+          "durable_ns": 1889387971234300,
+          "oms_ns": 1889392698497300,
+          "previous_oms_ns": 1889392698474000,
+          "batch_first": 28673,
+          "batch_last": 30720,
+          "previous_batch_ack_ns": 1889387273261800
+        }
+      }
+    },
+    {
+      "name": "r2000-n2-trace1",
+      "raw_sha256": "eee92c75cfdf27fdf0f0fd2da3e944c5786545bcb26c45ee0a46442c2dc0b4cc",
+      "outliers": {
+        "command_to_sdk": {
+          "max_ns": 1159200,
+          "producer": 3,
+          "command_seq": 963,
+          "timestamps_ns": {
+            "scheduled": 1889397426254000,
+            "attempt": 1889397426317200,
+            "intent": 1889397427476300,
+            "sdk_enter": 1889397427476400,
+            "sdk_exit": 1889397427476500,
+            "result_fact": 1889397427476500,
+            "reply": 1889397427500800,
+            "callback_enter": 1889397427511500,
+            "callback_fact": 1889397427512600,
+            "callback_seen": 1889397427685800
+          },
+          "relative_to_attempt_us": {
+            "scheduled": -63.2,
+            "attempt": 0.0,
+            "intent": 1159.1,
+            "sdk_enter": 1159.2,
+            "sdk_exit": 1159.3,
+            "result_fact": 1159.3,
+            "reply": 1183.6,
+            "callback_enter": 1194.3,
+            "callback_fact": 1195.4,
+            "callback_seen": 1368.6
+          },
+          "over_100us": 54,
+          "over_1ms": 1,
+          "count": 10000
+        },
+        "sdk_call": {
+          "max_ns": 116700,
+          "producer": 2,
+          "command_seq": 7042,
+          "timestamps_ns": {
+            "scheduled": 1889400465754000,
+            "attempt": 1889400465754000,
+            "intent": 1889400465755200,
+            "sdk_enter": 1889400465755400,
+            "sdk_exit": 1889400465872100,
+            "result_fact": 1889400465872500,
+            "reply": 1889400465872800,
+            "callback_enter": 1889400465873000,
+            "callback_fact": 1889400465873500,
+            "callback_seen": 1889400465873700
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 1.2,
+            "sdk_enter": 1.4,
+            "sdk_exit": 118.1,
+            "result_fact": 118.5,
+            "reply": 118.8,
+            "callback_enter": 119.0,
+            "callback_fact": 119.5,
+            "callback_seen": 119.7
+          },
+          "over_100us": 1,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "callback_to_strategy": {
+          "max_ns": 245900,
+          "producer": 2,
+          "command_seq": 6546,
+          "timestamps_ns": {
+            "scheduled": 1889400217754000,
+            "attempt": 1889400217754000,
+            "intent": 1889400217755000,
+            "sdk_enter": 1889400217755100,
+            "sdk_exit": 1889400217755200,
+            "result_fact": 1889400217755200,
+            "reply": 1889400217755400,
+            "callback_enter": 1889400217755900,
+            "callback_fact": 1889400217756200,
+            "callback_seen": 1889400218001800
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 1.0,
+            "sdk_enter": 1.1,
+            "sdk_exit": 1.2,
+            "result_fact": 1.2,
+            "reply": 1.4,
+            "callback_enter": 1.9,
+            "callback_fact": 2.2,
+            "callback_seen": 247.8
+          },
+          "over_100us": 9,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "fact_to_oms": {
+          "max_ns": 996952800,
+          "fact_seq": 29500,
+          "kind": 14,
+          "producer": 1,
+          "command_seq": 9833,
+          "published_ns": 1889401861256100,
+          "captured_ns": 1889401861259600,
+          "durable_ns": 1889401875668800,
+          "oms_ns": 1889402858208900,
+          "previous_oms_ns": 1889402721834900,
+          "batch_first": 29490,
+          "batch_last": 29575,
+          "previous_batch_ack_ns": 1889401860842900
+        },
+        "fact_to_durable": {
+          "max_ns": 31636500,
+          "fact_seq": 26054,
+          "kind": 10,
+          "producer": 1,
+          "command_seq": 8685,
+          "published_ns": 1889401287255000,
+          "captured_ns": 1889401287256900,
+          "durable_ns": 1889401318891500,
+          "oms_ns": 1889402240849700,
+          "previous_oms_ns": 1889402240822300,
+          "batch_first": 26054,
+          "batch_last": 26236,
+          "previous_batch_ack_ns": 1889401300552800
+        }
+      }
+    },
+    {
+      "name": "r2000-n3-trace1",
+      "raw_sha256": "7a3adeb8ae31518b803dbd2d3a2b359b16b828f5c263f649c6bb4f49bc1959ef",
+      "outliers": {
+        "command_to_sdk": {
+          "max_ns": 703800,
+          "producer": 1,
+          "command_seq": 8837,
+          "timestamps_ns": {
+            "scheduled": 1889447818076000,
+            "attempt": 1889447818076000,
+            "intent": 1889447818779600,
+            "sdk_enter": 1889447818779800,
+            "sdk_exit": 1889447818780800,
+            "result_fact": 1889447818780900,
+            "reply": 1889447818781100,
+            "callback_enter": 1889447818781400,
+            "callback_fact": 1889447818782900,
+            "callback_seen": 1889447818783200
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 703.6,
+            "sdk_enter": 703.8,
+            "sdk_exit": 704.8,
+            "result_fact": 704.9,
+            "reply": 705.1,
+            "callback_enter": 705.4,
+            "callback_fact": 706.9,
+            "callback_seen": 707.2
+          },
+          "over_100us": 33,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "sdk_call": {
+          "max_ns": 257500,
+          "producer": 3,
+          "command_seq": 9955,
+          "timestamps_ns": {
+            "scheduled": 1889448377076000,
+            "attempt": 1889448377076000,
+            "intent": 1889448377494400,
+            "sdk_enter": 1889448377494600,
+            "sdk_exit": 1889448377752100,
+            "result_fact": 1889448377752400,
+            "reply": 1889448377752800,
+            "callback_enter": 1889448377752900,
+            "callback_fact": 1889448377754400,
+            "callback_seen": 1889448377792100
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 418.4,
+            "sdk_enter": 418.6,
+            "sdk_exit": 676.1,
+            "result_fact": 676.4,
+            "reply": 676.8,
+            "callback_enter": 676.9,
+            "callback_fact": 678.4,
+            "callback_seen": 716.1
+          },
+          "over_100us": 1,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "callback_to_strategy": {
+          "max_ns": 218600,
+          "producer": 1,
+          "command_seq": 4713,
+          "timestamps_ns": {
+            "scheduled": 1889445756076000,
+            "attempt": 1889445756076000,
+            "intent": 1889445756076700,
+            "sdk_enter": 1889445756076700,
+            "sdk_exit": 1889445756076800,
+            "result_fact": 1889445756076900,
+            "reply": 1889445756077000,
+            "callback_enter": 1889445756077200,
+            "callback_fact": 1889445756295500,
+            "callback_seen": 1889445756295800
+          },
+          "relative_to_attempt_us": {
+            "scheduled": 0.0,
+            "attempt": 0.0,
+            "intent": 0.7,
+            "sdk_enter": 0.7,
+            "sdk_exit": 0.8,
+            "result_fact": 0.9,
+            "reply": 1.0,
+            "callback_enter": 1.2,
+            "callback_fact": 219.5,
+            "callback_seen": 219.8
+          },
+          "over_100us": 4,
+          "over_1ms": 0,
+          "count": 10000
+        },
+        "fact_to_oms": {
+          "max_ns": 8665561000,
+          "fact_seq": 29620,
+          "kind": 14,
+          "producer": 1,
+          "command_seq": 9873,
+          "published_ns": 1889448336078500,
+          "captured_ns": 1889448336079100,
+          "durable_ns": 1889451094207800,
+          "oms_ns": 1889457001639500,
+          "previous_oms_ns": 1889457001598500,
+          "batch_first": 28673,
+          "batch_last": 30720,
+          "previous_batch_ack_ns": 1889451018462100
+        },
+        "fact_to_durable": {
+          "max_ns": 3643030900,
+          "fact_seq": 22529,
+          "kind": 10,
+          "producer": 2,
+          "command_seq": 7510,
+          "published_ns": 1889447154576800,
+          "captured_ns": 1889447154577200,
+          "durable_ns": 1889450797607700,
+          "oms_ns": 1889452974079000,
+          "previous_oms_ns": 1889452974056000,
+          "batch_first": 22529,
+          "batch_last": 24576,
+          "previous_batch_ack_ns": 1889449546256000
+        }
+      }
+    }
+  ]
+}
