@@ -111,6 +111,16 @@ OMS 实时副本缺口不固定 RAM；从自身连续水位经 WAL 补读，按�
 | D01 | `8080b8a` | IPC 原子依赖、共享 RAM、SPSC/MPSC |
 | D02 | `d1a8b3e` | 原生 EMS、幂等/额度/撤单/回报 |
 | D03 | `04a3f2e` | RAM 采集、独立 WAL、水位与故障矩阵 |
-| D04 | `f3201dd`，以及后续回报校验修正提交 | 异步 OMS、补读、四进程组合与发行包验证 |
+| D04 | `f3201dd`；校验补强 `d2c3d96` | 异步 OMS、补读、四进程组合与发行包验证 |
 
-D00–D03 的远端 workflow 已观察为成功；D04 提交后继续核对两平台和消毒器结果。
+D00–D04 各阶段实现提交均已推送并通过远端 workflow。
+最终实现 `d2c3d965828255bc36a5fe5b52be8e3d8009b71b` 的[CI #47](https://github.com/XunAn523/Xun-Trade-platform/actions/runs/47032529406)已成功：
+Windows/Linux 业务回归、原生构建/CTest、ASan/UBSan、TSan、sdist→wheel 隔离安装及静态检查全部通过。
+最终新增用例在本地与 Linux 各 **59 passed / 0 skipped**，Windows 对应清单及全部26个作业步骤成功。
+原生线程压力测试包含同一虚拟地址上的20,000条SPSC、40,000条MPSC，以便TSan实际观察双方访问；不同地址映射和跨进程验收另行覆盖。
+
+[结构化验收结果](benchmarks/dual-channel-D00-D04-2026-12-03.json)记录每阶段 commit、CI链接、报告哈希、用例统计和演示水位。
+本地开发期间报告保留 dirty 标记，不冒充正式提交结果；最终 Linux/消毒器 artifact 为 clean `d2c3d96`，Windows 以完成的作业步骤记录核验。
+公开 artifact 镜像尚未暴露最终 Windows 压缩包不影响其已成功的 CI 结论，未将旧提交的报告替代为新提交证据。
+
+交付结论：**D00–D04 代码与离线功能预验收完成；新组合默认关闭。D05–D07 未实施，本次不认定真实券商、目标机性能或整机掉电验收通过。**

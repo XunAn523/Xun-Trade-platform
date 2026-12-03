@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "scope": "D00-D04 implementation and offline acceptance",
+  "implementation_commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+  "branch": "main",
+  "cxx_standard": 202002,
+  "ci_run": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/47032529406",
+  "ci_status": "success",
+  "stages": [
+    {
+      "stage": "D00",
+      "commit": "c31e0d782628b966fbaae7ac205abb5eef47f341",
+      "run": 47024340119
+    },
+    {
+      "stage": "D01",
+      "commit": "8080b8a3cf2b39e215409e718588b6f993ccb946",
+      "run": 47026394897
+    },
+    {
+      "stage": "D02",
+      "commit": "d1a8b3ebf533460ca39f7622d4513e282fb2252e",
+      "run": 47027442557
+    },
+    {
+      "stage": "D03",
+      "commit": "04a3f2ed9f901ac53f0e11520119f9230658affc",
+      "run": 47028759042
+    },
+    {
+      "stage": "D04",
+      "commit": "f3201dd5b8819ade59f6a12e09703edd50f5acd5",
+      "run": 47031776213
+    },
+    {
+      "stage": "D04 callback validation follow-up",
+      "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+      "run": 47032529406
+    }
+  ],
+  "local": {
+    "counts": {
+      "passed": 59
+    },
+    "skips": [],
+    "native_ctest_passed": 8,
+    "precommit_source": {
+      "commit": "f3201dd5b8819ade59f6a12e09703edd50f5acd5",
+      "working_tree_dirty": true,
+      "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+      "test_manifest_sha256": "fe46b9540935d14e50c251dfdf07e8e951f8d5f66396f3dd7e710d59d7a0e550"
+    }
+  },
+  "ci_artifact_reports": [
+    {
+      "name": "acceptance-ubuntu-latest",
+      "sha256": "8ea0d22e539302baabaccfa030e09873a7ce388b14069d278a56a692946339a8",
+      "reports": {
+        "build/acceptance/dual_channel_v2/summary.json": {
+          "status": "passed",
+          "source": {
+            "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+            "working_tree_dirty": false,
+            "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+            "test_manifest_sha256": "ae6ad84373f9849630bc2164b836c34970e1259087ebef55083fbd22c101c1a6"
+          },
+          "counts": {
+            "passed": 59
+          }
+        },
+        "build/acceptance/hybrid_journal/summary.json": {
+          "status": "passed",
+          "source": {
+            "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+            "working_tree_dirty": false,
+            "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+            "test_manifest_sha256": "ae6ad84373f9849630bc2164b836c34970e1259087ebef55083fbd22c101c1a6"
+          },
+          "counts": {
+            "passed": 180,
+            "skipped": 4
+          }
+        },
+        "build/acceptance/hybrid_release/summary.json": {
+          "status": "passed",
+          "source": {
+            "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+            "working_tree_dirty": false,
+            "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+            "test_manifest_sha256": "ae6ad84373f9849630bc2164b836c34970e1259087ebef55083fbd22c101c1a6"
+          },
+          "counts": {
+            "passed": 90
+          }
+        },
+        "build/acceptance/hybrid_shards/summary.json": {
+          "status": "passed",
+          "source": {
+            "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+            "working_tree_dirty": false,
+            "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+            "test_manifest_sha256": "ae6ad84373f9849630bc2164b836c34970e1259087ebef55083fbd22c101c1a6"
+          },
+          "counts": {
+            "passed": 136,
+            "skipped": 6
+          }
+        },
+        "build/acceptance/native_core/summary.json": {
+          "status": "passed",
+          "source": {
+            "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+            "working_tree_dirty": false,
+            "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+            "test_manifest_sha256": "ae6ad84373f9849630bc2164b836c34970e1259087ebef55083fbd22c101c1a6"
+          },
+          "counts": {
+            "passed": 312,
+            "skipped": 4
+          }
+        },
+        "build/acceptance/python_reference/summary.json": {
+          "status": "passed",
+          "source": {
+            "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+            "working_tree_dirty": false,
+            "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+            "test_manifest_sha256": "ae6ad84373f9849630bc2164b836c34970e1259087ebef55083fbd22c101c1a6"
+          },
+          "counts": {
+            "passed": 54,
+            "skipped": 2
+          }
+        },
+        "build/acceptance/wheel/wheel-report.json": {
+          "status": "passed",
+          "source": {
+            "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+            "working_tree_dirty": false,
+            "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+            "test_manifest_sha256": "ae6ad84373f9849630bc2164b836c34970e1259087ebef55083fbd22c101c1a6"
+          },
+          "wheel_sha256": "727fbfb9c22fc88692fd2760815332d76a9a932d37b02239b08fc6b05777bc83",
+          "sdist_sha256": "8e1d313311603e946c4ab3ee87c65dec495dbb65607d02420b6fdb2d1f8ea852",
+          "build_input": "verified sdist, not the source checkout",
+          "vendored_license_verified": true
+        }
+      }
+    },
+    {
+      "name": "sanitizer-address",
+      "sha256": "0100a6ef2a4faf5e565e4c9332a9146641c7f5bbeafff82d133c233bac65f928",
+      "reports": {
+        "sanitizer-address/summary.json": {
+          "status": "passed",
+          "source": {
+            "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+            "working_tree_dirty": false,
+            "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+            "test_manifest_sha256": "ae6ad84373f9849630bc2164b836c34970e1259087ebef55083fbd22c101c1a6"
+          }
+        }
+      }
+    },
+    {
+      "name": "sanitizer-thread",
+      "sha256": "078f68d63e397627dc91917add51848039bbc40026271735fb5eb5cc51e0c2c7",
+      "reports": {
+        "sanitizer-thread/summary.json": {
+          "status": "passed",
+          "source": {
+            "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+            "working_tree_dirty": false,
+            "lock_sha256": "cfcb817c5ad126ab63b0125cd9c18faa28ca728aef099eeef749664f61b5d7a2",
+            "test_manifest_sha256": "ae6ad84373f9849630bc2164b836c34970e1259087ebef55083fbd22c101c1a6"
+          }
+        }
+      }
+    }
+  ],
+  "windows_ci_job": {
+    "url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/47032529406/job/144000630782",
+    "commit": "d2c3d965828255bc36a5fe5b52be8e3d8009b71b",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run python -m pip install uv==0.13.9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv sync --locked --extra ci --python 3.10",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release -DXUNTRADE_BUILD_PYTHON=ON -DPython3_FIND_STRATEGY=LOCATION",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci cmake --build build/cmake --config Release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci ctest --test-dir build/cmake -C Release --output-on-failure",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m xuntrade_omsems self-check --require-native",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite native_core --output-dir build/acceptance/native_core",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite dual_channel_v2 --output-dir build/acceptance/dual_channel_v2",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite python_reference --output-dir build/acceptance/python_reference",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_journal --output-dir build/acceptance/hybrid_journal",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_shards --output-dir build/acceptance/hybrid_shards",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_release --output-dir build/acceptance/hybrid_release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --catalog build/acceptance/test-catalog.json",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.wheel_smoke --output-dir build/acceptance/wheel",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m ruff check .",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python tools/quality/check_tradecore_boundary.py",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python tools/quality/check_type_ignore_reasons.py",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python tools/quality/check_sensitive_content.py",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python tools/quality/check_native_dependencies.py",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "artifact_note": "Final Windows verification uses the completed job and all 26 successful steps; public nightly artifact mirror had not exposed that archive at collection time.",
+  "offline_demo": {
+    "bytes": 1185728,
+    "locked": false,
+    "published_seq": 25,
+    "captured_seq": 25,
+    "durable_seq": 25,
+    "oms_applied_seq": 25,
+    "fault": 0,
+    "sdk_calls": 12,
+    "held": 1200,
+    "ready": 0,
+    "oms_gap": 0,
+    "congested": 0,
+    "spent": 0,
+    "reply_gap": 0,
+    "stop": 15,
+    "pause": 0,
+    "sdk_profile": "offline_test_only",
+    "unexecuted_on_close": [],
+    "workers": {
+      "wal": {
+        "exitcode": 0
+      },
+      "capture": {
+        "exitcode": 0
+      },
+      "owner": {
+        "exitcode": 0
+      },
+      "oms": {
+        "exitcode": 0
+      }
+    }
+  },
+  "contracts": {
+    "v2_default_enabled": false,
+    "sdk_profile": "offline_test_only",
+    "async_durability": "RAM acceptance is not SSD durability",
+    "strict_locked_target_qualified": false,
+    "production_latency_qualified": false,
+    "real_sdk_qualified": false,
+    "power_loss_qualified": false,
+    "deferred_by_user": [
+      "D05",
+      "D06",
+      "D07"
+    ]
+  }
+}
