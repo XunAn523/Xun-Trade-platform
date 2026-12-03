@@ -216,6 +216,9 @@ bool Wal::step(bool force, unsigned fault) {
 }
 void Wal::run() {
     while (!(m_.header().stop.value.load(acquire) & 4)) {
+        if (m_.header().pause.value.load(acquire) & 4) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1)); continue;
+        }
         if (!step()) std::this_thread::sleep_for(std::chrono::microseconds(50));
     }
     while (step(true)) {}

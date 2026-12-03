@@ -36,7 +36,7 @@ def submit(t, native, event, ring=0):
 
 def callback(t, native, result, seq, cumulative, status):
     e = replace(result, kind=Kind.CALLBACK, sdk_seq=seq, sdk_source=0,
-                cumulative=cumulative, status=status)
+                cumulative=cumulative, status=status, executed_value=cumulative * result.price)
     assert t.push(13, e)
     _dual_v2.owner_step(native)
     return e
@@ -125,3 +125,32 @@ def test_owner_exclusive_and_restart_forbidden(owner):
     t, _, _ = owner
     with pytest.raises(RuntimeError):
         _dual_v2.offline_owner(t.handle, 456, 11)
+
+
+@pytest.mark.parametrize("outcome,held,fault", [(12, 0, 0), (13, 1000, 1)])
+def test_rejected_or_unknown_sdk_outcome_retains_correct_exposure(outcome, held, fault):
+    cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=16,
+                 retained_capacity=64, emergency_slots=2, max_orders=16, lock_pages=False)
+    t = Transport(uuid4().hex, cfg, create=True)
+    native = _dual_v2.offline_owner(t.handle, 1, outcome)
+    assert t.push(12, Event(Kind.GRANT, 1, 1, 1, grant_seq=1, grant_id=1, quota=10000,
+                            lease_ns=time.monotonic_ns() + 60_000_000_000))
+    result = submit(t, native, new())
+    assert result.kind == outcome
+    assert (t.info()["held"], t.info()["fault"]) == (held, fault)
+    assert t.info()["sdk_calls"] == 1
+
+
+def test_slow_reply_lane_does_not_block_other_producer_or_callback(owner):
+    t, native, _ = owner
+    for _ in range(64):
+        assert t.push(8, Event(Kind.SDK_ACCEPTED, 1, 1, 1))
+    assert t.push(0, new())
+    assert t.push(1, new(producer=2))
+    _dual_v2.owner_step(native)
+    result = t.take(9)
+    assert result.kind == Kind.SDK_ACCEPTED and t.info()["sdk_calls"] == 1
+    assert t.push(13, replace(result, kind=Kind.CALLBACK, sdk_seq=1, status=1))
+    _dual_v2.owner_step(native)
+    assert t.take(9).kind == Kind.CALLBACK
+    assert t.info()["published_seq"] == 4

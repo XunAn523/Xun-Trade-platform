@@ -29,6 +29,9 @@ struct Event {
     std::array<char, 64> native_id{};
     std::array<char, 96> reason{};
     std::uint64_t sdk_source{}, reference_producer{};
+    std::int64_t executed_value{}, fees{};
+    std::array<char, 64> trade_id{};
+    std::int64_t vendor_code{};
 };
 static_assert(std::is_trivially_copyable_v<Event>);
 inline std::uint32_t crc32(const Frame& b) noexcept {
@@ -64,13 +67,17 @@ inline Frame encode(const Event& e) noexcept {
     std::memcpy(b.data() + 208, e.native_id.data(), e.native_id.size());
     std::memcpy(b.data() + 272, e.reason.data(), e.reason.size());
     put(b, 368, e.sdk_source); put(b, 376, e.reference_producer);
+    put(b, 384, std::bit_cast<std::uint64_t>(e.executed_value));
+    put(b, 392, std::bit_cast<std::uint64_t>(e.fees));
+    std::memcpy(b.data() + 400, e.trade_id.data(), e.trade_id.size());
+    put(b, 464, std::bit_cast<std::uint64_t>(e.vendor_code));
     put(b, 508, crc32(b), 4);
     return b;
 }
 inline bool decode(const Frame& b, Event& e) noexcept {
     if (std::memcmp(b.data(), "XTDCV2\0", 8) || get(b, 8, 4) != 2 ||
         get(b, 12, 4) != frame_size || get(b, 508, 4) != crc32(b) || !valid_kind(get(b, 16, 4))) return false;
-    for (std::size_t i = 384; i < 508; ++i) if (b[i]) return false;
+    for (std::size_t i = 472; i < 508; ++i) if (b[i]) return false;
     e = {};
     e.kind = static_cast<Kind>(get(b, 16, 4));
     e.flags = static_cast<std::uint32_t>(get(b, 20, 4));
@@ -86,6 +93,16 @@ inline bool decode(const Frame& b, Event& e) noexcept {
     std::memcpy(e.native_id.data(), b.data() + 208, e.native_id.size());
     std::memcpy(e.reason.data(), b.data() + 272, e.reason.size());
     e.sdk_source = get(b, 368); e.reference_producer = get(b, 376);
+    e.executed_value = std::bit_cast<std::int64_t>(get(b, 384));
+    e.fees = std::bit_cast<std::int64_t>(get(b, 392));
+    std::memcpy(e.trade_id.data(), b.data() + 400, e.trade_id.size());
+    e.vendor_code = std::bit_cast<std::int64_t>(get(b, 464));
+    auto text_valid = [](const auto& text) {
+        bool zero = false;
+        for (char c : text) { if (!c) zero = true; else if (zero) return false; }
+        return true;
+    };
+    if (!text_valid(e.symbol) || !text_valid(e.native_id) || !text_valid(e.reason) || !text_valid(e.trade_id)) return false;
     return e.account && e.generation && e.epoch;
 }
 }

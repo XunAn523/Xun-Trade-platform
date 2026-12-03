@@ -2,24 +2,30 @@
 #include "transport.hpp"
 
 namespace xuntrade::v2 {
+struct SdkResult {
+    Kind kind{Kind::unknown};
+    std::array<char, 64> native_id{};
+    std::int64_t vendor_code{};
+    std::array<char, 96> reason{};
+};
 // Implemented by a native adapter in D05. All methods must be noexcept; no Python API.
 class Sdk {
 public:
     virtual ~Sdk() = default;
-    virtual Kind send(const Event& command, std::array<char, 64>& native_id) noexcept = 0;
-    virtual Kind cancel(const Event& command, const std::array<char, 64>& native_id) noexcept = 0;
+    virtual SdkResult send(const Event& command) noexcept = 0;
+    virtual SdkResult cancel(const Event& command, const std::array<char, 64>& native_id) noexcept = 0;
 };
 // Explicit offline fixture, never selected as a production broker adapter.
 class OfflineSdk final : public Sdk {
     Kind outcome_;
 public:
     explicit OfflineSdk(Kind outcome = Kind::sdk_accepted) : outcome_(outcome) {}
-    Kind send(const Event&, std::array<char, 64>&) noexcept override;
-    Kind cancel(const Event&, const std::array<char, 64>&) noexcept override { return outcome_; }
+    SdkResult send(const Event&) noexcept override;
+    SdkResult cancel(const Event&, const std::array<char, 64>& id) noexcept override { return {outcome_, id}; }
 };
 struct Record {
     Event command{}, reply{};
-    std::int64_t remaining{}, cumulative{};
+    std::int64_t remaining{}, cumulative{}, executed_value{}, fees{};
     std::uint32_t terminal_status{};
     bool occupied{}, terminal{};
 };

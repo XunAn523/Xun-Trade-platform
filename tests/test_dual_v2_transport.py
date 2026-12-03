@@ -60,7 +60,8 @@ def test_mapping_addresses_capacity_and_claim():
 
 def test_python_native_wire_agreement():
     e = Event(Kind.INTENT, 1, 2, 3, price=-(2**63), quota=2**63 - 1,
-              symbol=b"600000", reason=b"check", timestamp_ns=time.monotonic_ns())
+              symbol=b"600000", reason=b"check", timestamp_ns=time.monotonic_ns(),
+              executed_value=999, fees=3, trade_id=b"fill", vendor_code=-42)
     assert _dual_v2.roundtrip(e.encode()) == e.encode()
 
 

@@ -69,12 +69,18 @@ class Event:
     reason: bytes = b""
     sdk_source: int = 0
     reference_producer: int = 0
+    executed_value: int = 0
+    fees: int = 0
+    trade_id: bytes = b""
+    vendor_code: int = 0
 
     def encode(self) -> bytes:
+        if type(self.kind) not in (int, Kind):
+            raise ValueError("kind must be an integer or Kind")
         Kind(self.kind)
         for f in fields(self):
             value = getattr(self, f.name)
-            if f.name not in ("kind", "symbol", "native_id", "reason") and type(value) is not int:
+            if f.name not in ("kind", "symbol", "native_id", "reason", "trade_id") and type(value) is not int:
                 raise ValueError(f"{f.name} must be a builtin integer")
         if min(self.account, self.generation, self.epoch) <= 0:
             raise ValueError("account/generation/epoch must be positive")
@@ -82,12 +88,15 @@ class Event:
         struct.pack_into("<8s6I", b, 0, MAGIC, 2, FRAME_SIZE, self.kind,
                          self.flags, self.side, self.status)
         struct.pack_into("<13Q5q", b, 32, *(getattr(self, n) for n in (*_U64, *_I64)))
-        for name, at, size in (("symbol", 176, 32), ("native_id", 208, 64), ("reason", 272, 96)):
+        for name, at, size in (("symbol", 176, 32), ("native_id", 208, 64),
+                               ("reason", 272, 96), ("trade_id", 400, 64)):
             value = getattr(self, name)
             if type(value) is not bytes or len(value) > size or b"\0" in value:
                 raise ValueError(f"{name} must be bounded bytes without NUL")
             b[at:at + len(value)] = value
         struct.pack_into("<2Q", b, 368, self.sdk_source, self.reference_producer)
+        struct.pack_into("<2q", b, 384, self.executed_value, self.fees)
+        struct.pack_into("<q", b, 464, self.vendor_code)
         struct.pack_into("<I", b, 508, zlib.crc32(b[:508]))
         return bytes(b)
 
@@ -96,7 +105,7 @@ class Event:
         if type(data) is not bytes or len(data) != FRAME_SIZE:
             raise ValueError("v2 requires exactly 512 immutable bytes")
         magic, version, size, kind, flags, side, status = struct.unpack_from("<8s6I", data)
-        if (magic, version, size) != (MAGIC, 2, FRAME_SIZE) or any(data[384:508]):
+        if (magic, version, size) != (MAGIC, 2, FRAME_SIZE) or any(data[472:508]):
             raise ValueError("unsupported v2 header/reserved bytes")
         if zlib.crc32(data[:508]) != struct.unpack_from("<I", data, 508)[0]:
             raise ValueError("v2 CRC mismatch")
@@ -105,7 +114,10 @@ class Event:
                      symbol=data[176:208].rstrip(b"\0"), native_id=data[208:272].rstrip(b"\0"),
                      reason=data[272:368].rstrip(b"\0"),
                      sdk_source=struct.unpack_from("<Q", data, 368)[0],
-                     reference_producer=struct.unpack_from("<Q", data, 376)[0])
+                     reference_producer=struct.unpack_from("<Q", data, 376)[0],
+                     executed_value=struct.unpack_from("<q", data, 384)[0],
+                     fees=struct.unpack_from("<q", data, 392)[0], trade_id=data[400:464].rstrip(b"\0"),
+                     vendor_code=struct.unpack_from("<q", data, 464)[0])
         if result.encode() != data:
             raise ValueError("noncanonical v2 frame")
         return result

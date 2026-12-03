@@ -17,6 +17,13 @@ void* operator new[](std::size_t n) { return ::operator new(n); }
 void operator delete[](void* p) noexcept { ::operator delete(p); }
 void operator delete[](void* p, std::size_t) noexcept { ::operator delete(p); }
 void check(bool b) { if (!b) throw std::runtime_error("native EMS invariant"); }
+struct SlowSdk : Sdk {
+    SdkResult send(const Event&) noexcept override {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        SdkResult result; result.kind = Kind::sdk_accepted; result.native_id[0] = 'S'; return result;
+    }
+    SdkResult cancel(const Event& e, const std::array<char, 64>&) noexcept override { return send(e); }
+};
 int main() {
     Settings c; c.max_orders = 256; c.retained_capacity = 1024;
     Mapping m("owner_" + std::to_string(monotonic_ns()), true, c, false);
@@ -32,9 +39,29 @@ int main() {
         check(m.ring(replies).front()->kind == Kind::sdk_accepted); m.ring(replies).pop();
         while (m.ring(facts).front()) m.ring(facts).pop();
     }
+    order.command_seq = 1;
+    Event callback = order; callback.kind = Kind::callback; callback.native_id = sdk.send(order).native_id;
+    callback.sdk_seq = 1; callback.cumulative = 1; callback.executed_value = 10; callback.status = 3;
+    check(m.ring(callbacks).push_multi(callback)); owner.step(monotonic_ns());
+    check(m.ring(callbacks).push_multi(callback)); owner.step(monotonic_ns());
+    check(m.ring(replies).front()->kind == Kind::callback); m.ring(replies).pop();
+    check(m.ring(commands).push(order)); owner.step(monotonic_ns());
+    check(m.ring(replies).front()->kind == Kind::sdk_accepted); m.ring(replies).pop();
+    Event cancel = order; cancel.kind = Kind::cancel; cancel.command_seq = 101;
+    cancel.reference_producer = 1; cancel.reference_seq = 2;
+    check(m.ring(cancels).push(cancel)); owner.step(monotonic_ns());
     measure = false;
-    check(allocations == 0); check(m.header().sdk_calls.value.load() == 100);
+    check(allocations == 0); check(m.header().sdk_calls.value.load() == 101);
     check(m.header().durable.value.load() == 0); // No writer/capture exists.
-    check(m.header().held.value.load() == 1000);
-    check(m.header().published.value.load() == 201);
+    check(m.header().held.value.load() == 990); check(m.header().spent.value.load() == 10);
+    check(m.header().published.value.load() == 204);
+    Mapping slow_map("slow_" + std::to_string(monotonic_ns()), true, c, false);
+    SlowSdk slow_sdk; Owner slow_owner(slow_map, slow_sdk, 456);
+    check(slow_map.ring(controls).push(grant));
+    check(slow_map.ring(commands).push(order));
+    order.producer = 2; order.deadline_ns = monotonic_ns() + 1000000;
+    check(slow_map.ring(commands + 1).push(order));
+    slow_owner.step(monotonic_ns());
+    check(slow_map.header().sdk_calls.value.load() == 1);
+    check(slow_map.ring(replies + 1).front()->kind == Kind::refused);
 }

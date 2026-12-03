@@ -80,7 +80,7 @@ PyObject* take(PyObject*, PyObject* args) {
 PyObject* info(PyObject*, PyObject* obj) {
     auto* m = mapping(obj); if (!m) return nullptr;
     auto& h = m->header();
-    return Py_BuildValue("{s:K,s:K,s:O,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K}",
+    return Py_BuildValue("{s:K,s:K,s:O,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K}",
         "address", static_cast<unsigned long long>(m->address()),
         "bytes", static_cast<unsigned long long>(m->bytes()), "locked", m->locked() ? Py_True : Py_False,
         "published_seq", h.published.value.load(acquire), "captured_seq", h.captured.value.load(acquire),
@@ -88,7 +88,8 @@ PyObject* info(PyObject*, PyObject* obj) {
         "fault", h.fault.value.load(acquire), "sdk_calls", h.sdk_calls.value.load(acquire),
         "held", h.held.value.load(acquire), "ready", h.ready.value.load(acquire),
         "oms_gap", h.oms_gap.value.load(acquire), "congested", h.congested.value.load(acquire),
-        "spent", h.spent.value.load(acquire), "reply_gap", h.reply_gap.value.load(acquire));
+        "spent", h.spent.value.load(acquire), "reply_gap", h.reply_gap.value.load(acquire),
+        "stop", h.stop.value.load(acquire), "pause", h.pause.value.load(acquire));
 }
 PyObject* claim(PyObject*, PyObject* args) {
     PyObject* obj; unsigned role; unsigned long long token;
@@ -203,6 +204,50 @@ PyObject* run_wal(PyObject*, PyObject* obj) {
     try { { AllowThreads unlocked; holder->worker->run(); } Py_RETURN_NONE; }
     catch (...) { translate(); return nullptr; }
 }
+PyObject* pause_workers(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long mask; int value;
+    if (!PyArg_ParseTuple(args, "OKp", &obj, &mask, &value)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    if (mask & ~12ULL) { PyErr_SetString(PyExc_ValueError, "only cold WAL/OMS may be paused"); return nullptr; }
+    if (value) m->header().pause.value.fetch_or(mask, release);
+    else m->header().pause.value.fetch_and(~mask, release);
+    Py_RETURN_NONE;
+}
+PyObject* oms_begin(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long token;
+    if (!PyArg_ParseTuple(args, "OK", &obj, &token)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    try {
+        m->claim(3, token);
+        m->header().oms_applied.value.store(0, release);
+        m->header().stop.value.fetch_and(~8ULL, release);
+        m->header().ready.value.fetch_or(8, release);
+        Py_RETURN_NONE;
+    } catch (...) { translate(); return nullptr; }
+}
+PyObject* oms_mark(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long token, seq;
+    if (!PyArg_ParseTuple(args, "OKK", &obj, &token, &seq)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    auto& h = m->header();
+    if (h.owners[3].value.load(acquire) != token || !token || seq < h.oms_applied.value.load(acquire) || seq > h.captured.value.load(acquire)) {
+        PyErr_SetString(PyExc_ValueError, "invalid OMS prefix/owner"); return nullptr;
+    }
+    h.oms_applied.value.store(seq, release); Py_RETURN_NONE;
+}
+PyObject* oms_end(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long token;
+    if (!PyArg_ParseTuple(args, "OK", &obj, &token)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    if (m->header().owners[3].value.load(acquire) == token) {
+        m->header().ready.value.fetch_and(~8ULL, release); m->unclaim(3, token);
+    }
+    Py_RETURN_NONE;
+}
+PyObject* integrity_fault(PyObject*, PyObject* obj) {
+    auto* m = mapping(obj); if (!m) return nullptr;
+    m->header().fault.value.fetch_or(integrity, release); Py_RETURN_NONE;
+}
 PyMethodDef methods[] = {
     {"open", open_mapping, METH_VARARGS, nullptr}, {"roundtrip", roundtrip, METH_O, nullptr},
     {"push", push, METH_VARARGS, nullptr}, {"take", take, METH_VARARGS, nullptr},
@@ -213,6 +258,9 @@ PyMethodDef methods[] = {
     {"capture", create_capture, METH_VARARGS, nullptr}, {"capture_step", step_capture, METH_VARARGS, nullptr},
     {"capture_run", run_capture, METH_O, nullptr}, {"wal", create_wal, METH_VARARGS, nullptr},
     {"wal_step", step_wal, METH_VARARGS, nullptr}, {"wal_run", run_wal, METH_O, nullptr},
+    {"pause", pause_workers, METH_VARARGS, nullptr}, {"oms_begin", oms_begin, METH_VARARGS, nullptr},
+    {"oms_mark", oms_mark, METH_VARARGS, nullptr}, {"oms_end", oms_end, METH_VARARGS, nullptr},
+    {"integrity_fault", integrity_fault, METH_O, nullptr},
     {nullptr, nullptr, 0, nullptr}
 };
 PyModuleDef module = {PyModuleDef_HEAD_INIT, "_dual_v2", "C++20 dual-channel v2", -1, methods};

@@ -80,6 +80,10 @@ def smoke(output: Path) -> dict:
         "native/third_party/dependencies.json",
         "native/src/journal_channel_python.cpp",
         "native/benchmarks/journal_queue.cpp",
+        "native/third_party/boost/boost/atomic/ipc_atomic.hpp",
+        "native/third_party/boost/LICENSE",
+        "native/src/dual_channel_v2/python.cpp",
+        "native/src/dual_channel_v2/persistence.cpp",
     ]
     with tarfile.open(sdist) as archive:
         for suffix in required:
@@ -123,6 +127,9 @@ def smoke(output: Path) -> dict:
             or archive.read(licenses[0]) != (fresh_source / required[1]).read_bytes()
         ):
             raise RuntimeError("wheel must include the exact upstream SPSC MIT license")
+        boost_licenses = [name for name in names if name.endswith("/licenses/native/third_party/boost/LICENSE")]
+        if len(boost_licenses) != 1 or archive.read(boost_licenses[0]) != (fresh_source / "native/third_party/boost/LICENSE").read_bytes():
+            raise RuntimeError("wheel must include the exact Boost BSL-1.0 license")
     environment = Path(tempfile.mkdtemp(prefix="wheel-env-", dir=output)).resolve()
     assert environment.is_relative_to(output)
     result = run_bounded(
@@ -157,6 +164,29 @@ environment=pathlib.Path(sys.prefix).resolve()
 module=importlib.import_module("xuntrade_omsems._native")
 assert pathlib.Path(module.__file__).resolve().is_relative_to(environment)
 assert "site-packages" in str(module.__file__)
+dual=importlib.import_module("xuntrade_omsems._dual_v2")
+assert pathlib.Path(dual.__file__).resolve().is_relative_to(environment)
+from xuanling_tradecore.dual_channel_v2.config import Config
+from xuanling_tradecore.dual_channel_v2.protocol import Event,Kind
+from xuanling_tradecore.dual_channel_v2.transport import Transport
+from xuanling_tradecore.dual_channel_v2.consumer import AsyncConsumer
+import uuid,time
+config=Config(enabled=True,durability="async_ram_v2",ring_capacity=16,retained_capacity=32,
+    emergency_slots=2,max_orders=16,lock_pages=False)
+transport=Transport(uuid.uuid4().hex,config,create=True)
+event=Event(Kind.GRANT,1,1,1,grant_seq=1,grant_id=1,quota=1000,lease_ns=time.monotonic_ns()+1000000000)
+assert dual.roundtrip(event.encode())==event.encode()
+owner=dual.offline_owner(transport.handle,1,11)
+capture=dual.capture(transport.handle,2)
+assert transport.push(12,event) and dual.owner_step(owner)
+assert dual.capture_step(capture)
+with tempfile.TemporaryDirectory() as directory:
+    wal=dual.wal(transport.handle,directory,512,2,2,1000000,3)
+    assert dual.wal_step(wal,True)
+    consumer=AsyncConsumer(transport,pathlib.Path(directory),token=4)
+    assert consumer.pump()==1 and consumer.snapshot()["quota"]==1000
+    consumer.close()
+    del wal
 assert compute.backend_info()["cxx_standard"] == 202002
 assert compute.backend_info()["engine"] == "cpp20"
 importlib.import_module("emt_gateway._fastspi")

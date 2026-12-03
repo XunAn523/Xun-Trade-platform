@@ -49,6 +49,7 @@ jobs:
             build/acceptance/wheel/runtime.txt
             native/third_party/dependencies.json
             native/third_party/rigtorp/LICENSE
+            native/third_party/boost/LICENSE
             !build/acceptance/**/wheel-env-*/**
             !build/acceptance/**/clean-source-*/**
             !build/acceptance/**/cache/**

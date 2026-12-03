@@ -22,11 +22,12 @@ bool same_request(const Event& a, const Event& b) noexcept {
         a.reference_producer == b.reference_producer && a.deadline_ns == b.deadline_ns;
 }
 }
-Kind OfflineSdk::send(const Event& c, std::array<char, 64>& id) noexcept {
+SdkResult OfflineSdk::send(const Event& c) noexcept {
+    SdkResult result; result.kind = outcome_; auto& id = result.native_id;
     id.fill(0); id[0] = 'T';
     auto a = std::to_chars(id.data() + 1, id.data() + 20, c.producer);
     *a.ptr++ = '-'; std::to_chars(a.ptr, id.data() + 63, c.command_seq);
-    return outcome_;
+    return result;
 }
 Owner::Owner(Mapping& m, Sdk& sdk, std::uint64_t token)
     : m_(m), h_(m.header()), sdk_(sdk), table_(std::make_unique<Record[]>(h_.settings.max_orders)), token_(token) {
@@ -124,6 +125,7 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now) noexc
     // Capacity permits, not uncommitted sequence holes. Owner alone publishes facts.
     q.pop(); e.timestamp_ns = now;
     if (!matches(e) || e.producer != lane + 1 || !e.command_seq ||
+        e.flags || e.event_seq || e.cumulative || e.hold || e.executed_value || e.fees || e.vendor_code || e.native_id[0] || e.trade_id[0] ||
         e.kind != (cancel_request ? Kind::cancel : Kind::new_order)) {
         refuse(e, lane, "INVALID_IDENTITY"); return true;
     }
@@ -138,7 +140,8 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now) noexc
     if (m_.ring(facts).free() < 2 + (cancel_request ? 0u : h_.settings.emergency)) {
         refuse(e, lane, "FACT_CAPACITY"); return true;
     }
-    if (killed_ || h_.fault.value.load(acquire)) { refuse(e, lane, "FENCED"); return true; }
+    auto fault = h_.fault.value.load(acquire);
+    if (killed_ || (fault & (integrity | callback_gap)) || (!cancel_request && fault)) { refuse(e, lane, "FENCED"); return true; }
     if (now >= e.deadline_ns) { refuse(e, lane, "DEADLINE_EXPIRED"); return true; }
     if (now >= lease_) { refuse(e, lane, "AUTH_EXPIRED"); return true; }
     if (!cancel_request && congested(now)) { refuse(e, lane, "DURABILITY_BUDGET"); return true; }
@@ -169,10 +172,14 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now) noexc
     // No call to capture, WAL, OMS, Python or flush between intent and SDK.
     auto call_time = monotonic_ns();
     Kind result;
-    if (call_time >= e.deadline_ns || call_time >= lease_ || h_.fault.value.load(acquire) || (h_.stop.value.load(acquire) & 1)) {
+    fault = h_.fault.value.load(acquire);
+    if (call_time >= e.deadline_ns || call_time >= lease_ || (fault & (integrity | callback_gap)) ||
+        (!cancel_request && fault) || (h_.stop.value.load(acquire) & 1)) {
         result = Kind::refused; reason(e, "NOT_EXECUTED_PRE_SDK");
     } else {
-        result = cancel_request ? sdk_.cancel(record->command, e.native_id) : sdk_.send(record->command, e.native_id);
+        auto outcome = cancel_request ? sdk_.cancel(record->command, e.native_id) : sdk_.send(record->command);
+        result = outcome.kind; e.native_id = outcome.native_id; e.vendor_code = outcome.vendor_code; e.reason = outcome.reason;
+        if (result != Kind::sdk_accepted && result != Kind::sdk_rejected && result != Kind::unknown) result = Kind::unknown;
         h_.sdk_calls.value.fetch_add(1, relaxed);
     }
     e.timestamp_ns = monotonic_ns();
@@ -194,7 +201,9 @@ bool Owner::callback() noexcept {
     auto* r = find(raw.producer, raw.command_seq, false);
     bool valid = matches(raw) && raw.kind == Kind::callback && raw.sdk_source < callback_seq_.size() &&
         raw.sdk_seq && r && r->command.kind == Kind::new_order && raw.native_id == r->reply.native_id &&
+        r->reply.kind != Kind::sdk_rejected && r->reply.kind != Kind::refused &&
         raw.cumulative >= 0 && raw.cumulative <= r->command.quantity &&
+        raw.executed_value >= 0 && raw.fees >= 0 && (!raw.cumulative || raw.executed_value > 0) &&
         raw.status >= 1 && raw.status <= 5;
     if (valid) {
         auto& seq = callback_seq_[raw.sdk_source];
@@ -208,6 +217,8 @@ bool Owner::callback() noexcept {
             return true;
         }
         valid = raw.sdk_seq == seq + 1 && raw.cumulative >= r->cumulative &&
+            raw.executed_value >= r->executed_value && raw.fees >= r->fees &&
+            (raw.cumulative != r->cumulative || raw.executed_value == r->executed_value) &&
             (!r->terminal || (raw.cumulative == r->cumulative && raw.status == r->terminal_status)) &&
             (raw.status != 3 || raw.cumulative == r->command.quantity);
         if (valid) { seq = raw.sdk_seq; callback_last_[raw.sdk_source] = raw; }
@@ -215,17 +226,21 @@ bool Owner::callback() noexcept {
     Event e = r ? r->command : raw;
     e.kind = Kind::callback; e.native_id = raw.native_id; e.sdk_seq = raw.sdk_seq; e.sdk_source = raw.sdk_source;
     e.status = raw.status; e.cumulative = raw.cumulative; e.timestamp_ns = monotonic_ns();
+    e.executed_value = raw.executed_value; e.fees = raw.fees; e.trade_id = raw.trade_id;
+    e.vendor_code = raw.vendor_code;
     if (!valid) { reason(e, "CALLBACK_INTEGRITY"); e.flags |= 2u; h_.fault.value.fetch_or(callback_gap, release); }
     else if (!r->terminal) {
         auto consumed = (raw.cumulative - r->cumulative) * r->command.price;
         r->remaining -= consumed; held_ -= static_cast<std::uint64_t>(consumed); spent_ += static_cast<std::uint64_t>(consumed);
         r->cumulative = raw.cumulative;
+        r->executed_value = raw.executed_value; r->fees = raw.fees;
         if (raw.status >= 3) {
             held_ -= static_cast<std::uint64_t>(r->remaining); r->remaining = 0;
             r->terminal = true; r->terminal_status = raw.status;
         }
         h_.held.value.store(held_, release); h_.spent.value.store(spent_, release);
     }
+    else if (valid) r->fees = raw.fees;
     e.hold = r ? r->remaining : 0; publish(e);
     if (raw.producer >= 1 && raw.producer <= producers && !m_.ring(replies + static_cast<unsigned>(raw.producer - 1)).push(e))
         h_.reply_gap.value.fetch_add(1, relaxed); // Rebuildable strategy notification; facts remain authoritative.

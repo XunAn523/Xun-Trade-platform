@@ -35,7 +35,7 @@ struct alignas(64) Slot { Counter sequence; Event event; };
 struct alignas(64) Header {
     std::uint64_t magic{}, abi{}, bytes{};
     Settings settings;
-    Counter initialized, stop, fault, published, captured, durable, oms_applied;
+    Counter initialized, stop, pause, fault, published, captured, durable, oms_applied;
     Counter first_undurable_ns, durable_timestamp_ns, oms_gap, sdk_calls, held, spent, ready, locked, congested, reply_gap;
     Counter owners[24];
     RingHeader rings[ring_count];

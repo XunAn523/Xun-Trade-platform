@@ -45,6 +45,8 @@ owner 独占定长幂等表、整数额度与活动占用；回报/控制/撤单
 资金单位采用预授权的 `price × quantity` 整数风险预算，跨买卖方向按总额保守占用；成交转 spent，撤单请求不释放，匹配终态仅释放未成交部分。
 这不是完整的证券可卖库存/交易规则风控；实盘的证券和账户许可必须在 D05 适配验收前明确接入，不能把离线总风险预算当作券商级风控。
 grant 是当前 generation 的累计消费上限，不能使用滞后 OMS 的“可用余额”直接覆盖它。
+首版身份表在 generation 内不淘汰记录，最多探测32个槽；历史未知身份拒绝执行。
+因此 `max_orders` 是身份槽上界，碰撞时可能提前拒绝，长会话容量/分代及真实速率仍需 D06 定档，不把它宣称为无限运行能力。
 
 验收：Windows Python **36 passed**；CTest **7/7 passed**。包含不启动采集/WAL/OMS仍执行、身份重复/冲突、期限、预算、撤单 native identity、
 部分成交/终态/重复回报、回报缺口和未知身份封禁。原生测试在初始化后计数 100 次完整新单执行，项目 C++堆分配为 **0**，durable 水位始终为 0。
@@ -61,10 +63,52 @@ published/captured/durable/oms_applied 分开，写失败不提升 durable。文
 首版磁盘预算是每 generation 固定容量，耗尽时封禁新增风险，不循环覆盖旧段；D04 不自动删除尚需恢复的事实。
 写者重开先校验 durable 连续前缀。提交文件与共享水位不一致时拒绝自动恢复，需要后续离线核对；不会重放 SDK。
 
-验收：Windows Python **44 passed**；新增 CTest 覆盖同一复制/刷盘故障矩阵。
+验收：Windows Python **44 passed**；CTest **8/8 passed**，覆盖同一复制/刷盘故障矩阵。
 已验证两处采集交接中断、延迟合批、写入/数据 flush/提交 flush/flush 后 RAM 确认前故障、轮转重开、坏前缀拒绝、固定磁盘预算耗尽、OMS 停滞时 RAM 仍回收。
 注入故障不等于物理 SSD 故障或掉电试验；Windows 文件及目录元数据的整机恢复等级留待 D07 实测，不能据此宣称掉电零丢失。
 
 ## D04：异步 OMS 与补读
 
-待实施。
+已实现 Python 异步 reducer、WAL reader、独立 OMS 进程及 `OfflineRuntime` 组合。
+EMS、采集、WAL、OMS 是四个不同 PID，guardian 独立持有共享 RAM；只通过队列/水位交接，不逐单询问 OMS。
+OMS 按连续 event_seq 处理，维护订单/撤单状态、风险占用/已消耗额度、实际成交资金变动、费用与持仓增量。
+在 512 字节帧中补齐累计实际成交金额、费用、成交身份及 vendor_code，SDK 接口返回固定 POD 结果；不把委托限价金额当作实际成交账。
+金额与数量使用固定整数单位，初始现金、持仓、证券许可和券商交易规则仍需 D05 接入已核验状态。
+
+OMS 实时副本缺口不固定 RAM；从自身连续水位经 WAL 补读，按序去重后接回实时流。
+重启从 WAL 重建，既有实时副本只作可重建通知，**不会向 EMS 重发 SDK 命令**。
+查询快照由 OMS 进程原子替换并 flush，明确输出 applied/durable 和未持久化事件数。
+查询快照不是允许删除 WAL 的恢复检查点，首版保留整个有界 generation；后台数据库/归档可接消费接口，但没有增加热路径往返。
+未决意图/unknown 只暴露核对需求，不自动补发订单。
+
+本地最终 **55 项 Python 用例通过、无跳过**；CTest **8/8 通过**，sdist 构建的 wheel 在隔离环境安装和 v2 消费烟测通过。
+四进程试验在暂停 WAL 和 OMS 时完成12笔离线 SDK调用，published/captured=25、durable/OMS=0。
+恢复 WAL 后 durable=25，OMS仍暂停；恢复及强制结束/重启 OMS 后重建相同12单视图，SDK调用仍为12。
+随后注入1条成交：最终四水位=26、风险占用1100、风险消耗100、现金变动-100，四个子进程正常退出。
+其他用例覆盖丢实时副本、实时环满、WAL补读、重复/冲突/旧generation、成交/费用账务、坏WAL封禁、慢SDK导致下一单过期。
+最终验收以同目录的后续结果及远端 CI 为准；D05–D07 按用户要求停止在本范围外。
+
+## 启用与演示
+
+这是显式离线测试入口，不能连接真实柜台。先完成原生扩展安装（如 `uv sync --locked --extra ci --python 3.10`），再运行：
+
+```powershell
+.venv\Scripts\python.exe -m xuanling_tradecore.dual_channel_v2.demo --root build/v2-demo-new --orders 12 --unlocked-test-ram
+```
+
+`--root` 必须是新的空目录；示例输出四水位、子进程状态及 OMS 查询视图。
+`--unlocked-test-ram` 明确仅用于开发功能验证；删去该参数即要求 guardian/原生进程锁页成功，失败不进入运行状态。
+正常关闭顺序为停止 EMS、排空采集、刷盘 WAL、补齐 OMS；尚未进入 owner 的命令列在 `unexecuted_on_close`，不冒充已执行。
+排空失败会报告错误并保留 guardian 映射对象用于检查，不宣称关闭成功。
+
+## 分步推送记录
+
+| 阶段 | 实现提交 | 范围 |
+| --- | --- | --- |
+| D00 | `c31e0d7` | 配置、完整固定帧基础、异步持久化状态 |
+| D01 | `8080b8a` | IPC 原子依赖、共享 RAM、SPSC/MPSC |
+| D02 | `d1a8b3e` | 原生 EMS、幂等/额度/撤单/回报 |
+| D03 | `04a3f2e` | RAM 采集、独立 WAL、水位与故障矩阵 |
+| D04 | 见本文件最近实现提交 | 异步 OMS、补读、四进程组合与发行包验证 |
+
+D00–D03 的远端 workflow 已观察为成功；D04 提交后继续核对两平台和消毒器结果。

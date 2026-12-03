@@ -26,6 +26,21 @@ int main(int argc, char** argv) {
         check(!b.front());
     }
     auto m = guardian.ring(callbacks);
+    auto spsc = guardian.ring(commands + 1);
+    std::thread single([&] {
+        Event value{};
+        for (unsigned i = 0; i < 20000; ++i) {
+            value.command_seq = i; value.quantity = i;
+            while (!spsc.push(value)) std::this_thread::yield();
+        }
+    });
+    for (unsigned i = 0; i < 20000;) {
+        if (auto* value = spsc.front()) {
+            check(value->command_seq == i && value->quantity == i);
+            spsc.pop(); ++i;
+        } else std::this_thread::yield();
+    }
+    single.join();
     std::uint64_t first;
     check(m.reserve_multi(first, 1)); // A preempted producer owns the FIFO head.
     check(m.push_multi(e)); check(!m.front_multi());
@@ -33,7 +48,8 @@ int main(int argc, char** argv) {
     constexpr unsigned count = 10000;
     std::vector<std::thread> threads;
     for (unsigned p = 0; p < 4; ++p) threads.emplace_back([&, p] {
-        auto r = peer.ring(callbacks); Event value{}; value.producer = p;
+        // Same virtual address in thread stress so TSan observes both sides.
+        auto r = guardian.ring(callbacks); Event value{}; value.producer = p;
         for (unsigned i = 0; i < count; ++i) {
             value.command_seq = i;
             // Test harness retries rejected publication; production latches callback gap.
