@@ -50,6 +50,11 @@ const Event* Ring::last() const noexcept {
     if (head == h_->tail.value.load(acquire)) return nullptr;
     return &slots_[(head - 1) & (h_->capacity - 1)].event;
 }
+const Event* Ring::at(std::uint64_t offset) const noexcept {
+    auto tail = h_->tail.value.load(relaxed);
+    if (offset >= h_->head.value.load(acquire) - tail) return nullptr;
+    return &slots_[(tail + offset) & (h_->capacity - 1)].event;
+}
 bool Ring::reserve_multi(std::uint64_t& ticket, unsigned attempts) noexcept {
     auto head = h_->head.value.load(relaxed);
     for (unsigned n = 0; n < attempts; ++n) {

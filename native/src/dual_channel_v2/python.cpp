@@ -2,6 +2,7 @@
 #include <Python.h>
 #include "xuntrade/dual_channel_v2/transport.hpp"
 #include "xuntrade/dual_channel_v2/owner.hpp"
+#include "xuntrade/dual_channel_v2/persistence.hpp"
 #include <stdexcept>
 
 using namespace xuntrade::v2;
@@ -141,6 +142,67 @@ PyObject* stop(PyObject*, PyObject* args) {
     auto* m = mapping(obj); if (!m) return nullptr;
     m->header().stop.value.fetch_or(mask, release); Py_RETURN_NONE;
 }
+struct AllowThreads {
+    PyThreadState* state = PyEval_SaveThread();
+    ~AllowThreads() { PyEval_RestoreThread(state); }
+};
+template<class T> struct WorkerHandle {
+    PyObject* mapping_ref;
+    std::unique_ptr<T> worker;
+    WorkerHandle(PyObject* obj, std::unique_ptr<T> value) : mapping_ref(obj), worker(std::move(value)) { Py_INCREF(obj); }
+    ~WorkerHandle() { worker.reset(); Py_DECREF(mapping_ref); }
+};
+constexpr const char* capture_name = "xuntrade.dual_channel_v2.Capture";
+constexpr const char* wal_name = "xuntrade.dual_channel_v2.Wal";
+void destroy_capture(PyObject* obj) { delete static_cast<WorkerHandle<Capture>*>(PyCapsule_GetPointer(obj, capture_name)); }
+void destroy_wal(PyObject* obj) { delete static_cast<WorkerHandle<Wal>*>(PyCapsule_GetPointer(obj, wal_name)); }
+PyObject* create_capture(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long token;
+    if (!PyArg_ParseTuple(args, "OK", &obj, &token)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    try {
+        auto holder = std::make_unique<WorkerHandle<Capture>>(obj, std::make_unique<Capture>(*m, token));
+        auto* result = PyCapsule_New(holder.get(), capture_name, destroy_capture);
+        if (result) holder.release(); return result;
+    } catch (...) { translate(); return nullptr; }
+}
+PyObject* step_capture(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned fault = 0;
+    if (!PyArg_ParseTuple(args, "O|I", &obj, &fault)) return nullptr;
+    auto* holder = static_cast<WorkerHandle<Capture>*>(PyCapsule_GetPointer(obj, capture_name));
+    if (!holder) return nullptr;
+    return PyBool_FromLong(holder->worker->step(fault));
+}
+PyObject* run_capture(PyObject*, PyObject* obj) {
+    auto* holder = static_cast<WorkerHandle<Capture>*>(PyCapsule_GetPointer(obj, capture_name));
+    if (!holder) return nullptr;
+    { AllowThreads unlocked; holder->worker->run(); } Py_RETURN_NONE;
+}
+PyObject* create_wal(PyObject*, PyObject* args) {
+    PyObject* obj; const char* path; unsigned batch, segment, maximum; unsigned long long ns, token;
+    if (!PyArg_ParseTuple(args, "OsIIIKK", &obj, &path, &batch, &segment, &maximum, &ns, &token)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    try {
+        auto holder = std::make_unique<WorkerHandle<Wal>>(obj, std::make_unique<Wal>(*m,
+            std::filesystem::u8path(path), WalSettings{batch, segment, maximum, ns}, token));
+        auto* result = PyCapsule_New(holder.get(), wal_name, destroy_wal);
+        if (result) holder.release(); return result;
+    } catch (...) { translate(); return nullptr; }
+}
+PyObject* step_wal(PyObject*, PyObject* args) {
+    PyObject* obj; int force = 0; unsigned fault = 0;
+    if (!PyArg_ParseTuple(args, "O|pI", &obj, &force, &fault)) return nullptr;
+    auto* holder = static_cast<WorkerHandle<Wal>*>(PyCapsule_GetPointer(obj, wal_name));
+    if (!holder) return nullptr;
+    try { return PyBool_FromLong(holder->worker->step(force != 0, fault)); }
+    catch (...) { translate(); return nullptr; }
+}
+PyObject* run_wal(PyObject*, PyObject* obj) {
+    auto* holder = static_cast<WorkerHandle<Wal>*>(PyCapsule_GetPointer(obj, wal_name));
+    if (!holder) return nullptr;
+    try { { AllowThreads unlocked; holder->worker->run(); } Py_RETURN_NONE; }
+    catch (...) { translate(); return nullptr; }
+}
 PyMethodDef methods[] = {
     {"open", open_mapping, METH_VARARGS, nullptr}, {"roundtrip", roundtrip, METH_O, nullptr},
     {"push", push, METH_VARARGS, nullptr}, {"take", take, METH_VARARGS, nullptr},
@@ -148,6 +210,9 @@ PyMethodDef methods[] = {
     {"unclaim", unclaim, METH_VARARGS, nullptr},
     {"offline_owner", create_owner, METH_VARARGS, nullptr}, {"owner_step", step_owner, METH_O, nullptr},
     {"owner_run", run_owner, METH_O, nullptr}, {"stop", stop, METH_VARARGS, nullptr},
+    {"capture", create_capture, METH_VARARGS, nullptr}, {"capture_step", step_capture, METH_VARARGS, nullptr},
+    {"capture_run", run_capture, METH_O, nullptr}, {"wal", create_wal, METH_VARARGS, nullptr},
+    {"wal_step", step_wal, METH_VARARGS, nullptr}, {"wal_run", run_wal, METH_O, nullptr},
     {nullptr, nullptr, 0, nullptr}
 };
 PyModuleDef module = {PyModuleDef_HEAD_INIT, "_dual_v2", "C++20 dual-channel v2", -1, methods};

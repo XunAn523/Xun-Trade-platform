@@ -58,6 +58,7 @@ public:
     const Event* front_multi() const noexcept;
     void pop_multi() noexcept;
     const Event* last() const noexcept;
+    const Event* at(std::uint64_t offset) const noexcept;
 };
 class Mapping {
     void* base_{};

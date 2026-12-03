@@ -52,7 +52,18 @@ SDK 内部行为、系统调用采样及真实目标机延迟仍属 D05/D06；�
 
 ## D03：采集、WAL 与水位
 
-待实施。
+已实现独立 C++20 采集和 WAL worker。采集只复制 RAM：保留环发布 → captured 水位 → EMS 环回收；实时 OMS 副本满额仅记 oms_gap。
+WAL 不能读取/回收尚未被 captured 确认的副本，所以“复制已提交但 captured 未更新”可重新检查并完成交接，避免双边同时回收。
+WAL 先写帧、flush 数据，再写交替槽 CRC 提交记录并 flush，最后发布 durable 水位并回收保留环。
+published/captured/durable/oms_applied 分开，写失败不提升 durable。文件/目录操作全部处于 WAL worker；磁盘目录另有进程排他锁。
+
+1 MiB/1 ms 为默认合批上限，不作刷盘延迟承诺。启动预建固定数量的段；轮转只打开已建文件。
+首版磁盘预算是每 generation 固定容量，耗尽时封禁新增风险，不循环覆盖旧段；D04 不自动删除尚需恢复的事实。
+写者重开先校验 durable 连续前缀。提交文件与共享水位不一致时拒绝自动恢复，需要后续离线核对；不会重放 SDK。
+
+验收：Windows Python **44 passed**；新增 CTest 覆盖同一复制/刷盘故障矩阵。
+已验证两处采集交接中断、延迟合批、写入/数据 flush/提交 flush/flush 后 RAM 确认前故障、轮转重开、坏前缀拒绝、固定磁盘预算耗尽、OMS 停滞时 RAM 仍回收。
+注入故障不等于物理 SSD 故障或掉电试验；Windows 文件及目录元数据的整机恢复等级留待 D07 实测，不能据此宣称掉电零丢失。
 
 ## D04：异步 OMS 与补读
 

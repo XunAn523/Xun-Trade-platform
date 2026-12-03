@@ -129,7 +129,8 @@
       "files": [
         "tests/test_dual_v2_protocol.py",
         "tests/test_dual_v2_transport.py",
-        "tests/test_dual_v2_owner.py"
+        "tests/test_dual_v2_owner.py",
+        "tests/test_dual_v2_persistence.py"
       ]
     }
   }
