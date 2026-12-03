@@ -204,7 +204,9 @@ bool Owner::callback() noexcept {
         r->reply.kind != Kind::sdk_rejected && r->reply.kind != Kind::refused &&
         raw.cumulative >= 0 && raw.cumulative <= r->command.quantity &&
         raw.executed_value >= 0 && raw.fees >= 0 && (!raw.cumulative || raw.executed_value > 0) &&
-        raw.status >= 1 && raw.status <= 5;
+        raw.status >= 1 && raw.status <= 5 &&
+        (raw.status != 1 || raw.cumulative == 0) &&
+        (raw.status != 2 || (raw.cumulative > 0 && raw.cumulative < r->command.quantity));
     if (valid) {
         auto& seq = callback_seq_[raw.sdk_source];
         if (raw.sdk_seq == seq) {
@@ -224,11 +226,21 @@ bool Owner::callback() noexcept {
         if (valid) { seq = raw.sdk_seq; callback_last_[raw.sdk_source] = raw; }
     }
     Event e = r ? r->command : raw;
+    // Invalid external identity remains a quarantined fact in THIS owner's stream.
+    // Publishing a foreign account/generation here would poison the WAL prefix.
+    e.account = h_.settings.account; e.generation = h_.settings.generation; e.epoch = h_.settings.epoch;
     e.kind = Kind::callback; e.native_id = raw.native_id; e.sdk_seq = raw.sdk_seq; e.sdk_source = raw.sdk_source;
     e.status = raw.status; e.cumulative = raw.cumulative; e.timestamp_ns = monotonic_ns();
     e.executed_value = raw.executed_value; e.fees = raw.fees; e.trade_id = raw.trade_id;
     e.vendor_code = raw.vendor_code;
-    if (!valid) { reason(e, "CALLBACK_INTEGRITY"); e.flags |= 2u; h_.fault.value.fetch_or(callback_gap, release); }
+    if (!valid) {
+        reason(e, "CALLBACK_INTEGRITY src=");
+        char* at = e.reason.data() + sizeof("CALLBACK_INTEGRITY src=") - 1;
+        for (auto value : {raw.account, raw.generation, raw.epoch}) {
+            at = std::to_chars(at, e.reason.data() + 94, value).ptr; *at++ = ':';
+        }
+        e.flags |= 2u; h_.fault.value.fetch_or(callback_gap, release);
+    }
     else if (!r->terminal) {
         auto consumed = (raw.cumulative - r->cumulative) * r->command.price;
         r->remaining -= consumed; held_ -= static_cast<std::uint64_t>(consumed); spent_ += static_cast<std::uint64_t>(consumed);

@@ -69,6 +69,8 @@ class AsyncReducerV2:
             else:
                 if e.price <= 0 or e.quantity <= 0 or e.hold != e.price * e.quantity or e.side not in (1, 2):
                     raise ValueError("OMS invalid new-order hold")
+                if not self.grant_seq or self.risk_held + self.risk_spent + e.hold > self.quota:
+                    raise ValueError("OMS intent exceeds the preauthorized budget")
                 self.orders[key] = Order(e, remaining=e.hold)
                 self.risk_held += e.hold
         elif e.kind in (Kind.SDK_ACCEPTED, Kind.SDK_REJECTED, Kind.UNKNOWN, Kind.REFUSED):
@@ -117,6 +119,8 @@ class AsyncReducerV2:
                 e.fees < order.fees or (e.cumulative > 0 and e.executed_value <= 0) or
                 (e.cumulative == order.cumulative and e.executed_value != order.executed_value) or
                 (e.status == Status.FILLED and e.cumulative != e.quantity) or
+                (e.status == Status.WORKING and e.cumulative != 0) or
+                (e.status == Status.PARTIAL and not 0 < e.cumulative < e.quantity) or
                 (order.terminal and (state != order.state or e.cumulative != order.cumulative))):
             raise ValueError("OMS callback lifecycle/accounting mismatch")
         delta = e.cumulative - order.cumulative

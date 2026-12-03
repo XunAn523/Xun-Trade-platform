@@ -108,7 +108,9 @@ def test_grant_duplicate_and_shrink_cannot_overwrite_holds(owner):
 
 
 @pytest.mark.parametrize("kwargs", [{"sdk_seq": 2}, {"native_id": b"unknown"},
-                                    {"cumulative": 11}, {"status": 3, "cumulative": 9}])
+                                    {"cumulative": 11}, {"status": 3, "cumulative": 9},
+                                    {"status": 1, "cumulative": 1, "executed_value": 100},
+                                    {"status": 2, "cumulative": 10, "executed_value": 1000}])
 def test_callback_integrity_fences_new_risk(owner, kwargs):
     t, native, _ = owner
     result = submit(t, native, new())

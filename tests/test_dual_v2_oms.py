@@ -147,13 +147,42 @@ def test_consumer_exclusivity_and_old_generation_rejected(tmp_path):
 
 def test_sell_fill_uses_actual_notional_and_fees():
     reducer = AsyncReducerV2(Config())
-    intent = Event(Kind.INTENT, 1, 1, 1, event_seq=1, producer=1, command_seq=1,
+    reducer.apply(Event(Kind.CONTROL, 1, 1, 1, event_seq=1, grant_seq=1, grant_id=1, quota=100))
+    intent = Event(Kind.INTENT, 1, 1, 1, event_seq=2, producer=1, command_seq=1,
                    side=2, symbol=b"SSE.600000", price=10, quantity=2, hold=20)
     reducer.apply(intent)
-    result = replace(intent, kind=Kind.SDK_ACCEPTED, event_seq=2, native_id=b"S1")
+    result = replace(intent, kind=Kind.SDK_ACCEPTED, event_seq=3, native_id=b"S1")
     reducer.apply(result)
-    reducer.apply(replace(result, kind=Kind.CALLBACK, event_seq=3, status=3, cumulative=2,
+    reducer.apply(replace(result, kind=Kind.CALLBACK, event_seq=4, status=3, cumulative=2,
                           executed_value=22, fees=1, hold=0, sdk_seq=1))
-    view = reducer.view(3)
+    view = reducer.view(4)
     assert (view["cash_delta"], view["risk_spent"], view["risk_held"]) == (21, 20, 0)
     assert view["position_deltas"] == {b"SSE.600000".hex(): -2}
+
+
+def test_foreign_callback_is_quarantined_without_poisoning_wal(tmp_path):
+    t, owner, capture, wal = pipeline(tmp_path)
+    trade(t, owner)
+    foreign = Event(Kind.CALLBACK, 99, 98, 97, producer=4, command_seq=77,
+                    sdk_source=1, sdk_seq=1, native_id=b"FOREIGN", status=1)
+    assert t.push(13, foreign)
+    _dual_v2.owner_step(owner)
+    capture_all(capture)
+    flush_all(wal)
+    assert t.info()["durable_seq"] == 4 and t.info()["fault"] == 2
+    consumer = AsyncConsumer(t, tmp_path, token=4)
+    assert consumer.pump() == 4
+    quarantined = list(consumer.reader.read(4, 4))[0]
+    assert b"src=99:98:97:" in quarantined.reason
+    view = consumer.snapshot()
+    assert view["reconciliation_required"] and view["risk_held"] == 1000
+    consumer.close()
+
+
+def test_intent_without_grant_is_not_a_valid_accounting_prefix():
+    reducer = AsyncReducerV2(Config())
+    event = Event(Kind.INTENT, 1, 1, 1, event_seq=1, producer=1, command_seq=1,
+                  side=1, symbol=b"X", price=10, quantity=1, hold=10)
+    with pytest.raises(ValueError, match="preauthorized"):
+        reducer.apply(event)
+    assert reducer.applied_seq == 0 and not reducer.orders
