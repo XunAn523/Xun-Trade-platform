@@ -4,6 +4,7 @@
 #include "xuntrade/dual_channel_v2/owner.hpp"
 #include "xuntrade/dual_channel_v2/persistence.hpp"
 #include "xuntrade/dual_channel_v2/benchmark.hpp"
+#include "xuntrade/dual_channel_v2/waiter.hpp"
 #include <stdexcept>
 
 using namespace xuntrade::v2;
@@ -81,7 +82,7 @@ PyObject* take(PyObject*, PyObject* args) {
 PyObject* info(PyObject*, PyObject* obj) {
     auto* m = mapping(obj); if (!m) return nullptr;
     auto& h = m->header();
-    return Py_BuildValue("{s:K,s:K,s:O,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K}",
+    return Py_BuildValue("{s:K,s:K,s:O,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K}",
         "address", static_cast<unsigned long long>(m->address()),
         "bytes", static_cast<unsigned long long>(m->bytes()), "locked", m->locked() ? Py_True : Py_False,
         "published_seq", h.published.value.load(acquire), "captured_seq", h.captured.value.load(acquire),
@@ -93,7 +94,7 @@ PyObject* info(PyObject*, PyObject* obj) {
         "stop", h.stop.value.load(acquire), "pause", h.pause.value.load(acquire),
         "snapshot_applied_seq", h.snapshot_applied.value.load(acquire),
         "snapshot_written_seq", h.snapshot_written.value.load(acquire),
-        "snapshot_fault", h.snapshot_fault.value.load(acquire));
+        "snapshot_fault", h.snapshot_fault.value.load(acquire), "oms_wait_mode", h.oms_wait_mode.value.load(acquire));
 }
 PyObject* claim(PyObject*, PyObject* args) {
     PyObject* obj; unsigned role; unsigned long long token;
@@ -159,6 +160,27 @@ template<class T> struct WorkerHandle {
 };
 constexpr const char* capture_name = "xuntrade.dual_channel_v2.Capture";
 constexpr const char* wal_name = "xuntrade.dual_channel_v2.Wal";
+constexpr const char* waiter_name = "xuntrade.dual_channel_v2.OmsWaiter";
+void destroy_waiter(PyObject* obj) { delete static_cast<WorkerHandle<OmsWaiter>*>(PyCapsule_GetPointer(obj, waiter_name)); }
+PyObject* create_waiter(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long token;
+    if (!PyArg_ParseTuple(args, "OK", &obj, &token)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    try {
+        auto holder = std::make_unique<WorkerHandle<OmsWaiter>>(obj, std::make_unique<OmsWaiter>(*m, token));
+        auto* result = PyCapsule_New(holder.get(), waiter_name, destroy_waiter);
+        if (result) holder.release(); return result;
+    } catch (...) { translate(); return nullptr; }
+}
+PyObject* wait_oms(PyObject*, PyObject* obj) {
+    auto* holder = static_cast<WorkerHandle<OmsWaiter>*>(PyCapsule_GetPointer(obj, waiter_name));
+    if (!holder) return nullptr;
+    try {
+        bool result;
+        { AllowThreads unlocked; result = holder->worker->wait(); }
+        return PyBool_FromLong(result);
+    } catch (...) { translate(); return nullptr; }
+}
 void destroy_capture(PyObject* obj) { delete static_cast<WorkerHandle<Capture>*>(PyCapsule_GetPointer(obj, capture_name)); }
 void destroy_wal(PyObject* obj) { delete static_cast<WorkerHandle<Wal>*>(PyCapsule_GetPointer(obj, wal_name)); }
 PyObject* create_capture(PyObject*, PyObject* args) {
@@ -337,6 +359,7 @@ PyObject* run_benchmark(PyObject*, PyObject* args) {
 }
 PyObject* clock_ns(PyObject*, PyObject*) { return PyLong_FromUnsignedLongLong(monotonic_ns()); }
 PyMethodDef methods[] = {
+    {"oms_waiter", create_waiter, METH_VARARGS, nullptr}, {"oms_wait", wait_oms, METH_O, nullptr},
     {"snapshot_begin", snapshot_begin, METH_VARARGS, nullptr},
     {"snapshot_mark", snapshot_mark, METH_VARARGS, nullptr},
     {"snapshot_end", snapshot_end, METH_VARARGS, nullptr},

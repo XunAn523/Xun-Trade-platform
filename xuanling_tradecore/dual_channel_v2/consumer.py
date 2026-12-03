@@ -21,6 +21,11 @@ class AsyncConsumer:
         self.gap_copies = 0
         self.closed = False
         _dual_v2.oms_begin(transport.handle, token)
+        try:
+            self.waiter = _dual_v2.oms_waiter(transport.handle, token)
+        except Exception:
+            _dual_v2.oms_end(transport.handle, token)
+            raise
 
     def _apply(self, event):
         self.reducer.apply(event)
@@ -54,3 +59,8 @@ class AsyncConsumer:
         if not self.closed:
             _dual_v2.oms_end(self.transport.handle, self.token)
             self.closed = True
+
+    def wait(self):
+        if self.closed:
+            raise ValueError("closed OMS consumer")
+        return _dual_v2.oms_wait(self.waiter)

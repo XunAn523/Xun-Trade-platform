@@ -39,8 +39,8 @@ def _worker(role: str, name: str, config: Config, root: str):
                 if transport.info()["pause"] & 8:
                     time.sleep(0.005)
                     continue
-                consumer.pump()
-                time.sleep(0.001)
+                if not consumer.pump(1024):
+                    consumer.wait()
             consumer.pump(4096)
         finally:
             consumer.close()

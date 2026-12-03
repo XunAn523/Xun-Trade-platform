@@ -210,3 +210,19 @@ def test_snapshot_io_failure_is_visible_without_fencing_execution(tmp_path, monk
     assert state["fault"] == 0 and state["sdk_calls"] == 1 and state["oms_applied_seq"] == 3
     assert not state["ready"] & 32
     consumer.close()
+
+
+def test_consumer_wait_observes_live_and_durable_work_and_close(tmp_path):
+    t, owner, capture, wal = pipeline(tmp_path)
+    consumer = AsyncConsumer(t, tmp_path, token=4)
+    assert t.info()["oms_wait_mode"] in (1, 2, 3)
+    assert not consumer.wait()
+    trade(t, owner)
+    capture_all(capture)
+    assert consumer.wait()
+    assert consumer.pump(1024) == 3
+    flush_all(wal)
+    assert not consumer.wait()
+    consumer.close()
+    with pytest.raises(ValueError, match="closed"):
+        consumer.wait()

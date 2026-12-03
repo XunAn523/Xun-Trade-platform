@@ -66,6 +66,8 @@ def _probe_worker(role, name, config, root):
         rec = Recorder()
         cls = consumer_module.AsyncConsumer if role == "oms" else SnapshotWorker
         cls.pump = rec.wrap(f"{role}_pump", cls.pump, method=True)
+        if role == "oms":
+            cls.wait = rec.wrap("oms_wait", cls.wait, method=True)
         if role == "snapshot":
             cls.snapshot = rec.wrap("snapshot_total", cls.snapshot, method=True, snapshot=True)
         # Only this isolated diagnostic child changes these functions. No parent/EMS hooks.

@@ -21,3 +21,15 @@ snapshot 使用 role=9、ready/stop/pause 位=32，保留原生驱动的停止�
 杀掉快照进程后 OMS 仍处理新增控制事实，重启后查询前缀追平且 SDK 调用数不增加；
 模拟快照磁盘异常时故障可见、查询成功水位不推进、执行通道不被封禁。
 原生 CTest 9 项和原有双通道回归通过，逐步验收记录保留在本地 `build/acceptance/`。
+
+## 第二步：积压时排空，空闲时自适应等待
+
+OMS 每次消费最多 1,024 条，有进展立即继续下一轮；没有进展才调用释放 GIL 的 C++20 waiter。
+waiter 检查 live ring 和 durable 水位，开始空闲时最多短轮询 10 μs，随后请求 50 μs 到 1 ms 的渐进等待。
+检查 stop/pause，不引入向 EMS/capture 发起的唤醒系统调用，也不把忙轮询永久放在 Python 消费循环里。
+实际唤醒仍受 OS 调度影响，1 ms 请求上限不是延时保证。
+
+Windows 使用进程私有的高分辨率 waitable timer，若不可用则明确报告标准 timer 模式；Linux 使用 C++ 纳秒 sleep。
+`oms_wait_mode` 的 1/2/3 分别标识上述三个模式。没有修改系统全局计时分辨率、优先级或亲和性。
+API 依据：[Microsoft CreateWaitableTimerExW](https://learn.microsoft.com/windows/win32/api/synchapi/nf-synchapi-createwaitabletimerexw)。
+共享 RAM ABI 升到 5，持久化格式不变。新增原生测试验证空闲、有 live 事件、有 durable 补读、暂停和停止状态；Python 验证等待与关闭生命周期。

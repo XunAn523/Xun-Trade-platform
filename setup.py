@@ -16,6 +16,7 @@ extensions = [
         "xuntrade_omsems._dual_v2",
         ["native/src/dual_channel_v2/transport.cpp", "native/src/dual_channel_v2/owner.cpp",
          "native/src/dual_channel_v2/persistence.cpp", "native/src/dual_channel_v2/benchmark.cpp",
+         "native/src/dual_channel_v2/waiter.cpp",
          "native/src/dual_channel_v2/python.cpp"],
         include_dirs=["native/include", "native/third_party/boost"],
         language="c++",
