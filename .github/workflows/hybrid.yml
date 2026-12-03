@@ -22,6 +22,7 @@ jobs:
         env:
           XUNTRADE_BACKEND: native
       - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --suite native_core --output-dir build/acceptance/native_core
+      - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --suite dual_channel_v2 --output-dir build/acceptance/dual_channel_v2
       - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --suite python_reference --output-dir build/acceptance/python_reference
       - run: uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_journal --output-dir build/acceptance/hybrid_journal
         env:

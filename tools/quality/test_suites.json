@@ -122,6 +122,13 @@
         "tests/test_versioned_consumer_snapshot.py",
         "tests/test_hybrid_journal_lifecycle.py"
       ]
+    },
+    "dual_channel_v2": {
+      "backend": "native",
+      "description": "Opt-in v2 dual-channel protocol and native asynchronous runtime; no live SDK qualification.",
+      "files": [
+        "tests/test_dual_v2_protocol.py"
+      ]
     }
   }
 }
