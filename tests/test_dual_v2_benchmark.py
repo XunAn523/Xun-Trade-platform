@@ -1,0 +1,73 @@
+import copy
+
+import pytest
+from tools.benchmarks.dual_channel_v2 import METRICS, analyze, quantiles, run_trial
+from xuanling_tradecore.dual_channel_v2.config import Config
+
+
+def test_nearest_rank_quantiles_and_empty():
+    assert quantiles(range(1, 10001)) == {"count": 10000, "p50_us": 5, "p99_us": 9.9,
+                                          "p999_us": 9.99, "max_us": 10}
+    assert quantiles([])["p99_us"] is None
+    with pytest.raises(ValueError, match="negative"):
+        quantiles([-1])
+
+
+def test_trace_budget_validation():
+    for n in (-1, 1, 7, 9, 2**21, True, .5):
+        with pytest.raises(ValueError, match="trace_capacity"):
+            Config(trace_capacity=n)
+    assert Config(trace_capacity=0).trace_capacity == 0
+
+
+def fixture():
+    driver = {"rows": [[1, 1, 10, 11, 30, 31, 40, 11, 1, 1, ""]], "errors": 0, "settled": True}
+    lanes = [{"dropped": 0, "rows": [[20, 1, 0, 0, 1, 1], [21, 1, 0, 0, 2, 1],
+                                     [15, 1, 10, 1, 3, 1], [22, 2, 11, 1, 3, 1],
+                                     [35, 3, 14, 1, 3, 1]]},
+             {"dropped": 0, "rows": [[t + 1, seq, 0, 0, 4, 0] for t, seq in [(15, 1), (22, 2), (35, 3)]]},
+             {"dropped": 0, "rows": [[60, 3, 1, 0, 5, 0]]},
+             {"dropped": 0, "rows": [[50, seq, 0, 0, 6, 0] for seq in (1, 2, 3)]}]
+    return driver, lanes
+
+
+def test_batch_ack_expansion_and_invalid_measurements():
+    driver, lanes = fixture()
+    report, samples = analyze(driver, lanes, True)
+    assert not report["errors"]
+    assert samples["fact_to_durable"] == [45, 38, 25]
+    assert samples["command_to_sdk"] == [9]
+    for mutation in ("overflow", "duplicate", "missing", "causality", "overlap"):
+        broken = copy.deepcopy(lanes)
+        if mutation == "overflow":
+            broken[0]["dropped"] = 1
+        elif mutation == "duplicate":
+            broken[0]["rows"].append(broken[0]["rows"][0])
+        elif mutation == "missing":
+            broken[3]["rows"].pop()
+        elif mutation == "causality":
+            broken[0]["rows"][0][0] = 1
+        elif mutation == "overlap":
+            broken[2]["rows"].append([65, 2, 1, 0, 5, 0])
+        assert analyze(driver, broken, True)[0]["errors"]
+
+
+@pytest.mark.parametrize("trace,deadline", [(True, 5000), (False, 5000), (True, 0)])
+def test_native_driver_actual_four_process_chain(tmp_path, trace, deadline):
+    report, samples = run_trial(tmp_path / "run", orders=32, warmup=8, rate=500, trace=trace,
+                                deadline_ms=deadline)
+    assert report["measurement_valid"], report["errors"]
+    assert report["counts"]["offered"] == 32
+    assert len({v["pid"] for v in report["final"]["workers"].values()}) == 4
+    assert all(v["exitcode"] == 0 for v in report["final"]["workers"].values())
+    if deadline:
+        assert report["counts"]["sdk_accepted"] == 32
+        assert len(samples["callback_to_strategy"]) == 32
+        for name in METRICS:
+            if trace:
+                assert len(samples[name]) == (96 if name.startswith("fact_") else 32)
+    else:
+        assert report["counts"]["expired"] == report["counts"]["refused"] == 32
+        assert all(not samples[name] for name in METRICS)
+    if not trace:
+        assert all(not samples[name] for name in METRICS if name != "callback_to_strategy")

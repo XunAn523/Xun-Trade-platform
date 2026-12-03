@@ -18,6 +18,36 @@ struct Settings {
     std::uint32_t capacity{256}, retained_capacity{4096}, max_orders{4096}, emergency{32};
     std::uint32_t high{70}, low{50};
     std::uint64_t max_age_ns{15000000000ULL};
+    std::uint32_t trace_capacity{0}; // Zero disables instrumentation, including extra clock reads.
+};
+enum TraceStage : unsigned { sdk_enter = 1, sdk_exit, fact_publish, capture_commit, durable_batch, oms_apply };
+struct TraceEntry {
+    std::uint64_t timestamp{}, key{}, value{}, correlation{};
+    std::uint32_t stage{}, producer{};
+};
+struct alignas(64) TraceHeader {
+    Counter written, dropped;
+    std::uint64_t offset{}, capacity{};
+};
+std::uint64_t monotonic_ns() noexcept;
+// One append-only lane per worker. Export only after all writers have joined.
+class Trace {
+    TraceHeader* h_;
+    TraceEntry* entries_;
+public:
+    Trace(void* base, TraceHeader& h) noexcept : h_(&h), entries_(reinterpret_cast<TraceEntry*>(
+        static_cast<std::byte*>(base) + h.offset)) {}
+    bool enabled() const noexcept { return h_->capacity != 0; }
+    std::uint64_t clock() const noexcept { return enabled() ? monotonic_ns() : 0; }
+    void append(unsigned stage, std::uint64_t key, std::uint64_t timestamp,
+                std::uint64_t value = 0, std::uint64_t correlation = 0, unsigned producer = 0) noexcept {
+        if (!enabled()) return;
+        auto n = h_->written.value.load(relaxed);
+        if (n == h_->capacity) { h_->dropped.value.fetch_add(1, relaxed); return; }
+        entries_[n] = {timestamp, key, value, correlation, stage, producer};
+        h_->written.value.store(n + 1, release);
+    }
+    const TraceEntry& at(std::size_t n) const noexcept { return entries_[n]; }
 };
 constexpr unsigned producers = 4;
 enum RingId : unsigned {
@@ -39,6 +69,7 @@ struct alignas(64) Header {
     Counter first_undurable_ns, durable_timestamp_ns, oms_gap, sdk_calls, held, spent, ready, locked, congested, reply_gap;
     Counter owners[24];
     RingHeader rings[ring_count];
+    TraceHeader traces[4];
 };
 class Ring {
     RingHeader* h_;
@@ -77,6 +108,7 @@ public:
     Mapping& operator=(const Mapping&) = delete;
     Header& header() noexcept { return *static_cast<Header*>(base_); }
     Ring ring(unsigned id);
+    Trace trace(unsigned lane) noexcept { return Trace(base_, header().traces[lane]); }
     bool locked() const noexcept { return locked_; }
     std::uintptr_t address() const noexcept { return reinterpret_cast<std::uintptr_t>(base_); }
     std::size_t bytes() const noexcept { return bytes_; }

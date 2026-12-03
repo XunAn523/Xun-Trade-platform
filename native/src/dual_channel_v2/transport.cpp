@@ -18,9 +18,11 @@ bool power2(std::uint32_t n) { return n >= 8 && n <= 1048576 && !(n & (n - 1)); 
 std::size_t layout_bytes(const Settings& c) {
     if (!c.account || !c.generation || !c.epoch || !power2(c.capacity) ||
         !power2(c.retained_capacity) || !power2(c.max_orders) || c.emergency < 2 ||
-        c.emergency >= c.capacity / 2 || !c.low || c.low >= c.high || c.high >= 100 || !c.max_age_ns)
+        c.emergency >= c.capacity / 2 || !c.low || c.low >= c.high || c.high >= 100 || !c.max_age_ns ||
+        (c.trace_capacity && !power2(c.trace_capacity)))
         throw std::invalid_argument("invalid shared RAM settings");
-    return sizeof(Header) + (std::size_t(c.capacity) * (ring_count - 1) + c.retained_capacity) * sizeof(Slot);
+    return sizeof(Header) + (std::size_t(c.capacity) * (ring_count - 1) + c.retained_capacity) * sizeof(Slot)
+        + std::size_t(c.trace_capacity) * 4 * sizeof(TraceEntry);
 }
 std::uint64_t monotonic_ns() noexcept {
     return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -117,7 +119,7 @@ Mapping::Mapping(const std::string& name, bool create, const Settings& c, bool l
             // Creator pre-faults every byte before publishing initialized.
             std::memset(base_, 0, bytes_);
             auto* h = new(base_) Header{};
-            h->magic = magic; h->abi = 2; h->bytes = bytes_; h->settings = c;
+            h->magic = magic; h->abi = 3; h->bytes = bytes_; h->settings = c;
             std::size_t offset = sizeof(Header);
             for (unsigned id = 0; id < ring_count; ++id) {
                 auto& r = h->rings[id]; r.slots_offset = offset;
@@ -127,14 +129,22 @@ Mapping::Mapping(const std::string& name, bool create, const Settings& c, bool l
                     s->sequence.value.store(n, relaxed); offset += sizeof(Slot);
                 }
             }
+            for (auto& trace : h->traces) {
+                trace.offset = offset; trace.capacity = c.trace_capacity;
+                for (unsigned n = 0; n < c.trace_capacity; ++n) {
+                    new(static_cast<std::byte*>(base_) + offset) TraceEntry{};
+                    offset += sizeof(TraceEntry);
+                }
+            }
         } else {
             auto& h = header();
-            if (h.initialized.value.load(acquire) != 1 || h.magic != magic || h.abi != 2 ||
+            if (h.initialized.value.load(acquire) != 1 || h.magic != magic || h.abi != 3 ||
                 h.bytes != bytes_ || h.settings.account != c.account || h.settings.generation != c.generation ||
                 h.settings.epoch != c.epoch || h.settings.capacity != c.capacity ||
                 h.settings.retained_capacity != c.retained_capacity || h.settings.max_orders != c.max_orders ||
                 h.settings.emergency != c.emergency || h.settings.high != c.high || h.settings.low != c.low ||
-                h.settings.max_age_ns != c.max_age_ns) throw std::runtime_error("shared RAM ABI/config mismatch");
+                h.settings.max_age_ns != c.max_age_ns || h.settings.trace_capacity != c.trace_capacity)
+                throw std::runtime_error("shared RAM ABI/config mismatch");
         }
         if (lock_pages) {
 #ifdef _WIN32

@@ -68,6 +68,7 @@ flowchart LR
 `SDK_ACCEPTED`、券商状态和 `durable_seq` 分开，内存接收不代表掉电可恢复。
 
 运行与逐步验收见[双通道 D00–D04](docs/DUAL_CHANNEL_D00_D04_ACCEPTANCE.md)。
+原生发压、五段延时与资源统计见[双通道离线延时测量](docs/DUAL_CHANNEL_OFFLINE_LATENCY.md)。
 当前组合入口是明确的 `OfflineRuntime` 测试适配器；真实 SDK、目标机性能及整机恢复验收属于后续 D05–D07。
 
 当前计算并行度覆盖单机 CPU，账户和会话通过显式计划分片。跨机器计算 RPC、集群共识和自动迁移尚未实现。

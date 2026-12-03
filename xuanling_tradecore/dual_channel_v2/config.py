@@ -33,10 +33,11 @@ class Config:
     wal_batch_ns: int = 1_000_000
     wal_segment_frames: int = 8192
     wal_max_segments: int = 64
+    trace_capacity: int = 0
 
     def __post_init__(self):
         for field in fields(self):
-            if field.name not in ("enabled", "lock_pages", "durability"):
+            if field.name not in ("enabled", "lock_pages", "durability", "trace_capacity"):
                 value = getattr(self, field.name)
                 if type(value) is not int or not 0 < value < 2**63:
                     raise ValueError(f"invalid integer budget: {field.name}")
@@ -51,6 +52,9 @@ class Config:
             n = getattr(self, name)
             if type(n) is not int or n < 8 or n > 1_048_576 or n & (n - 1):
                 raise ValueError(f"{name} must be a bounded power of two")
+        n = self.trace_capacity
+        if type(n) is not int or (n != 0 and (n < 8 or n > 1_048_576 or n & (n - 1))):
+            raise ValueError("trace_capacity must be zero or a bounded power of two")
         if not 2 <= self.emergency_slots < self.ring_capacity // 2:
             raise ValueError("insufficient emergency headroom")
         if not 0 < self.low_percent < self.high_percent < 100:

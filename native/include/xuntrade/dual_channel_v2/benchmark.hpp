@@ -1,0 +1,22 @@
+#pragma once
+#include "transport.hpp"
+#include <vector>
+
+namespace xuntrade::v2 {
+struct BenchSample {
+    std::uint64_t sequence{}, producer{}, scheduled{}, attempt{}, reply{}, callback_enter{}, callback_seen{};
+    std::uint64_t reply_kind{}, callback_pushed{};
+    bool pushed{};
+    std::array<char, 96> reason{};
+};
+struct BenchResult {
+    std::vector<BenchSample> samples;
+    std::uint64_t begin{}, hot_end{}, end{}, callback_sequence{}, errors{}, clock_step{};
+    bool settled{};
+};
+// Offline fixture only. One native thread drives up to four SPSC lanes and one callback source.
+// Samples are preallocated; the hot loop has no Python API, file I/O, allocations or sleeps.
+BenchResult benchmark(Mapping&, std::uint64_t token, unsigned count, unsigned rate,
+                      std::uint64_t first_sequence, std::uint64_t callback_sequence,
+                      unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns);
+}

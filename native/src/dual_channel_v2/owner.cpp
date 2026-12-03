@@ -82,8 +82,12 @@ void Owner::publish(Event& e) noexcept {
     auto previous = h_.published.value.load(relaxed);
     if (previous == h_.durable.value.load(acquire)) h_.first_undurable_ns.value.store(e.timestamp_ns, release);
     e.event_seq = previous + 1;
+    auto trace = m_.trace(0);
+    auto timestamp = trace.clock(); // Before release publication: consumers may run immediately.
     if (!m_.ring(facts).push(e)) { h_.fault.value.fetch_or(integrity, release); killed_ = true; return; }
     h_.published.value.store(e.event_seq, release);
+    trace.append(fact_publish, e.event_seq, timestamp, static_cast<unsigned>(e.kind), e.command_seq,
+                 static_cast<unsigned>(e.producer));
 }
 void Owner::refuse(Event e, unsigned lane, const char* message) noexcept {
     e.kind = Kind::refused; e.event_seq = 0; reason(e, message);
@@ -177,7 +181,12 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now) noexc
         (!cancel_request && fault) || (h_.stop.value.load(acquire) & 1)) {
         result = Kind::refused; reason(e, "NOT_EXECUTED_PRE_SDK");
     } else {
+        auto trace = m_.trace(0);
+        auto enter = trace.clock();
         auto outcome = cancel_request ? sdk_.cancel(record->command, e.native_id) : sdk_.send(record->command);
+        auto exit = trace.clock();
+        trace.append(sdk_enter, e.command_seq, enter, 0, 0, static_cast<unsigned>(e.producer));
+        trace.append(sdk_exit, e.command_seq, exit, 0, 0, static_cast<unsigned>(e.producer));
         result = outcome.kind; e.native_id = outcome.native_id; e.vendor_code = outcome.vendor_code; e.reason = outcome.reason;
         if (result != Kind::sdk_accepted && result != Kind::sdk_rejected && result != Kind::unknown) result = Kind::unknown;
         h_.sdk_calls.value.fetch_add(1, relaxed);

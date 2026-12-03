@@ -3,6 +3,7 @@
 #include "xuntrade/dual_channel_v2/transport.hpp"
 #include "xuntrade/dual_channel_v2/owner.hpp"
 #include "xuntrade/dual_channel_v2/persistence.hpp"
+#include "xuntrade/dual_channel_v2/benchmark.hpp"
 #include <stdexcept>
 
 using namespace xuntrade::v2;
@@ -19,19 +20,19 @@ void destroy(PyObject* obj) { delete mapping(obj); }
 PyObject* open_mapping(PyObject*, PyObject* args) {
     const char* name; int create, lock; PyObject* config;
     if (!PyArg_ParseTuple(args, "spOp", &name, &create, &config, &lock)) return nullptr;
-    if (!PyTuple_CheckExact(config) || PyTuple_GET_SIZE(config) != 10) {
-        PyErr_SetString(PyExc_ValueError, "expected 10 integer settings"); return nullptr;
+    if (!PyTuple_CheckExact(config) || (PyTuple_GET_SIZE(config) != 10 && PyTuple_GET_SIZE(config) != 11)) {
+        PyErr_SetString(PyExc_ValueError, "expected 10 or 11 integer settings"); return nullptr;
     }
-    std::uint64_t n[10];
-    for (int i = 0; i < 10; ++i) {
+    std::uint64_t n[11]{};
+    for (int i = 0; i < PyTuple_GET_SIZE(config); ++i) {
         auto* obj = PyTuple_GET_ITEM(config, i);
         if (!PyLong_CheckExact(obj)) { PyErr_SetString(PyExc_ValueError, "builtin integer required"); return nullptr; }
         n[i] = PyLong_AsUnsignedLongLong(obj); if (PyErr_Occurred()) return nullptr;
-        if (i >= 3 && i < 9 && n[i] > UINT32_MAX) { PyErr_SetString(PyExc_ValueError, "settings overflow"); return nullptr; }
+        if (((i >= 3 && i < 9) || i == 10) && n[i] > UINT32_MAX) { PyErr_SetString(PyExc_ValueError, "settings overflow"); return nullptr; }
     }
     Settings c{n[0], n[1], n[2], static_cast<std::uint32_t>(n[3]), static_cast<std::uint32_t>(n[4]),
         static_cast<std::uint32_t>(n[5]), static_cast<std::uint32_t>(n[6]), static_cast<std::uint32_t>(n[7]),
-        static_cast<std::uint32_t>(n[8]), n[9]};
+        static_cast<std::uint32_t>(n[8]), n[9], static_cast<std::uint32_t>(n[10])};
     try {
         auto m = std::make_unique<Mapping>(name, create != 0, c, lock != 0);
         auto* result = PyCapsule_New(m.get(), capsule_name, destroy);
@@ -233,7 +234,11 @@ PyObject* oms_mark(PyObject*, PyObject* args) {
     if (h.owners[3].value.load(acquire) != token || !token || seq < h.oms_applied.value.load(acquire) || seq > h.captured.value.load(acquire)) {
         PyErr_SetString(PyExc_ValueError, "invalid OMS prefix/owner"); return nullptr;
     }
-    h.oms_applied.value.store(seq, release); Py_RETURN_NONE;
+    auto previous = h.oms_applied.value.load(relaxed);
+    h.oms_applied.value.store(seq, release);
+    auto trace = m->trace(3);
+    if (seq > previous) trace.append(oms_apply, seq, trace.clock());
+    Py_RETURN_NONE;
 }
 PyObject* oms_end(PyObject*, PyObject* args) {
     PyObject* obj; unsigned long long token;
@@ -248,7 +253,55 @@ PyObject* integrity_fault(PyObject*, PyObject* obj) {
     auto* m = mapping(obj); if (!m) return nullptr;
     m->header().fault.value.fetch_or(integrity, release); Py_RETURN_NONE;
 }
+PyObject* dump_trace(PyObject*, PyObject* obj) {
+    auto* m = mapping(obj); if (!m) return nullptr;
+    // Append-only entries become immutable before written is released; a failed worker may
+    // leave a stale READY bit. The benchmark supervisor joins writers before exporting.
+    auto* result = PyList_New(4); if (!result) return nullptr;
+    for (unsigned lane = 0; lane < 4; ++lane) {
+        auto& h = m->header().traces[lane]; auto trace = m->trace(lane);
+        auto count = h.written.value.load(acquire);
+        auto* rows = PyList_New(static_cast<Py_ssize_t>(count));
+        if (!rows) { Py_DECREF(result); return nullptr; }
+        for (std::size_t n = 0; n < count; ++n) {
+            const auto& e = trace.at(n);
+            auto* row = Py_BuildValue("(KKKKII)", e.timestamp, e.key, e.value, e.correlation, e.stage, e.producer);
+            if (!row) { Py_DECREF(rows); Py_DECREF(result); return nullptr; }
+            PyList_SET_ITEM(rows, static_cast<Py_ssize_t>(n), row);
+        }
+        auto* value = Py_BuildValue("{s:K,s:K,s:N}", "capacity", h.capacity,
+                                  "dropped", h.dropped.value.load(acquire), "rows", rows);
+        if (!value) { Py_DECREF(result); return nullptr; }
+        PyList_SET_ITEM(result, lane, value);
+    }
+    return result;
+}
+PyObject* run_benchmark(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned count, rate, lanes; unsigned long long token, first, cbseq, deadline, drain;
+    if (!PyArg_ParseTuple(args, "OKIIKKIKK", &obj, &token, &count, &rate, &first, &cbseq, &lanes, &deadline, &drain)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    try {
+        BenchResult result;
+        { AllowThreads unlocked; result = benchmark(*m, token, count, rate, first, cbseq, lanes, deadline, drain); }
+        auto* rows = PyList_New(static_cast<Py_ssize_t>(result.samples.size())); if (!rows) return nullptr;
+        for (std::size_t n = 0; n < result.samples.size(); ++n) {
+            const auto& s = result.samples[n];
+            auto* row = Py_BuildValue("(KKKKKKKKKis)", s.sequence, s.producer, s.scheduled, s.attempt, s.reply,
+                                     s.callback_enter, s.callback_seen, s.reply_kind, s.callback_pushed,
+                                     int(s.pushed), s.reason.data());
+            if (!row) { Py_DECREF(rows); return nullptr; }
+            PyList_SET_ITEM(rows, static_cast<Py_ssize_t>(n), row);
+        }
+        return Py_BuildValue("{s:N,s:K,s:K,s:K,s:K,s:K,s:K,s:O}", "rows", rows,
+            "begin_ns", result.begin, "hot_end_ns", result.hot_end, "end_ns", result.end,
+            "callback_sequence", result.callback_sequence, "errors", result.errors,
+            "clock_min_step_ns", result.clock_step, "settled", result.settled ? Py_True : Py_False);
+    } catch (...) { translate(); return nullptr; }
+}
+PyObject* clock_ns(PyObject*, PyObject*) { return PyLong_FromUnsignedLongLong(monotonic_ns()); }
 PyMethodDef methods[] = {
+    {"benchmark", run_benchmark, METH_VARARGS, nullptr}, {"trace_dump", dump_trace, METH_O, nullptr},
+    {"clock_ns", clock_ns, METH_NOARGS, nullptr},
     {"open", open_mapping, METH_VARARGS, nullptr}, {"roundtrip", roundtrip, METH_O, nullptr},
     {"push", push, METH_VARARGS, nullptr}, {"take", take, METH_VARARGS, nullptr},
     {"info", info, METH_O, nullptr}, {"claim", claim, METH_VARARGS, nullptr},

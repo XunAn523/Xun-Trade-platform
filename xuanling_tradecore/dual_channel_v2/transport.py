@@ -15,7 +15,8 @@ class Transport:
         self.handle = _dual_v2.open(name, create, (
             config.account, config.generation, config.epoch, config.ring_capacity,
             config.retained_capacity, config.max_orders, config.emergency_slots,
-            config.high_percent, config.low_percent, config.max_undurable_ns), config.lock_pages)
+            config.high_percent, config.low_percent, config.max_undurable_ns,
+            config.trace_capacity), config.lock_pages)
 
     def push(self, ring: int, event: Event) -> bool:
         return _dual_v2.push(self.handle, ring, event.encode())

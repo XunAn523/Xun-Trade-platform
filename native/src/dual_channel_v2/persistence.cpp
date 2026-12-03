@@ -31,6 +31,8 @@ bool Capture::step(unsigned stop_after) noexcept {
     }
     if (stop_after == 1) return false;
     h.captured.value.store(p->event_seq, release);
+    auto trace = m_.trace(1);
+    trace.append(capture_commit, p->event_seq, trace.clock());
     if (stop_after == 2) return false;
     if (!m_.ring(live).push(*p)) h.oms_gap.value.store(p->event_seq, release);
     source.pop(); return true;
@@ -210,6 +212,8 @@ bool Wal::step(bool force, unsigned fault) {
         if (fault == 4) throw std::runtime_error("injected crash after flush before RAM ack");
         h.durable_timestamp_ns.value.store(last_timestamp, release);
         h.durable.value.store(durable + count, release);
+        auto trace = m_.trace(2);
+        trace.append(durable_batch, durable + count, trace.clock(), durable + 1);
         for (std::size_t i = 0; i < count; ++i) queue.pop();
         first_pending_ = 0; return true;
     } catch (...) { h.fault.value.fetch_or(wal_failure, release); throw; }

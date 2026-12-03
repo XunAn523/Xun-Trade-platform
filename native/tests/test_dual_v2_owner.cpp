@@ -25,7 +25,7 @@ struct SlowSdk : Sdk {
     SdkResult cancel(const Event& e, const std::array<char, 64>&) noexcept override { return send(e); }
 };
 int main() {
-    Settings c; c.max_orders = 256; c.retained_capacity = 1024;
+    Settings c; c.max_orders = 256; c.retained_capacity = 1024; c.trace_capacity = 1024;
     Mapping m("owner_" + std::to_string(monotonic_ns()), true, c, false);
     OfflineSdk sdk; Owner owner(m, sdk, 123);
     Event grant{}; grant.kind = Kind::grant; grant.account = grant.generation = grant.epoch = 1;

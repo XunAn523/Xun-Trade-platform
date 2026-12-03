@@ -259,7 +259,8 @@ v3 journal 有页面预建/预加载和回收逻辑，page 通过 OS 层建立�
 
 当前已有 `native/include/xuntrade/dual_channel_v2/`、`native/src/dual_channel_v2/`、
 `xuanling_tradecore/oms/async_reducer_v2.py` 和 `xuanling_tradecore/dual_channel_v2/` 的独立实现。
-专用延时基准仍待编写；现有 `dual_channel_v2.demo` 与四进程测试只作功能验证。
+专用 C++20 发压与 RAM 分段采样见[离线延时测量](DUAL_CHANNEL_OFFLINE_LATENCY.md)；
+`dual_channel_v2.demo` 与四进程测试只作功能验证。
 现有 `JournalDispatchV1` 保留为同步持久化对照；不删除其屏障后冒充同语义优化。
 现有 Python OMS 领域逻辑用于 reducer 与慢速一致性 oracle；原 SDK 端口、身份核对和 C++20 计算按合同复用。
 
@@ -283,7 +284,7 @@ OMS暂停试验预先配置足够的未过期执行预算和 WAL 磁盘保留量
 
 ## 13. D04 之后的建议顺序
 
-以下是后续方案，不代表已开始执行 D05–D07。当前没有 v2 的 P50/P99/P99.9 实测数据，旧 v1 的秒级尾延迟不能代替新路径结果。
+以下是 D04 后的顺序，不代表已开始执行 D05–D07。第一步的工具和口径见[离线延时测量](DUAL_CHANNEL_OFFLINE_LATENCY.md)，旧 v1 的秒级尾延迟不能代替新路径结果。
 
 ### 第一步：建立离线分段延时基线
 

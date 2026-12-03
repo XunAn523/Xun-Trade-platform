@@ -1,0 +1,384 @@
+"""Offline four-process latency measurement; traffic loop is C++20 with the GIL released."""
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import json
+import math
+import os
+import platform
+import subprocess
+import threading
+from collections import Counter
+from dataclasses import asdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+import psutil
+from xuanling_tradecore.dual_channel_v2.config import Config
+from xuanling_tradecore.dual_channel_v2.protocol import Event, Kind
+from xuanling_tradecore.dual_channel_v2.runtime import OfflineRuntime
+from xuanling_tradecore.dual_channel_v2.wal_reader import WalReader
+from xuntrade_omsems import _dual_v2
+
+ROOT = Path(__file__).resolve().parents[2]
+METRICS = ("command_to_sdk", "sdk_call", "callback_to_strategy", "fact_to_oms", "fact_to_durable")
+DRIVER_COLUMNS = ["sequence", "producer", "scheduled_ns", "attempt_ns", "reply_ns",
+                  "callback_enter_ns", "callback_seen_ns", "reply_kind", "callback_pushed",
+                  "command_pushed", "reason"]
+TRACE_COLUMNS = ["timestamp_ns", "key", "value", "command_sequence", "stage", "producer"]
+
+
+def quantiles(values):
+    """Exact nearest rank; raw integer ns retained, displayed as microseconds."""
+    values = sorted(values)
+    if not values:
+        return {"count": 0, "p50_us": None, "p99_us": None, "p999_us": None, "max_us": None}
+    if values[0] < 0:
+        raise ValueError("negative latency / invalid clock causality")
+    return {"count": len(values),
+            **{name: values[math.ceil(len(values) * p) - 1] / 1000
+               for name, p in (("p50_us", .5), ("p99_us", .99), ("p999_us", .999))},
+            "max_us": values[-1] / 1000}
+
+
+def analyze(driver, traces, enabled):
+    rows = driver["rows"]
+    errors = []
+    counts = Counter(offered=len(rows))
+    reasons = Counter()
+    samples = {name: [] for name in (*METRICS, "command_to_reply", "scheduled_to_reply",
+                                    "scheduling_lateness", "fact_to_capture")}
+    stages = {n: {} for n in range(1, 7)}
+    for lane in traces:
+        if lane["dropped"]:
+            errors.append("trace overflow")
+        for stamp, key, value, correlation, stage, producer in lane["rows"]:
+            if stage not in stages:
+                errors.append("unknown trace stage")
+                continue
+            identity = (producer, key) if stage in (1, 2) else key
+            if identity in stages[stage]:
+                errors.append(f"duplicate stage {stage}")
+            stages[stage][identity] = (stamp, value, correlation, producer)
+    durable = {}
+    for last, (stamp, first, _, _) in stages[5].items():
+        if first < 1 or last < first or last - first >= 2048:
+            errors.append("invalid durable batch interval")
+            continue
+        for seq in range(first, last + 1):
+            if seq in durable:
+                errors.append("overlapping durable batch")
+            durable[seq] = stamp
+    identities = set()
+
+    def latency(name, start, end):
+        if not start or not end or end < start:
+            errors.append(f"missing/negative {name}")
+        else:
+            samples[name].append(end - start)
+
+    for seq, producer, scheduled, attempt, reply, cb_enter, cb_seen, kind, cb_pushed, pushed, reason in rows:
+        key = (producer, seq)
+        if key in identities:
+            errors.append("duplicate offered identity")
+        identities.add(key)
+        if not attempt:
+            counts["unattempted"] += 1
+            errors.append("unattempted offered command")
+            continue
+        # Equality is allowed at sub-clock resolution.
+        latency("scheduling_lateness", scheduled, attempt)
+        if not pushed:
+            counts["ingress_full"] += 1
+            reasons["INGRESS_FULL"] += 1
+            continue
+        counts["enqueued"] += 1
+        if not reply:
+            counts["missing_reply"] += 1
+            errors.append("missing command reply")
+            continue
+        latency("command_to_reply", attempt, reply)
+        latency("scheduled_to_reply", scheduled, reply)
+        label = {11: "sdk_accepted", 12: "sdk_rejected", 13: "unknown", 16: "refused"}.get(kind)
+        if label is None:
+            errors.append("unexpected reply kind")
+            continue
+        counts[label] += 1
+        if kind != 11:
+            reasons[reason or label] += 1
+        if reason == "DEADLINE_EXPIRED":
+            counts["expired"] += 1
+        if reason == "NOT_EXECUTED_PRE_SDK":
+            counts["pre_sdk_recheck_refused"] += 1  # Could be expiry, fence or stop; do not mislabel.
+        if enabled and kind in (11, 12, 13):
+            enter = stages[1].get(key, (0,))[0]
+            exit_ns = stages[2].get(key, (0,))[0]
+            latency("command_to_sdk", attempt, enter)
+            latency("sdk_call", enter, exit_ns)
+        if kind == 11:
+            counts["callback_published"] += cb_pushed
+            counts["callback_visible"] += bool(cb_seen)
+            if not cb_pushed:
+                errors.append("callback ingress failure")
+            latency("callback_to_strategy", cb_enter, cb_seen)
+    selected_facts = []
+    if enabled:
+        all_facts = set(stages[3])
+        if all_facts != set(stages[4]) or all_facts != set(stages[6]) or all_facts != set(durable):
+            errors.append("incomplete fact/capture/OMS/durable trace coverage")
+        for seq, (stamp, _, command_seq, producer) in stages[3].items():
+            if (producer, command_seq) not in identities:
+                continue
+            selected_facts.append(seq)
+            latency("fact_to_capture", stamp, stages[4].get(seq, (0,))[0])
+            latency("fact_to_oms", stamp, stages[6].get(seq, (0,))[0])
+            latency("fact_to_durable", stamp, durable.get(seq, 0))
+        expected_calls = counts["sdk_accepted"] + counts["sdk_rejected"] + counts["unknown"]
+        for stage in (1, 2):
+            if len(identities & stages[stage].keys()) != expected_calls:
+                errors.append("SDK trace count mismatch")
+    if driver["errors"] or not driver["settled"]:
+        errors.append("native driver error or drain timeout")
+    counts["facts_measured"] = len(selected_facts) if enabled else None
+    for name in ("refused", "expired", "sdk_rejected", "unknown", "ingress_full", "missing_reply",
+                 "unattempted", "pre_sdk_recheck_refused"):
+        counts.setdefault(name, 0)
+    return {"counts": dict(counts), "reasons": dict(reasons), "errors": sorted(set(errors)),
+            "metrics": {name: quantiles(values) for name, values in samples.items()}}, samples
+
+
+def revision():
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True, encoding="utf-8").strip()
+    inputs = [ROOT / "CMakeLists.txt", ROOT / "setup.py"]
+    for folder in ("native/include/xuntrade/dual_channel_v2", "native/src/dual_channel_v2"):
+        inputs.extend(p for p in (ROOT / folder).rglob("*") if p.is_file())
+    files = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+             for p in sorted(inputs)}
+    binary = Path(_dual_v2.__file__)
+    # Rebuild is mandatory after a native edit. Hash both inputs and the loaded binary for provenance.
+    if binary.stat().st_mtime_ns < max(p.stat().st_mtime_ns for p in inputs):
+        raise RuntimeError("native source newer than loaded extension; rebuild and copy Release module")
+    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain")),
+            "native_inputs_sha256": files, "extension_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+            "extension_file": binary.name, "python": platform.python_version(), "cplusplus": 202002}
+
+
+def resource_snapshot(processes):
+    result = {}
+    for role, process in processes.items():
+        try:
+            with process.oneshot():
+                mem = process.memory_info()._asdict()
+                cpu = process.cpu_times()
+                io = process.io_counters()._asdict()
+                result[role] = {"pid": process.pid, "cpu_seconds": cpu.user + cpu.system,
+                                "rss_bytes": mem["rss"], "page_faults": mem.get("num_page_faults"),
+                                "threads": process.num_threads(), "io": io}
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            result[role] = {"unavailable": True}
+    return {"timestamp_ns": _dual_v2.clock_ns(), "processes": result,
+            "host_available_bytes": psutil.virtual_memory().available}
+
+
+def resource_summary(rows):
+    result = {}
+    if len(rows) < 2:
+        return result
+    seconds = (rows[-1]["timestamp_ns"] - rows[0]["timestamp_ns"]) / 1e9
+    for role in rows[0]["processes"]:
+        values = [r["processes"][role] for r in rows if not r["processes"][role].get("unavailable")]
+        if len(values) != len(rows):
+            result[role] = {"incomplete": True}
+            continue
+        first, last = values[0], values[-1]
+        result[role] = {"cpu_seconds": last["cpu_seconds"] - first["cpu_seconds"],
+                        "cpu_one_core_percent": 100 * (last["cpu_seconds"] - first["cpu_seconds"]) / seconds,
+                        "peak_sampled_rss_bytes": max(v["rss_bytes"] for v in values),
+                        "peak_sampled_threads": max(v["threads"] for v in values),
+                        "page_faults_delta": (last["page_faults"] - first["page_faults"]
+                                              if first["page_faults"] is not None else None),
+                        "io_delta": {k: last["io"][k] - first["io"][k] for k in first["io"]}}
+    return {"window_seconds": seconds, "samples": len(rows), "processes": result,
+            "peak_sampled_sum_rss_bytes": max(sum(p.get("rss_bytes", 0) for p in r["processes"].values()) for r in rows),
+            "rss_note": "shared mappings are counted in each process; sum is not unique physical memory",
+            "cpu_note": "100% means one logical CPU; driver/monitor included; window includes drain and result marshalling"}
+
+
+def power2(n):
+    return max(8, 1 << (n - 1).bit_length())
+
+
+def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
+              trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False):
+    directory.mkdir(parents=True, exist_ok=False)
+    total = orders + warmup
+    cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=1024,
+                 retained_capacity=power2(total * 6 + 64), max_orders=power2(total * 2),
+                 emergency_slots=64, lock_pages=lock_pages,
+                 wal_max_segments=math.ceil((total * 3 + 1) / 8192),
+                 trace_capacity=power2(total * 8 + 64) if trace else 0)
+    runtime = OfflineRuntime(directory / "wal", cfg, native_ingress=True)
+    raw = {"config": asdict(cfg), "rate": rate, "lanes": lanes,
+           "driver_columns": DRIVER_COLUMNS, "trace_columns": TRACE_COLUMNS,
+           "deadline_ms": deadline_ms, "resource_samples": []}
+    stop_monitor = threading.Event()
+    monitor = None
+    try:
+        runtime.start()
+        lease = _dual_v2.clock_ns() + int((total / rate + drain_seconds * 3 + 60) * 1e9)
+        if not runtime.grant(Event(Kind.GRANT, 1, 1, 1, grant_seq=1, grant_id=1,
+                                   quota=total * 100, lease_ns=lease)):
+            raise RuntimeError("grant ingress failed")
+        runtime._wait(lambda: runtime.status()["oms_applied_seq"] == 1 and runtime.status()["durable_seq"] == 1)
+        cbseq = 0
+        if warmup:
+            raw["warmup"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), warmup, rate, 1, 0,
+                                              lanes, 5_000_000_000, int(drain_seconds * 1e9))
+            if not raw["warmup"]["settled"]:
+                raise RuntimeError("warmup did not drain")
+            cbseq = raw["warmup"]["callback_sequence"]
+        processes = {role: psutil.Process(p.pid) for role, p in runtime.processes.items()}
+        processes["driver_monitor"] = psutil.Process(os.getpid())
+
+        def sample():
+            while not stop_monitor.is_set():
+                raw["resource_samples"].append(resource_snapshot(processes))
+                if any(p.exitcode is not None for p in runtime.processes.values()):
+                    _dual_v2.stop(runtime.transport.handle, 16)
+                stop_monitor.wait(.1)
+
+        raw["resource_samples"].append(resource_snapshot(processes))
+        monitor = threading.Thread(target=sample, name="v2-resource-monitor", daemon=True)
+        monitor.start()
+        raw["driver"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), orders, rate,
+                                          warmup + 1, cbseq, lanes, int(deadline_ms * 1e6),
+                                          int(drain_seconds * 1e9))
+        stop_monitor.set()
+        monitor.join(5)
+        raw["resource_samples"].append(resource_snapshot(processes))
+        raw["final"] = runtime.close()
+        raw["oms"] = runtime.read_model()
+    except Exception as exc:
+        raw["failure"] = f"{type(exc).__name__}: {exc}"
+        runtime._abort_workers()
+        raw["final"] = runtime.status()
+    finally:
+        stop_monitor.set()
+        if monitor:
+            monitor.join(5)
+    # Export after quiescence, including failed rounds. No benchmark artifact I/O in the hot interval.
+    raw["traces"] = _dual_v2.trace_dump(runtime.transport.handle)
+    if "driver" not in raw:
+        raw["driver"] = {"rows": [], "errors": 1, "settled": False}
+    report, samples = analyze(raw["driver"], raw["traces"], trace)
+    report["rate_offered_per_second"] = rate
+    report["trace_enabled"] = trace
+    report["config"] = asdict(cfg)
+    report["resources"] = resource_summary(raw["resource_samples"])
+    report["final"] = raw["final"]
+    report["clock_min_step_ns"] = raw["driver"].get("clock_min_step_ns")
+    if "hot_end_ns" in raw["driver"]:
+        duration = (raw["driver"]["hot_end_ns"] - raw["driver"]["begin_ns"]) / 1e9
+        report["traffic_seconds"] = duration
+        report["cold_drain_seconds"] = (raw["driver"]["end_ns"] - raw["driver"]["hot_end_ns"]) / 1e9
+        report["accepted_per_second"] = report["counts"].get("sdk_accepted", 0) / duration
+    if raw.get("failure"):
+        report["errors"].append(raw["failure"])
+    if "warmup" in raw:
+        warm_report, _ = analyze(raw["warmup"], raw["traces"], trace)
+        report["warmup_counts"] = warm_report["counts"]
+        report["errors"].extend(warm_report["errors"])
+    final = raw["final"]
+    if final["fault"] or final["reply_gap"] or final["unexecuted_on_close"]:
+        report["errors"].append("runtime fault/reply gap/unexecuted commands")
+    if len({final[k] for k in ("published_seq", "captured_seq", "durable_seq", "oms_applied_seq")}) != 1:
+        report["errors"].append("final watermarks disagree")
+    all_rows = raw["driver"]["rows"] + raw.get("warmup", {}).get("rows", [])
+    calls = sum(r[7] in (11, 12, 13) for r in all_rows)
+    filled = sum(bool(r[6]) for r in all_rows)
+    holds = sum(r[7] in (11, 13) for r in all_rows) - filled
+    if final["sdk_calls"] != calls or final["spent"] != filled * 100 or final["held"] != holds * 100:
+        report["errors"].append("native call/funds reconciliation failed")
+    oms = raw.get("oms", {})
+    if (oms.get("risk_held"), oms.get("risk_spent"), oms.get("cash_delta")) != (final["held"], final["spent"], -filled * 100):
+        report["errors"].append("OMS funds reconciliation failed")
+    try:
+        reader = WalReader(directory / "wal", cfg)
+        verified = 0
+        for start in range(1, final["durable_seq"] + 1, 4096):
+            verified += sum(1 for _ in reader.read(start, final["durable_seq"], 4096))
+        report["wal_verified_frames"] = verified
+        if verified != final["published_seq"] or reader.commit().seq != verified:
+            report["errors"].append("WAL prefix reconciliation failed")
+    except Exception as exc:
+        report["errors"].append(f"WAL verification: {exc}")
+    report["wal_file_sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                  for p in (directory / "wal").glob("*.v2*")}
+    report["errors"] = sorted(set(report["errors"]))
+    report["measurement_valid"] = not report["errors"]
+    raw["report"] = report
+    payload = gzip.compress(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0)
+    (directory / "raw.json.gz").write_bytes(payload)
+    report["raw_sha256"] = hashlib.sha256(payload).hexdigest()
+    return report, samples
+
+
+def aggregate(runs, samples):
+    result = []
+    for rate in sorted({r["rate_offered_per_second"] for r in runs}):
+        for enabled in (False, True):
+            indices = [i for i, r in enumerate(runs) if r["rate_offered_per_second"] == rate and r["trace_enabled"] == enabled]
+            if not indices:
+                continue
+            result.append({"rate": rate, "trace_enabled": enabled, "rounds": len(indices),
+                           "measurement_valid": all(runs[i]["measurement_valid"] for i in indices),
+                           "counts": dict(sum((Counter({k: v for k, v in runs[i]["counts"].items() if v is not None}) for i in indices), Counter())),
+                           "metrics": {name: quantiles([v for i in indices for v in samples[i][name]])
+                                       for name in samples[indices[0]]}})
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--orders", type=int, default=10000)
+    parser.add_argument("--warmup", type=int, default=256)
+    parser.add_argument("--rates", type=int, nargs="+", default=[500, 2000])
+    parser.add_argument("--rounds", type=int, default=3)
+    parser.add_argument("--allow-dirty", action="store_true", help="diagnostic only")
+    args = parser.parse_args()
+    source = revision()
+    if source["dirty"] and not args.allow_dirty:
+        parser.error("formal measurements require a clean committed source")
+    args.output.mkdir(parents=True, exist_ok=False)
+    report = {"schema": 1, "source": source, "time_utc": datetime.now(timezone.utc).isoformat(),
+              "host": {"os": platform.platform(), "machine": platform.machine(),
+                       "logical_cpus": psutil.cpu_count(), "physical_cpus": psutil.cpu_count(logical=False),
+                       "ram_bytes": psutil.virtual_memory().total},
+              "scope": "offline SDK, one native driver across four lanes, unlocked Windows/Linux development profile; not production SLA",
+              "method": "open loop; no admission retry; exact nearest-rank quantiles; trace off/on AB BA AB; no affinity changes",
+              "runs": []}
+    all_samples = []
+    for rate in args.rates:
+        for repeat in range(args.rounds):
+            for enabled in ((False, True) if repeat % 2 == 0 else (True, False)):
+                name = f"r{rate}-n{repeat + 1}-trace{int(enabled)}"
+                print(f"starting {name}", flush=True)
+                trial, samples = run_trial(args.output / name, orders=args.orders, warmup=args.warmup,
+                                           rate=rate, trace=enabled)
+                trial["name"] = name
+                trial["raw_file"] = f"{name}/raw.json.gz"
+                report["runs"].append(trial)
+                all_samples.append(samples)
+                report["aggregate"] = aggregate(report["runs"], all_samples)
+                (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+                print(json.dumps({"name": name, "valid": trial["measurement_valid"], "counts": trial["counts"],
+                                  "errors": trial["errors"]}), flush=True)
+    return 0 if all(r["measurement_valid"] for r in report["runs"]) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

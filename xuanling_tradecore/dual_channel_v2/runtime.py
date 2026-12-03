@@ -55,7 +55,7 @@ def _worker(role: str, name: str, config: Config, root: str):
 class OfflineRuntime:
     """Guardian owns the shared mapping until all workers exit. No live broker support."""
 
-    def __init__(self, root: Path, config: Config, *, name: str | None = None):
+    def __init__(self, root: Path, config: Config, *, name: str | None = None, native_ingress: bool = False):
         if not config.enabled:
             raise ValueError("explicit v2 enable/async durability acknowledgement required")
         self.root = Path(root).resolve()
@@ -68,7 +68,8 @@ class OfflineRuntime:
         self.closing = False
         self.unexecuted_on_close: list[dict] = []
         self.started = False
-        for role in range(4, 9):
+        self.native_ingress = native_ingress
+        for role in range(8 if native_ingress else 4, 9):
             _dual_v2.claim(self.transport.handle, role, os.getpid())
 
     def _spawn(self, role: str):
@@ -114,6 +115,8 @@ class OfflineRuntime:
 
     def submit(self, event: Event) -> bool:
         self._active()
+        if self.native_ingress:
+            raise RuntimeError("ingress belongs to the native driver")
         if event.producer not in range(1, 5) or event.kind not in (Kind.NEW, Kind.CANCEL):
             raise ValueError("expected a command on one of four producer lanes")
         return self.transport.push((4 if event.kind == Kind.CANCEL else 0) + event.producer - 1, event)
@@ -125,6 +128,8 @@ class OfflineRuntime:
         return self.transport.push(12, event)
 
     def take(self, producer: int = 1) -> Event | None:
+        if self.native_ingress:
+            raise RuntimeError("reply endpoints belong to the native driver")
         if producer not in range(1, 5):
             raise ValueError("invalid producer")
         return self.transport.take(8 + producer - 1)
