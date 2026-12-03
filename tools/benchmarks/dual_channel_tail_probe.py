@@ -13,6 +13,7 @@ from pathlib import Path
 from tools.benchmarks.dual_channel_v2 import quantiles, revision, run_trial
 from xuanling_tradecore.dual_channel_v2 import consumer as consumer_module
 from xuanling_tradecore.dual_channel_v2.runtime import OfflineRuntime, _worker
+from xuanling_tradecore.dual_channel_v2.snapshot import SnapshotWorker
 from xuanling_tradecore.dual_channel_v2.transport import Transport
 from xuntrade_omsems import _dual_v2
 
@@ -61,11 +62,12 @@ def _probe_worker(role, name, config, root):
                               config.wal_segment_frames, config.wal_max_segments,
                               config.wal_batch_ns, os.getpid(), True)
         _dual_v2.wal_run(worker)
-    elif role == "oms":
+    elif role in ("oms", "snapshot"):
         rec = Recorder()
-        cls = consumer_module.AsyncConsumer
-        cls.pump = rec.wrap("oms_pump", cls.pump, method=True)
-        cls.snapshot = rec.wrap("snapshot_total", cls.snapshot, method=True, snapshot=True)
+        cls = consumer_module.AsyncConsumer if role == "oms" else SnapshotWorker
+        cls.pump = rec.wrap(f"{role}_pump", cls.pump, method=True)
+        if role == "snapshot":
+            cls.snapshot = rec.wrap("snapshot_total", cls.snapshot, method=True, snapshot=True)
         # Only this isolated diagnostic child changes these functions. No parent/EMS hooks.
         for module, attr, stage in [(json, "dump", "snapshot_json"), (os, "fsync", "snapshot_fsync"),
                                     (os, "replace", "snapshot_replace")]:
@@ -76,12 +78,12 @@ def _probe_worker(role, name, config, root):
                 return (_new if rec.snapshot_depth else _old)(*args, **kwargs)
 
             setattr(module, attr, conditional)
-        time.sleep = rec.wrap("oms_sleep", time.sleep)
+        time.sleep = rec.wrap(f"{role}_sleep", time.sleep)
         _worker(role, name, config, root)
         # All worker processing is finished before exporting this RAM-only recording.
         data = {"columns": ["stage", "begin_ns", "end_ns", "thread_cpu_ns", "prefix_before", "prefix_after"],
                 "dropped": rec.dropped, "rows": rec.rows}
-        Path(root, "oms-probe.json.gz").write_bytes(gzip.compress(json.dumps(data).encode(), mtime=0))
+        Path(root, f"{role}-probe.json.gz").write_bytes(gzip.compress(json.dumps(data).encode(), mtime=0))
     else:
         _worker(role, name, config, root)
 
@@ -119,7 +121,7 @@ def summarize(raw, oms):
                          "largest_spans": rows[:5]}
     if oms["dropped"]:
         errors.append("OMS probe overflow")
-    if not set(WAL_STAGES.values()) <= result.keys() or "snapshot_fsync" not in result:
+    if not set(WAL_STAGES.values()) <= result.keys() or "oms_pump" not in result:
         errors.append("missing cold stages")
     # Inner snapshot stages are nested within snapshot_total; do not sum nested spans as elapsed time.
     return {"stages": result, "errors": errors,
@@ -147,8 +149,15 @@ def main():
         probe_path = folder / "wal/oms-probe.json.gz"
         if probe_path.exists():
             probe = json.loads(gzip.decompress(probe_path.read_bytes()))
+            snapshot_path = folder / "wal/snapshot-probe.json.gz"
+            if snapshot_path.exists():
+                snapshot_probe = json.loads(gzip.decompress(snapshot_path.read_bytes()))
+                probe["rows"].extend(snapshot_probe["rows"])
+                probe["dropped"] += snapshot_probe["dropped"]
             detail = summarize(raw, probe)
             detail["oms_probe_sha256"] = hashlib.sha256(probe_path.read_bytes()).hexdigest()
+            if snapshot_path.exists():
+                detail["snapshot_probe_sha256"] = hashlib.sha256(snapshot_path.read_bytes()).hexdigest()
         else:
             detail = {"stages": {}, "errors": ["missing OMS probe export"]}
         report["runs"].append({"trial": trial, "detail": detail, "directory": folder.name})

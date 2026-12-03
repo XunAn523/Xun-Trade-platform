@@ -1,4 +1,4 @@
-"""Explicit offline composition with four isolated workers; real SDK is D05 scope."""
+"""Explicit offline composition with isolated execution, consumption and query workers."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from xuntrade_omsems import _dual_v2
 from .config import Config
 from .consumer import AsyncConsumer
 from .protocol import Event, Kind
+from .snapshot import SnapshotWorker
 from .transport import Transport
 
 
@@ -33,21 +34,18 @@ def _worker(role: str, name: str, config: Config, root: str):
         _dual_v2.wal_run(handle)
     elif role == "oms":
         consumer = AsyncConsumer(transport, Path(root), token=token)
-        next_snapshot = 0.0
         try:
             while not transport.info()["stop"] & 8:
                 if transport.info()["pause"] & 8:
                     time.sleep(0.005)
                     continue
                 consumer.pump()
-                if time.monotonic() >= next_snapshot:
-                    consumer.snapshot()
-                    next_snapshot = time.monotonic() + 0.25
                 time.sleep(0.001)
             consumer.pump(4096)
-            consumer.snapshot()
         finally:
             consumer.close()
+    elif role == "snapshot":
+        SnapshotWorker(transport, Path(root), token=token).run()
     else:
         raise ValueError("unknown v2 worker")
 
@@ -78,13 +76,14 @@ class OfflineRuntime:
         p.start()
         self.processes[role] = p
 
-    def _wait(self, condition, timeout: float = 30):
+    def _wait(self, condition, timeout: float = 30, *, include_snapshot=False):
         end = time.monotonic() + timeout
         while not condition():
             failed = [(name, p.exitcode) for name, p in self.processes.items()
-                      if p.exitcode is not None and p.exitcode != 0]
+                      if p.exitcode is not None and p.exitcode != 0 and (name != "snapshot" or include_snapshot)]
             if failed:
-                _dual_v2.integrity_fault(self.transport.handle)
+                if any(name != "snapshot" for name, _ in failed):
+                    _dual_v2.integrity_fault(self.transport.handle)
                 raise RuntimeError(f"v2 worker failure: {failed}")
             if time.monotonic() >= end:
                 raise TimeoutError(f"v2 wait exceeded budget: {self.transport.info()}")
@@ -102,8 +101,9 @@ class OfflineRuntime:
             self._spawn("owner")
             if start_oms:
                 self._spawn("oms")
-            mask = 15 if start_oms else 7
-            self._wait(lambda: self.transport.info()["ready"] & mask == mask)
+                self._spawn("snapshot")
+            mask = 47 if start_oms else 7
+            self._wait(lambda: self.transport.info()["ready"] & mask == mask, include_snapshot=True)
         except Exception:
             self._abort_workers()
             raise
@@ -146,6 +146,21 @@ class OfflineRuntime:
     def pause_wal(self, value: bool = True):
         _dual_v2.pause(self.transport.handle, 4, value)
 
+    def pause_snapshot(self, value: bool = True):
+        _dual_v2.pause(self.transport.handle, 32, value)
+
+    def restart_snapshot(self):
+        self._active()
+        previous = self.processes.get("snapshot")
+        if previous:
+            _dual_v2.stop(self.transport.handle, 32)
+            previous.join(10)
+            if previous.is_alive():
+                raise TimeoutError("snapshot writer has not exited")
+            _dual_v2.snapshot_end(self.transport.handle, previous.pid)
+        self._spawn("snapshot")
+        self._wait(lambda: self.transport.info()["ready"] & 32, include_snapshot=True)
+
     def restart_oms(self):
         self._active()
         previous = self.processes.get("oms")
@@ -161,7 +176,13 @@ class OfflineRuntime:
 
     def read_model(self) -> dict:
         with (self.root / "oms" / "query.json").open("r", encoding="utf-8") as stream:
-            return json.load(stream)
+            state = json.load(stream)
+        current = self.transport.info()
+        state["query_status"] = {"current_oms_seq": current["oms_applied_seq"],
+                                 "lag_events": max(0, current["oms_applied_seq"] - state["oms_applied_seq"]),
+                                 "worker_alive": bool(self.processes.get("snapshot") and self.processes["snapshot"].is_alive()),
+                                 "fault": current["snapshot_fault"]}
+        return state
 
     def status(self) -> dict:
         state = self.transport.info()
@@ -179,7 +200,7 @@ class OfflineRuntime:
                 raise RuntimeError(f"{role} did not stop cleanly; retained RAM remains owned by guardian")
 
     def _abort_workers(self):
-        _dual_v2.stop(self.transport.handle, 15)
+        _dual_v2.stop(self.transport.handle, 47)
         for p in self.processes.values():
             p.join(2)
             if p.is_alive():
@@ -208,6 +229,10 @@ class OfflineRuntime:
                 self.pause_oms(False)
                 self._wait(lambda: self.transport.info()["oms_applied_seq"] == target)
                 self._stop_worker("oms", 8)
+            if "snapshot" in self.processes:
+                self.pause_snapshot(False)
+                self._wait(lambda: self.transport.info()["snapshot_written_seq"] == target, include_snapshot=True)
+                self._stop_worker("snapshot", 32)
             self.closed = True
             return self.status()
         except Exception:

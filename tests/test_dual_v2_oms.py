@@ -53,18 +53,18 @@ def test_live_nondurable_accounting_and_wal_rebuild(tmp_path):
     capture_all(capture)
     consumer = AsyncConsumer(t, tmp_path, token=4)
     assert consumer.pump() == 5
-    live = consumer.snapshot()
+    live = consumer.reducer.view(t.info()["durable_seq"])
     assert live["undurable_applied_events"] == 5
     assert (live["risk_held"], live["risk_spent"], live["cash_delta"], live["fees"]) == (0, 400, -394, 2)
     assert live["position_deltas"] == {b"SSE.600000".hex(): 4}
     assert t.info()["held"] == live["risk_held"] and t.info()["spent"] == live["risk_spent"]
     flush_all(wal)
-    durable = consumer.snapshot()
+    durable = consumer.reducer.view(t.info()["durable_seq"])
     assert durable["undurable_applied_events"] == 0
     consumer.close()
     restarted = AsyncConsumer(t, tmp_path, token=44)
     assert restarted.pump() == 5
-    assert restarted.snapshot() == durable
+    assert restarted.reducer.view(t.info()["durable_seq"]) == durable
     assert t.info()["sdk_calls"] == 1
     restarted.close()
 
@@ -174,7 +174,7 @@ def test_foreign_callback_is_quarantined_without_poisoning_wal(tmp_path):
     assert consumer.pump() == 4
     quarantined = list(consumer.reader.read(4, 4))[0]
     assert b"src=99:98:97:" in quarantined.reason
-    view = consumer.snapshot()
+    view = consumer.reducer.view(t.info()["durable_seq"])
     assert view["reconciliation_required"] and view["risk_held"] == 1000
     consumer.close()
 
@@ -186,3 +186,27 @@ def test_intent_without_grant_is_not_a_valid_accounting_prefix():
     with pytest.raises(ValueError, match="preauthorized"):
         reducer.apply(event)
     assert reducer.applied_seq == 0 and not reducer.orders
+
+
+def test_snapshot_io_failure_is_visible_without_fencing_execution(tmp_path, monkeypatch):
+    from xuanling_tradecore.dual_channel_v2 import snapshot
+
+    t, owner, capture, wal = pipeline(tmp_path)
+    trade(t, owner)
+    capture_all(capture)
+    flush_all(wal)
+    consumer = AsyncConsumer(t, tmp_path, token=4)
+    assert consumer.pump() == 3
+
+    def failure(*args):
+        raise OSError("injected snapshot disk failure")
+
+    monkeypatch.setattr(snapshot, "write_snapshot", failure)
+    writer = snapshot.SnapshotWorker(t, tmp_path, token=99)
+    with pytest.raises(OSError, match="snapshot disk"):
+        writer.run()
+    state = t.info()
+    assert state["snapshot_fault"] == 1 and state["snapshot_written_seq"] == 0
+    assert state["fault"] == 0 and state["sdk_calls"] == 1 and state["oms_applied_seq"] == 3
+    assert not state["ready"] & 32
+    consumer.close()

@@ -81,7 +81,7 @@ PyObject* take(PyObject*, PyObject* args) {
 PyObject* info(PyObject*, PyObject* obj) {
     auto* m = mapping(obj); if (!m) return nullptr;
     auto& h = m->header();
-    return Py_BuildValue("{s:K,s:K,s:O,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K}",
+    return Py_BuildValue("{s:K,s:K,s:O,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K}",
         "address", static_cast<unsigned long long>(m->address()),
         "bytes", static_cast<unsigned long long>(m->bytes()), "locked", m->locked() ? Py_True : Py_False,
         "published_seq", h.published.value.load(acquire), "captured_seq", h.captured.value.load(acquire),
@@ -90,7 +90,10 @@ PyObject* info(PyObject*, PyObject* obj) {
         "held", h.held.value.load(acquire), "ready", h.ready.value.load(acquire),
         "oms_gap", h.oms_gap.value.load(acquire), "congested", h.congested.value.load(acquire),
         "spent", h.spent.value.load(acquire), "reply_gap", h.reply_gap.value.load(acquire),
-        "stop", h.stop.value.load(acquire), "pause", h.pause.value.load(acquire));
+        "stop", h.stop.value.load(acquire), "pause", h.pause.value.load(acquire),
+        "snapshot_applied_seq", h.snapshot_applied.value.load(acquire),
+        "snapshot_written_seq", h.snapshot_written.value.load(acquire),
+        "snapshot_fault", h.snapshot_fault.value.load(acquire));
 }
 PyObject* claim(PyObject*, PyObject* args) {
     PyObject* obj; unsigned role; unsigned long long token;
@@ -210,7 +213,7 @@ PyObject* pause_workers(PyObject*, PyObject* args) {
     PyObject* obj; unsigned long long mask; int value;
     if (!PyArg_ParseTuple(args, "OKp", &obj, &mask, &value)) return nullptr;
     auto* m = mapping(obj); if (!m) return nullptr;
-    if (mask & ~12ULL) { PyErr_SetString(PyExc_ValueError, "only cold WAL/OMS may be paused"); return nullptr; }
+    if (mask & ~44ULL) { PyErr_SetString(PyExc_ValueError, "only cold WAL/OMS/snapshot may be paused"); return nullptr; }
     if (value) m->header().pause.value.fetch_or(mask, release);
     else m->header().pause.value.fetch_and(~mask, release);
     Py_RETURN_NONE;
@@ -253,6 +256,39 @@ PyObject* oms_end(PyObject*, PyObject* args) {
 PyObject* integrity_fault(PyObject*, PyObject* obj) {
     auto* m = mapping(obj); if (!m) return nullptr;
     m->header().fault.value.fetch_or(integrity, release); Py_RETURN_NONE;
+}
+PyObject* snapshot_begin(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long token;
+    if (!PyArg_ParseTuple(args, "OK", &obj, &token)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    try {
+        m->claim(9, token); auto& h = m->header();
+        h.snapshot_applied.value.store(0, release); h.snapshot_fault.value.store(0, release);
+        h.stop.value.fetch_and(~32ULL, release); h.ready.value.fetch_or(32, release);
+        Py_RETURN_NONE;
+    } catch (...) { translate(); return nullptr; }
+}
+PyObject* snapshot_mark(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long token, seq; int written;
+    if (!PyArg_ParseTuple(args, "OKKp", &obj, &token, &seq, &written)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    auto& h = m->header(); auto& counter = written ? h.snapshot_written : h.snapshot_applied;
+    auto bound = written ? h.snapshot_applied.value.load(acquire) : h.durable.value.load(acquire);
+    if (!token || h.owners[9].value.load(acquire) != token || seq < counter.value.load(acquire) || seq > bound) {
+        PyErr_SetString(PyExc_ValueError, "invalid snapshot prefix/owner"); return nullptr;
+    }
+    counter.value.store(seq, release); Py_RETURN_NONE;
+}
+PyObject* snapshot_end(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long token; int failed = 0;
+    if (!PyArg_ParseTuple(args, "OK|p", &obj, &token, &failed)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    auto& h = m->header();
+    if (token && h.owners[9].value.load(acquire) == token) {
+        if (failed) h.snapshot_fault.value.store(1, release);
+        h.ready.value.fetch_and(~32ULL, release); m->unclaim(9, token);
+    }
+    Py_RETURN_NONE;
 }
 PyObject* dump_trace(PyObject*, PyObject* obj) {
     auto* m = mapping(obj); if (!m) return nullptr;
@@ -301,6 +337,9 @@ PyObject* run_benchmark(PyObject*, PyObject* args) {
 }
 PyObject* clock_ns(PyObject*, PyObject*) { return PyLong_FromUnsignedLongLong(monotonic_ns()); }
 PyMethodDef methods[] = {
+    {"snapshot_begin", snapshot_begin, METH_VARARGS, nullptr},
+    {"snapshot_mark", snapshot_mark, METH_VARARGS, nullptr},
+    {"snapshot_end", snapshot_end, METH_VARARGS, nullptr},
     {"benchmark", run_benchmark, METH_VARARGS, nullptr}, {"trace_dump", dump_trace, METH_O, nullptr},
     {"clock_ns", clock_ns, METH_NOARGS, nullptr},
     {"open", open_mapping, METH_VARARGS, nullptr}, {"roundtrip", roundtrip, METH_O, nullptr},

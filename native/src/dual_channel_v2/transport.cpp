@@ -119,7 +119,7 @@ Mapping::Mapping(const std::string& name, bool create, const Settings& c, bool l
             // Creator pre-faults every byte before publishing initialized.
             std::memset(base_, 0, bytes_);
             auto* h = new(base_) Header{};
-            h->magic = magic; h->abi = 3; h->bytes = bytes_; h->settings = c;
+            h->magic = magic; h->abi = 4; h->bytes = bytes_; h->settings = c;
             std::size_t offset = sizeof(Header);
             for (unsigned id = 0; id < ring_count; ++id) {
                 auto& r = h->rings[id]; r.slots_offset = offset;
@@ -138,7 +138,7 @@ Mapping::Mapping(const std::string& name, bool create, const Settings& c, bool l
             }
         } else {
             auto& h = header();
-            if (h.initialized.value.load(acquire) != 1 || h.magic != magic || h.abi != 3 ||
+            if (h.initialized.value.load(acquire) != 1 || h.magic != magic || h.abi != 4 ||
                 h.bytes != bytes_ || h.settings.account != c.account || h.settings.generation != c.generation ||
                 h.settings.epoch != c.epoch || h.settings.capacity != c.capacity ||
                 h.settings.retained_capacity != c.retained_capacity || h.settings.max_orders != c.max_orders ||

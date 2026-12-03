@@ -133,7 +133,8 @@
         "tests/test_dual_v2_persistence.py",
         "tests/test_dual_v2_oms.py",
         "tests/test_dual_v2_runtime.py",
-        "tests/test_dual_v2_benchmark.py"
+        "tests/test_dual_v2_benchmark.py",
+        "tests/test_dual_v2_snapshot.py"
       ]
     }
   }

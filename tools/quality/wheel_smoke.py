@@ -184,7 +184,7 @@ with tempfile.TemporaryDirectory() as directory:
     wal=dual.wal(transport.handle,directory,512,2,2,1000000,3)
     assert dual.wal_step(wal,True)
     consumer=AsyncConsumer(transport,pathlib.Path(directory),token=4)
-    assert consumer.pump()==1 and consumer.snapshot()["quota"]==1000
+    assert consumer.pump()==1 and consumer.reducer.view(transport.info()["durable_seq"])["quota"]==1000
     consumer.close()
     del wal
 assert compute.backend_info()["cxx_standard"] == 202002

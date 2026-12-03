@@ -17,7 +17,7 @@ def wait_for(action, timeout=15):
     raise AssertionError("bounded runtime wait expired")
 
 
-def test_four_process_isolation_pause_restart_and_ledger(tmp_path):
+def test_five_process_isolation_pause_restart_and_ledger(tmp_path):
     cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=32,
                  retained_capacity=256, emergency_slots=4, max_orders=64, lock_pages=False,
                  wal_segment_frames=32, wal_max_segments=8)
@@ -41,7 +41,7 @@ def test_four_process_isolation_pause_restart_and_ledger(tmp_path):
         state = runtime.status()
         assert state["sdk_calls"] == 12 and state["durable_seq"] == state["oms_applied_seq"] == 0
         pids = {v["pid"] for v in state["workers"].values()}
-        assert len(pids) == 4 and os.getpid() not in pids
+        assert len(pids) == 5 and os.getpid() not in pids
         runtime.pause_wal(False)
         wait_for(lambda: runtime.status()["durable_seq"] == 25)
         assert runtime.status()["oms_applied_seq"] == 0

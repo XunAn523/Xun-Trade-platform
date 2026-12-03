@@ -55,12 +55,12 @@ def test_batch_ack_expansion_and_invalid_measurements():
 
 
 @pytest.mark.parametrize("trace,deadline", [(True, 5000), (False, 5000), (True, 0)])
-def test_native_driver_actual_four_process_chain(tmp_path, trace, deadline):
+def test_native_driver_actual_five_process_chain(tmp_path, trace, deadline):
     report, samples = run_trial(tmp_path / "run", orders=32, warmup=8, rate=500, trace=trace,
                                 deadline_ms=deadline)
     assert report["measurement_valid"], report["errors"]
     assert report["counts"]["offered"] == 32
-    assert len({v["pid"] for v in report["final"]["workers"].values()}) == 4
+    assert len({v["pid"] for v in report["final"]["workers"].values()}) == 5
     assert all(v["exitcode"] == 0 for v in report["final"]["workers"].values())
     if deadline:
         assert report["counts"]["sdk_accepted"] == 32
@@ -93,7 +93,7 @@ def test_outlier_timeline_matches_known_intervals():
     assert result["fact_to_durable"]["max_ns"] == 45
 
 
-def test_diagnostic_four_process_spans(tmp_path):
+def test_diagnostic_five_process_spans(tmp_path):
     import gzip
     import json
 
@@ -103,7 +103,7 @@ def test_diagnostic_four_process_spans(tmp_path):
     raw = json.loads(gzip.decompress((folder / "raw.json.gz").read_bytes()))
     oms = json.loads(gzip.decompress((folder / "wal/oms-probe.json.gz").read_bytes()))
     # Short trials need not include a periodic snapshot after warmup; validate all recorded spans.
-    assert oms["dropped"] == 0 and any(r[0] == "snapshot_fsync" for r in oms["rows"])
+    assert oms["dropped"] == 0 and all(not r[0].startswith("snapshot_") for r in oms["rows"])
     detail = summarize(raw, oms)
     assert "wal_data_flush" in detail["stages"] and "oms_pump" in detail["stages"]
     assert all(r[2] >= r[1] for r in oms["rows"])

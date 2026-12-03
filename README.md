@@ -61,6 +61,8 @@ flowchart LR
     Capture --> OMS[Python 异步 OMS]
     WAL --> SSD[SSD]
     SSD -->|后台补读| OMS
+    SSD -->|独立前缀回放| Snapshot[查询快照进程]
+    Snapshot --> Query[JSON 查询文件]
 ```
 
 该模式默认关闭，目前完成 D00–D04 的离线实现与功能验收：OMS、写盘、查询快照不进入 EMS 同步调用链。
@@ -69,6 +71,7 @@ flowchart LR
 
 运行与逐步验收见[双通道 D00–D04](docs/DUAL_CHANNEL_D00_D04_ACCEPTANCE.md)。
 原生发压、五段延时与资源统计见[双通道离线延时测量](docs/DUAL_CHANNEL_OFFLINE_LATENCY.md)。
+最新快照隔离、消费等待与 flush 追踪见[OMS 冷通道优化](docs/OMS_COLD_PATH_OPTIMIZATION.md)。
 当前组合入口是明确的 `OfflineRuntime` 测试适配器；真实 SDK、目标机性能及整机恢复验收属于后续 D05–D07。
 
 当前计算并行度覆盖单机 CPU，账户和会话通过显式计划分片。跨机器计算 RPC、集群共识和自动迁移尚未实现。
