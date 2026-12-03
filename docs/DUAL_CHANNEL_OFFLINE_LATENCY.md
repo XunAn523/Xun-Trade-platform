@@ -1,6 +1,8 @@
 # 双通道离线链路延时测量
 
-本工具测量 D00–D04 的四进程 `OfflineRuntime`：C++20 EMS、RAM capture、WAL 和 Python OMS。
+初始基线测量 D00–D04 的四进程 `OfflineRuntime`：C++20 EMS、RAM capture、WAL 和 Python OMS。
+当前实现另有独立 snapshot 进程，OMS 已移除快照构造/写盘并改用自适应等待；本文其余配置描述初始基线，
+最新接口、测量和查询滞后见[快照隔离后验收报告](benchmarks/oms-cold-optimized-2026-12-03.md)。
 发压、接收策略回复及注入合成成交回报均由 `native/src/dual_channel_v2/benchmark.cpp` 执行，调用期间释放 GIL。
 Python 只负责进程编排、100 ms 资源采样、结束后校验与导出。该数据不包含真实券商 SDK、网络、柜台或交易所延时。
 

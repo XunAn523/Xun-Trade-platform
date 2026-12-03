@@ -2,6 +2,8 @@
 
 按快照隔离、消费等待、flush 追踪的顺序交付。历史基线和长尾定位保留在 `docs/benchmarks/`，不覆盖旧数据。
 
+三步已完成，代码与九轮复测结果见[交付验收报告](benchmarks/oms-cold-optimized-2026-12-03.md)。
+
 ## 第一步：快照进程隔离
 
 运行组合增加独立 `snapshot` 进程。OMS consumer 不再构造查询视图、不序列化或写快照。

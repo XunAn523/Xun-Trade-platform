@@ -1,0 +1,22 @@
+{
+  "source_commit": "263dd224623af7bffe5f4d06eccf04de6320735e",
+  "ci": {
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/47089800579"
+  },
+  "native_ctest_passed": 10,
+  "python_suite_passed": 72,
+  "benchmark_metadata_tests_passed": 10,
+  "baseline_rounds": 6,
+  "probe_rounds": 3,
+  "measured_commands": 90000,
+  "raw_sha256_and_statistics_reverified": true,
+  "all_snapshot_prefixes_converged": true,
+  "step_commits": [
+    "a9660af",
+    "6e06796",
+    "951246f",
+    "263dd22"
+  ]
+}
