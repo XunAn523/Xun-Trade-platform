@@ -1,0 +1,136 @@
+{
+  "source_commit": "0d0c8823fc2f808c0520749c29d5fab641a33ca5",
+  "local_python": {
+    "status": "passed",
+    "counts": {
+      "passed": 65
+    },
+    "clean_source": true
+  },
+  "local_native": {
+    "status": "passed",
+    "tests": 9,
+    "configuration": "MSVC Release C++20"
+  },
+  "ci": {
+    "url": "https://github.com/XunAn523/Xun-Trade-platform/actions/runs/47041711668",
+    "status": "success",
+    "jobs": {
+      "ubuntu": "144031411867",
+      "windows": "144031412202",
+      "asan_ubsan": "144031412359",
+      "tsan": "144031412203"
+    },
+    "windows_steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run python -m pip install uv==0.13.9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv sync --locked --extra ci --python 3.10",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci cmake -S . -B build/cmake -DCMAKE_BUILD_TYPE=Release -DXUNTRADE_BUILD_PYTHON=ON -DPython3_FIND_STRATEGY=LOCATION",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci cmake --build build/cmake --config Release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci ctest --test-dir build/cmake -C Release --output-on-failure",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m xuntrade_omsems self-check --require-native",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite native_core --output-dir build/acceptance/native_core",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite dual_channel_v2 --output-dir build/acceptance/dual_channel_v2",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite python_reference --output-dir build/acceptance/python_reference",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_journal --output-dir build/acceptance/hybrid_journal",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_shards --output-dir build/acceptance/hybrid_shards",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --suite hybrid_release --output-dir build/acceptance/hybrid_release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.run_acceptance --catalog build/acceptance/test-catalog.json",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m tools.quality.wheel_smoke --output-dir build/acceptance/wheel",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python -m ruff check .",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python tools/quality/check_tradecore_boundary.py",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python tools/quality/check_type_ignore_reasons.py",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python tools/quality/check_sensitive_content.py",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run uv run --locked --extra ci python tools/quality/check_native_dependencies.py",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "checked_utc": "2026-12-03T05:28:40.218903+00:00",
+  "raw_evidence_verification": {
+    "files": 12,
+    "sha256_and_recomputed_statistics": "passed"
+  }
+}
