@@ -20,7 +20,19 @@ CI 增加 `dual_channel_v2` 清单，两平台执行同一套用例；Linux/消�
 
 ## D01：队列与共享 RAM
 
-待实施。
+已实现 C++20 固定布局共享 RAM：4 个生产者各自的新单、撤单、回复 SPSC，加控制、回报 MPSC、事实、OMS 实时副本及保留段环。
+共享区不保存绝对指针，启动验证 ABI/config/generation；supervisor 持有映射生命周期，角色 claim 拒绝第二个 owner。
+Windows 使用非文件映射，Linux 使用 shm_open；严格模式检查 VirtualLock/mlock，失败拒绝启动，不偷偷降级。
+锁页仅是本阶段启动合同，目标机工作集/内存额度仍需 D06 验收。
+
+Boost.Atomic **1.86.0** 及所需头文件模块按完整提交和 SHA-256 固定，许可证 **BSL-1.0** 随发行包携带；未修改上游源码。
+只使用原生 lock-free uint64 IPC 原子，静态断言禁止锁模拟；禁用 MSVC 自动链接，不引入 Boost 锁库。
+MPSC 最多尝试 8 次，取得槽位后必定发布；回报失败置缺口。FIFO 占位后生产者中断不能跳洞。
+
+验收：Windows Python **25 passed**；CTest **6/6 passed**。覆盖跨进程发布/进程退出后 guardian 留存、同区不同映射地址、满环/100 次回绕、
+4 线程合计 40,000 条 MPSC 顺序与完整性、抢占及占位后进程崩溃、重复角色和配置拒绝、Python/C++ 字节一致。
+严格锁页测试允许“锁页成功”或明确拒绝；普通 CI 功能测试显式 `lock_pages=False`，不作为严格性能配置验收。
+新增原生用例纳入已有 Linux ASan/UBSan、TSan 构建，远端结果单独核验。
 
 ## D02：C++20 EMS
 

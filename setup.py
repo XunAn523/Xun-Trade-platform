@@ -13,6 +13,14 @@ cpp_flags = (
 )
 extensions = [
     Extension(
+        "xuntrade_omsems._dual_v2",
+        ["native/src/dual_channel_v2/transport.cpp", "native/src/dual_channel_v2/python.cpp"],
+        include_dirs=["native/include", "native/third_party/boost"],
+        language="c++",
+        extra_compile_args=cpp_flags,
+        extra_link_args=[] if sys.platform == "win32" else ["-pthread"],
+    ),
+    Extension(
         "xuntrade_omsems._native",
         [
             "native/src/kernels.cpp",

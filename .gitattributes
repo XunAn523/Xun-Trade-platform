@@ -1,4 +1,5 @@
 * text=auto eol=lf
+native/third_party/boost/** -text
 *.sh text eol=lf
 *.lua text eol=lf
 # Markdown source uses two trailing spaces for intentional hard line breaks.

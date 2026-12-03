@@ -127,7 +127,8 @@
       "backend": "native",
       "description": "Opt-in v2 dual-channel protocol and native asynchronous runtime; no live SDK qualification.",
       "files": [
-        "tests/test_dual_v2_protocol.py"
+        "tests/test_dual_v2_protocol.py",
+        "tests/test_dual_v2_transport.py"
       ]
     }
   }

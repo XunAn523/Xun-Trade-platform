@@ -64,4 +64,4 @@ class Config:
     @property
     def payload_bytes(self) -> int:
         """Lower bound; native layout, order tables and process overhead are extra."""
-        return (self.retained_capacity + 7 * self.ring_capacity) * FRAME_SIZE
+        return (self.retained_capacity + 16 * self.ring_capacity) * FRAME_SIZE

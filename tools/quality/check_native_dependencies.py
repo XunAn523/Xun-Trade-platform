@@ -17,7 +17,7 @@ def main():
     for dependency in manifest["dependencies"]:
         if not re.fullmatch(r"[0-9a-f]{40}", dependency["commit"]):
             raise ValueError("dependency must pin a full commit SHA")
-        if dependency["license"] != "MIT" or dependency["local_patches"]:
+        if dependency["license"] not in ("MIT", "BSL-1.0") or dependency["local_patches"]:
             raise ValueError("dependency license/patch policy needs explicit review")
         for item in dependency["files"]:
             path = (ROOT / item["local_path"]).resolve()

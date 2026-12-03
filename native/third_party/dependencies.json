@@ -22,6 +22,2937 @@
           "source_url": "https://raw.githubusercontent.com/rigtorp/SPSCQueue/cd49c7cb430fbb298d981c1793c0d46348c4c9d5/LICENSE"
         }
       ]
+    },
+    {
+      "name": "Boost.atomic",
+      "version": "1.86.0",
+      "repository": "https://github.com/boostorg/atomic",
+      "commit": "fbdb5f44d4ace030d8a8836cc4f3738bcc1c6d72",
+      "license": "BSL-1.0",
+      "local_patches": [],
+      "archive_sha256": "2df12d94056ac5307f2d13c3d47438885e0f8aafbde98b8b55a317df087285b0",
+      "files": [
+        {
+          "local_path": "native/third_party/boost/boost/atomic.hpp",
+          "sha256": "6e39575d8315f0f9664b142a1e2ea8f7b826bf01eff939954e4acfa964ba5079"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/atomic.hpp",
+          "sha256": "a79d0a7d8409fb83523f679f38e6ddf2e6da342ceec8a651426b9954cfb08b78"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/atomic_flag.hpp",
+          "sha256": "57065ffaee59278d7620ebef03c62b541701ed7bec11ba05b13006a6290b692e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/atomic_ref.hpp",
+          "sha256": "c621a3edca8e7a354e5882de3f1cefa2f7eb71244e6d338863e477e95d1b42a3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/capabilities.hpp",
+          "sha256": "59af52fef8f7e6be5171b27bcad7a5656330cc78b7d88b5ea5c6ca2286c7295d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/addressof.hpp",
+          "sha256": "1f6a3efb0dc691d42323f0e73810186fe9a59c6a99c67b603cf2d60955f464d5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/aligned_variable.hpp",
+          "sha256": "9b9b95ad4d12adc852b04b40bea0fdf3e15c9d6a68c0e6e35141a55c319348e4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/atomic_flag_impl.hpp",
+          "sha256": "8a234f227f6f7069b32a5395f9ebda0331b20ccb8022618a4aed89904aacb532"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/atomic_impl.hpp",
+          "sha256": "927a8a227ea33c3962e52f658b5d3346e9711601ac49d29ee1d2cfffc5cb0466"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/atomic_ref_impl.hpp",
+          "sha256": "8b998528bcd7b37a4e53459c4c245f3ec5ceedaeb0d731878b41a98978abf161"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/bitwise_cast.hpp",
+          "sha256": "6279ebd39672846c94538df2ce3ee082146aa81f452eec96c7f00af9d1e0ddcf"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/bitwise_fp_cast.hpp",
+          "sha256": "485adcfc52d77351b79ddd2753a750f567644a51db7f0742dcb729857830ab01"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/capabilities.hpp",
+          "sha256": "750cea74750f5418bc785ffe16f5296acbcf39ae138f32e88a2e69e33efaee76"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_arch_gcc_aarch32.hpp",
+          "sha256": "fe9851df63bc8a90d829b30af4665ba0327938ac8d1af18c4b9d77fd448f52d2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_arch_gcc_aarch64.hpp",
+          "sha256": "7a53841a8bee40daaa9507a72626e71029fa5e02966c4a99d0394fcbf8755da9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_arch_gcc_alpha.hpp",
+          "sha256": "c5078528b2f800f5e878fd4a0dcab0aeee2fc6e100dbe2d6e7641ba32046765a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_arch_gcc_arm.hpp",
+          "sha256": "c4b3d23fb3e0a2c0ad56969c722968eb39e69ec43c7d8cc780377e0071268578"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_arch_gcc_ppc.hpp",
+          "sha256": "7998313415aa944051b36b595ee0772c96a29882f78236bf488d8fef5c002b0a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_arch_gcc_sparc.hpp",
+          "sha256": "115d940ce347b6cbc3e5d18d507857afb5758a995f0d28a6a83c57b0aad97c63"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_arch_gcc_x86.hpp",
+          "sha256": "debe2bfd7abeecd2f65ac6ec9867beacabd9eab69340ec6ff537142acce8879b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_arch_msvc_arm.hpp",
+          "sha256": "c9e1947b3fdf29271b88e8e88781618b2020932615b9a8cba9adb14310f983f7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_arch_msvc_x86.hpp",
+          "sha256": "dfbc4f15bf32eeed7905d71986ae70854cc9524803cc65702dbb6c421c80002d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_gcc_atomic.hpp",
+          "sha256": "f8a5533aa8c82b736a659f986a09ed7000c5eb9289b1fa08fe2333eddeeb2614"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_gcc_sync.hpp",
+          "sha256": "a7f324d785415cfff3ab1482e78a29cbfdf5d8236c2029b3738ebcbee78db87f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_linux_arm.hpp",
+          "sha256": "1dc650c3e4003b113ed53d7b28dff9fc6eb18a350cdf97e3e8804ac0e7ef01de"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/caps_windows.hpp",
+          "sha256": "98543b805fd8e8c9a06a2bed6a22587f8b9079d7e6531bce6406e37986d154b7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/cas_based_exchange.hpp",
+          "sha256": "3c3dcd339c410b978eb3094fb2fd82511728e85e8b51e002ac5e6efe5354e996"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/classify.hpp",
+          "sha256": "b632588341302ae5e41b0b9673420fc48587e27f33aa255d01a425f32baad0af"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/config.hpp",
+          "sha256": "57327b5d523e49cbf6eed8f3644f9fde2d406e17d1cda7d910646f6693b28696"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_operations.hpp",
+          "sha256": "b92db2cb467bdd38b42b9c1f4e84eb12d5e74d3d35ee569640290f78e849f9a6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_operations_fwd.hpp",
+          "sha256": "da1e82be089aa97e925078229969c5a2ac4cdde6f5ecc95fc1287c6b263b603b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_ops_gcc_aarch32.hpp",
+          "sha256": "f8d70fb5dd341f2b860e5543357c0b99350596afd0ff2a481802ed4ecdc69af1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_ops_gcc_aarch64.hpp",
+          "sha256": "1a24bf9f7fd3d215099cffabcaa332257e8e45b2b409f1c0945577e4e37c78e1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_ops_gcc_alpha.hpp",
+          "sha256": "17395d905953ee180cd05863ffd5b6e7f7f27874cc7ca3a736be4ed09b94b0e0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_ops_gcc_arm.hpp",
+          "sha256": "cdfa4011f89e9e654284fec1bc709d1a419b5a8ea649b2b7bb5d8703bfd1fb11"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_ops_gcc_ppc.hpp",
+          "sha256": "7b32785a534033ad1f503799cce2d5ecf0d6de0021c5d82e171fd5b9ba4c00b6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_ops_gcc_sparc.hpp",
+          "sha256": "dcdafd5adb746913e49482413f7ce3385362bd5d727e081448d927312a2bb21a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_ops_gcc_x86.hpp",
+          "sha256": "5929bdbddda66d046e9a4e92a0b6dd67a4d120ff82864bf4b7e1f4ce0e06f0b4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_ops_msvc_arm.hpp",
+          "sha256": "d4f96503e5929f9bb9ea361c179cde3bce43289093d0f506c4be0630fbb0d756"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_arch_ops_msvc_x86.hpp",
+          "sha256": "a65c0b0d7a6d9307bfcdc84f26648f2e282f27696b7116a9be38299ce3390656"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_operations.hpp",
+          "sha256": "81fb1fac8fb4cd1c68ba172e6b8286487de6dc7132c115c2104a6d092d5eb088"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_operations_emulated.hpp",
+          "sha256": "7c9d6bc8533ffa32792acc4af29f9e1752e4c4818ab3e84552fccbc447679beb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_operations_emulated_fwd.hpp",
+          "sha256": "888e3019786d2d4adfbd8d4d38d2a9c5eb049f196952659d93dacfde76eb9873"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_operations_fwd.hpp",
+          "sha256": "b97ae3a41b2825164997fdde99fdc34e679872299f18cc206d86346e738d1a67"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_ops_cas_based.hpp",
+          "sha256": "c20892991b53158ed3bc9ca7fcfec46021d3e2a2f073826fb27e4a4956802dac"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_ops_gcc_atomic.hpp",
+          "sha256": "000fd440cef8b9854dd4224f04bced5dd35ce73380ac0a42f7833d32463687b6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_ops_gcc_sync.hpp",
+          "sha256": "c6cfc858238f95800bf01f4af5877560b38d37bb51bfd2552edadd146c9cce4e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_ops_linux_arm.hpp",
+          "sha256": "712b6d621d5406c66401a66e889609fd19dfa7b5c633bed703b1c27cdabb5e55"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/core_ops_windows.hpp",
+          "sha256": "2885fddf4fea7e4d777ba07ce2dbb3103f2621dfc2a2e4ad9a9a795013e7e76a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extending_cas_based_arithmetic.hpp",
+          "sha256": "fd3338cdd31f9bd41e4ab0718d7214a143a06a08b8523ff8df271028bbffd7eb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_fp_operations.hpp",
+          "sha256": "87e85a4856780bc2917c467d9b002d1e9e7dd39ca8a338fb2d5d42a5b77870e7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_fp_operations_fwd.hpp",
+          "sha256": "c362fbefa461508d694a200f8a602f1d864593ae5b11a9286b2e3e960a609781"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_fp_ops_emulated.hpp",
+          "sha256": "fa5cb296db91e093b39f67c0dc948acf079cfa4194578d1671c49f0dc6a93215"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_fp_ops_generic.hpp",
+          "sha256": "48115731b80bf3560d133418a9e6aa75d2b79473771a91ccb6f5d71a9ba9756d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_operations.hpp",
+          "sha256": "34fd1d6e5505ba785661493d1b247f7905f4a336a0790e6182da4c8125a85bb9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_operations_fwd.hpp",
+          "sha256": "30300880f7d96fb7226bf116e59510b30c40fe9243276958d391ba870dbae68d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_ops_emulated.hpp",
+          "sha256": "1afc2223b3d91b70449ba6cf053790b87102ad6b2cf53f8751a483a7ca88f54a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_ops_gcc_aarch32.hpp",
+          "sha256": "331daed01a11fb73b86e5c5546373ee60bdc897a968e627383f66af74a9f1835"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_ops_gcc_aarch64.hpp",
+          "sha256": "be2468f08434e1b041737d08dcaad163e1b5674fb01b0bb27e13520e99c581ba"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_ops_gcc_arm.hpp",
+          "sha256": "0651574d7a62a8592ba679053c5784087c266561e2e8d2ae824835cc745c0e28"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_ops_gcc_ppc.hpp",
+          "sha256": "7dc2826633690de31c64a0e754ea0288e8fe7ab301aed3dc863ccca0dea44c79"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_ops_gcc_x86.hpp",
+          "sha256": "24b6889c3242748875ac42644123e34e0a81a40478763f6379f68866fab32a0b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_ops_generic.hpp",
+          "sha256": "4d9197203b299255e9c4bf3a69b349029cd65a69646db05637f9d5df3e803c23"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_ops_msvc_arm.hpp",
+          "sha256": "c01dacc59e55ad2523f115773b9289e668c08c5df69b103648fa06c91ae66466"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/extra_ops_msvc_x86.hpp",
+          "sha256": "82b1b2c3396b2896cc6696930f70cddf8ad71a8eff9680187006396a9b9b6d55"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_operations.hpp",
+          "sha256": "03cc37072c4c9714b2c3526c1948d98f59342e8ed6506612ef9eb522b72209c8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_ops_gcc_aarch32.hpp",
+          "sha256": "29c33fe09648dce25de558c6c3b9379c0f09d069721462aa3cb970b5a49248ab"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_ops_gcc_aarch64.hpp",
+          "sha256": "13e34df9864c33a79a6172fc5c6c61ccf982a9c38b0d67913506071dde42f32f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_ops_gcc_alpha.hpp",
+          "sha256": "d5fc8bb722b9679e30e4e19d4ba5bcaa828460abfe3265c43b8eb4e580fbd268"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_ops_gcc_arm.hpp",
+          "sha256": "2e2331670329066958728d0651cbc412963674b054eca60b7126a8f24ca82283"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_ops_gcc_ppc.hpp",
+          "sha256": "4d68e0793e36d87b75f611b98606082cd3d6f8b5b071d103ccf6624e5f315bf9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_ops_gcc_sparc.hpp",
+          "sha256": "3c7714049f6a40d9e26911475d231252adf4da672a0759441220e13bce38aef2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_ops_gcc_x86.hpp",
+          "sha256": "446927aab01a3cd88a340a73319e2c96e4a02b983fecb020962b9e777b32125b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_ops_msvc_arm.hpp",
+          "sha256": "8bea7e6be7e69d0882fac9c8d4febff0a83cbcd256f6aa863f5d137a33920d00"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_arch_ops_msvc_x86.hpp",
+          "sha256": "6490b00598d79520020828f1748641d096321acf7b5ac32c29623c4a435ae0cb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_operations.hpp",
+          "sha256": "66ea1b2284e28876be514c322673c4131949b1e2ad232161c26423f027fa10eb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_operations_emulated.hpp",
+          "sha256": "45765e0001d8e93175efaf22fe1879cb2553a1ea0eee5065cf00b258b55f2331"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_ops_gcc_atomic.hpp",
+          "sha256": "73cc5ac989c07c05f7b20d291d64665a29d754519b203b5c7567d053414e4198"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_ops_gcc_sync.hpp",
+          "sha256": "db5a22ae4d1ab559e29af496abfc58e2c9152329e1e9c5d5a63e07a92b0506fc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_ops_linux_arm.hpp",
+          "sha256": "9b54ff45aa2633d273ee9c0b798d94218ef445917aa1e24c7e9ad5920058e8d7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fence_ops_windows.hpp",
+          "sha256": "de005654fe2d8dc912b8a3abe5341a713213ab2765fbb110453bd34a0a0bd39b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/float_sizes.hpp",
+          "sha256": "852b01742c270f57b558c9b1482fa03845c1e9d597e575e12e055164d856f9a1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/footer.hpp",
+          "sha256": "d639a773b893f3334f27570cecff9a078fd909a32b91c9c90bf593744be311f3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fp_operations.hpp",
+          "sha256": "782a323ed0cef93e8461fd8fb42063ae1b793f5f5b35a6c8b325b98cb7423bab"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fp_operations_fwd.hpp",
+          "sha256": "b0962f249328e181c9766154af0616a02dc3c842899e321f56c22ded0e38b4d8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fp_ops_emulated.hpp",
+          "sha256": "b80ecc3a4a2101853f4137577e41b25fbc8ae9852c5a5249b732bd464d6c45da"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/fp_ops_generic.hpp",
+          "sha256": "4a80dfe9ebf77d1e931483988cb3ae898074d528c2139dc13fac069c300800dc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/futex.hpp",
+          "sha256": "a702e6ca2d53d8c7e649af7083fe4afad4365118e6955cd658e2e727883c0ae9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/gcc_arm_asm_common.hpp",
+          "sha256": "b12ffb76a610c2c9d2e597f2a31b67496b6150df0100ec74ee0010ccfbf0d635"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/gcc_atomic_memory_order_utils.hpp",
+          "sha256": "3b60c4c0bfc69aba5e97687cf3d22a170a9e1e681b4c52785153ec836617ac02"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/gcc_ppc_asm_common.hpp",
+          "sha256": "b58e7eb12d4ba3a64220589f97279a924dea9f7a87b121b149f7d75a709771a1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/header.hpp",
+          "sha256": "9205751896c316387638247885e936019daf888b944d6d2aafa754826e4d6122"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/int_sizes.hpp",
+          "sha256": "7031a532b44733d84807f2eae16bc94f482d0a34bbd372f808d8150334c926b5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/integral_conversions.hpp",
+          "sha256": "59d1e9f9fadc7232cfb82f12b9b824fd655e510124a02df315ee61fa504b0326"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/interlocked.hpp",
+          "sha256": "04bbf125d128ae5a32ead1d45bc2584cc2841450ddbbe2284b811e12281030ae"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/intptr.hpp",
+          "sha256": "44362a79677a45f18b64a9bbfa4b3efcaad87a51f08d54d0c809c2c3f1ad0540"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/link.hpp",
+          "sha256": "283b62a37d96ef6b3f9b68aabac2460f91ed568000357ea569e5763bf9145668"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/lock_pool.hpp",
+          "sha256": "fb6f5c81b02586b97bc01c7e0a8537e0e211b1e916c318c9e54bb98994fb59c2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/memory_order_utils.hpp",
+          "sha256": "d715adb77131ac0bfeb57620f02d26f3f230159db990e51588b5e4755d66cbb9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/once_flag.hpp",
+          "sha256": "26e302daf27598a861849debecc6015b05e9cab9b2db2a8d58d9fde4040c7ca3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/ops_gcc_aarch32_common.hpp",
+          "sha256": "7984115abc0120b1c23820f670e86c2733774045cf694b04784ae4c52e5d1f96"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/ops_gcc_aarch64_common.hpp",
+          "sha256": "1a5615cd0be9d9df8ecf57420fb8b6aa886a29ef0c1c6bef5dd42b5145bd11c4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/ops_gcc_arm_common.hpp",
+          "sha256": "b8dadde02c8c1831fc6c5833aa41d3789571a60114292020c8b662e28a663fab"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/ops_gcc_ppc_common.hpp",
+          "sha256": "5cf1bb41932e1eaa6b119851fcda98ef10617a892d52f2f374416693e82560aa"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/ops_msvc_common.hpp",
+          "sha256": "dc410f6878a17a91a0b078f928b3b83beb6cf17e8478482c8537b73c820670a6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/pause.hpp",
+          "sha256": "83e9976bc6106361d2ec04086805e67c356700340cb85f3c4a471883e094e184"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/platform.hpp",
+          "sha256": "ce2d6f32060a6937505f2c051d9bc4fb5f09036eda642f1fb67633a736fc285d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/storage_traits.hpp",
+          "sha256": "f1a5258ea25f6bba30f0bc3fad9209c6ea13fd281507bd24a69d8ee8e2ef46b8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/string_ops.hpp",
+          "sha256": "03c26d1124a52cc6b43df4e1473d5b96a3231c8497882c0df55dfc17cce7dd04"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/alignment_of.hpp",
+          "sha256": "78dada3dd1ec3349fcefc504398af2d5c556bd5c0ddc3ffecc8dbd6bf3f5ff8a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/conditional.hpp",
+          "sha256": "780222952e809abb960fd2723676ce6b161d7487a3ee749a8d984bb9a157aa4d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/has_unique_object_representations.hpp",
+          "sha256": "d3a7bc478e42bd87379e9abdd473bf17f6d0c4bbd074706f2f68747f60f5f6b9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/integral_constant.hpp",
+          "sha256": "249516abe50e0faeb161a0d3ea30e28f874bb9ef45ae3309a21211a17587ba4c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/is_enum.hpp",
+          "sha256": "73ce0f566dbcf529c81aa89ff10002adaae2bbb923623ae090b50d5284edc4eb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/is_floating_point.hpp",
+          "sha256": "96b6cc0728c09a71d3689ea39cc794d7137ac5fe5d6510f37377986d022b3f7e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/is_function.hpp",
+          "sha256": "21dfa48c5a6b56e132a570193c1e7fc2b7694deb8116ac9dd4db3649d7f80162"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/is_iec559.hpp",
+          "sha256": "f9be56b02557e3c096434094601e1457b9662ac2409d92ee166bf2c087b285a9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/is_integral.hpp",
+          "sha256": "c1d10fcaed8bceae20c32c644df71795927e33befac1be4660bc9f27a28616d9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/is_nothrow_default_constructible.hpp",
+          "sha256": "f18be7ff1b90992911701e046207eb0d106f0f4d2e7d20202ff785cc7a812727"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/is_signed.hpp",
+          "sha256": "35f9afd00b9fc7e8b3267ddfb4580d9c7bd359675f406c70680aa47c1b6f4ed5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/is_trivially_copyable.hpp",
+          "sha256": "e43a0f7ceee8afa58d25ca246c9480c8b740e58fe5c51bd271706e5c9e88231a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/is_trivially_default_constructible.hpp",
+          "sha256": "fadcb251f866ae8f9333d94f8450b515f868002c7afbe30c5453e770f7165aa6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/make_signed.hpp",
+          "sha256": "40831a3cd5ce312aa9cd6071570a98371877772482230d2559373d00d73ae749"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/make_unsigned.hpp",
+          "sha256": "da988a3f98e58971225acbaffc3965e326b0cd6f6d3411d3fcfab2fbf3b215cb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/type_traits/remove_cv.hpp",
+          "sha256": "a1fb3d239272c7da2f929cb15afe992c95539c0aad10e89bedec167de9bca9b0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_capabilities.hpp",
+          "sha256": "ca3be6887941566e0fa95cebbae1f694988652c58425d3207ae0891e249f2281"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_caps_darwin_ulock.hpp",
+          "sha256": "fad32e320d35659e10f654e0a87e216d4b268d22fd988ab9a66c344ac6ec3467"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_caps_dragonfly_umtx.hpp",
+          "sha256": "e92ba46e83dd32990269d0c43cacce4a043bbf0f30cc5dccd31dd880022e5e8a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_caps_freebsd_umtx.hpp",
+          "sha256": "4d274692c38b531adb36cf822a298de382952df5793eb9db74e8208f9f6db77e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_caps_futex.hpp",
+          "sha256": "be027b569559daabf5cde8c8a524d235bfa2455661d1eb22831133d9212961cb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_caps_windows.hpp",
+          "sha256": "d61a03fcf343fb6a9babe94670641fc8af31f6e2ab6b4644b4960eb3d987eb06"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_on_address.hpp",
+          "sha256": "e6b94d11566cbba1499fdfea39f8f8ac0933e4ef207d26b7b5f5319aae529911"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_operations.hpp",
+          "sha256": "1b9a0aae370f21852d1d8a8f1bc67f65dee7b3c5b6b858aac38050890668eebe"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_operations_fwd.hpp",
+          "sha256": "88b9f75cef9b51fe4153e548dcc5b8ae3daaa182204ad2f200d8a0a389f75112"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_ops_darwin_ulock.hpp",
+          "sha256": "edf62474059e89979ce177fc62622f5f90f67b8531f9777aef728b6f06be5835"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_ops_dragonfly_umtx.hpp",
+          "sha256": "202473a3b277059e612e1c815356c2e57ed67c3ff7678951bd8ce417c1f5c575"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_ops_emulated.hpp",
+          "sha256": "1fe433fe9453c5a4a4b46d920ba325f71770f1435a9c753f923c2f3a524b7cc8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_ops_freebsd_umtx.hpp",
+          "sha256": "a1ec9d84d5ef47ae5d49493b6f95751f64ad2499ad8cdba483eb0bcc4fcff494"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_ops_futex.hpp",
+          "sha256": "0909c135302a49500899fbab01feb4626d3e4ed2b6a10e27fd2fa8e6833bddd4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_ops_generic.hpp",
+          "sha256": "b4049f23ded52ee002e3ba1060bdfd43c44d4525cadb7ca5292fe8e946540be8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/detail/wait_ops_windows.hpp",
+          "sha256": "2bbb4515fd374302762e450e8919ac1bd325e3245a2d7dbfbd6a52727d27d3b6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/fences.hpp",
+          "sha256": "d5e07753139bb7e91b442699ef56d79bc21d4516f590c724cd444f9d06d8c310"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/ipc_atomic.hpp",
+          "sha256": "b286ce7ceb63c137c833488917044d9d82abe4464512ab403e125e8617b8c30f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/ipc_atomic_flag.hpp",
+          "sha256": "95c730c3736c07064f4bcbb6af89a6cf778afb3d822553ac76517b47aea8117c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/atomic/ipc_atomic_ref.hpp",
+          "sha256": "dbd8574380cb8a3036ef607f29e968478e1ed81199ef87598c39824fe6fd6f10"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/memory_order.hpp",
+          "sha256": "1a6d6b9b94d0d11923b73cc33d4664cf1b330c0fa6c09854240f6f55720c1d35"
+        }
+      ]
+    },
+    {
+      "name": "Boost.config",
+      "version": "1.86.0",
+      "repository": "https://github.com/boostorg/config",
+      "commit": "2bd6f0dfc52ff1fb1bd502361f4d0c750ce51d93",
+      "license": "BSL-1.0",
+      "local_patches": [],
+      "archive_sha256": "11da26288de6045219422d79d4a9aecbb9943af24ccee27ea19a081fb64d4f85",
+      "files": [
+        {
+          "local_path": "native/third_party/boost/boost/config.hpp",
+          "sha256": "373206390d20aa5bb9e2628eb08543399d73b853af7bfc5f1d2bd9a00bc07593"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/abi/borland_prefix.hpp",
+          "sha256": "9bcb32c03327907d1a79f1a687d1e889f048f89a02f01c9306ffccd270ccd53a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/abi/borland_suffix.hpp",
+          "sha256": "ddf73eec710e6a40e5649e70ff0f5ee262b92648ab5b1ab2abb563a5fb6bc556"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/abi/msvc_prefix.hpp",
+          "sha256": "0846f71a84d25120bd54ae29095b33af1e9691f162a3a81d518b044a76037613"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/abi/msvc_suffix.hpp",
+          "sha256": "e401a3cc760fde65b6ff0681094eaab365a5716632d8526d4847e98f842927ac"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/abi_prefix.hpp",
+          "sha256": "2c91adbed9b2f363856f9bb39b03e3f3f70db8d8543d69f6428bad7f4dc3f0f4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/abi_suffix.hpp",
+          "sha256": "6951e7209ff3c9ebc4fe3fe9ac5d1a383fe8d4093a3f4d697bf002bed12bae21"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/assert_cxx03.hpp",
+          "sha256": "ac53f867ce812feb87922a0d3672706df1616b9c534ae625d5dd6b939dd187ee"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/assert_cxx11.hpp",
+          "sha256": "013754c083a68555b6d0d37e9c1dd6fbcd3cc75dff2a083365a9fb9b89bd62f1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/assert_cxx14.hpp",
+          "sha256": "aefdd5b309d61ed614a73d80a7a4f17a684cccc12ded8917d44295c97ffef654"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/assert_cxx17.hpp",
+          "sha256": "0b3bc95dac2c4d3337b2aeb85dd16f8ee37596d6959031fdd93751c7c14ecc46"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/assert_cxx20.hpp",
+          "sha256": "37962b1500a24d3a8d730d8b968abbc03bb3ed5c8f1d3811fad40bf274d641b0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/assert_cxx23.hpp",
+          "sha256": "241e8e27b0ad400389ecc9fa0328ca0a593a528175b0616ce50a0ed312fc0a84"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/assert_cxx98.hpp",
+          "sha256": "054da6c9fd59d539ceffdf8e8e4bbc2131367c09e6297ec355a573da09ad432a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/auto_link.hpp",
+          "sha256": "10f4ea3f8770852fb290e114ed91b5f8a286510171fc57ef15228d357b04c487"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/borland.hpp",
+          "sha256": "f6d666069ae4d226fde34055fa3d8010c7bad2662d929a0853dfe2fe4f0596c4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/clang.hpp",
+          "sha256": "ec01f6ff90a8d73d2c46dcd722ff3cafc9ad1192a25eb404858dcab3f1b4f474"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/clang_version.hpp",
+          "sha256": "eaf8b6349c686ff27afb29c28dc1fc891fb7613fc8304939b276900c4e5b8ccd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/codegear.hpp",
+          "sha256": "e64a776b872cbbb2d03887ef90cdc388b57eba4b1bbba8472648251db98b118c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/comeau.hpp",
+          "sha256": "710f475254cdce46a9409b53a618f241267f91fd4ff66b24796b4ea596044227"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/common_edg.hpp",
+          "sha256": "b26f5e467b515a5e672a2e789a05c5579319ce256cea46593426b7dcb5305e70"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/compaq_cxx.hpp",
+          "sha256": "5db1c8909dfc9e25ccaca4b205c4def731e3565a73e7529c7ceb31b98f255203"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/cray.hpp",
+          "sha256": "f4a6202415c270190c069f4f778d820b4c43cc2d3ed375b550b615c42da5918e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/diab.hpp",
+          "sha256": "b60af9eae596c5c9b8e26cfaa82d91f8e1024e442d91dbf8245be373de43ed9c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/digitalmars.hpp",
+          "sha256": "b65273363cc59db4a8ed578b226b847938ac15fc33fc7fbc7c078988d40e8125"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/gcc.hpp",
+          "sha256": "4d72f17a36be0b38d8f7a96a21306a56f7fa8bb48ccdccaaea05c9397ee6de4d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/gcc_xml.hpp",
+          "sha256": "0480c3bd08e67ea385d2b1356339d9c24012d61d3078ca3fc6c7e6cd392b1312"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/greenhills.hpp",
+          "sha256": "2fa76a673c90ac4dfa2868f87c6fdd42601c1ff69bd4a1aae14dbd374dd49714"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/hp_acc.hpp",
+          "sha256": "298ee5824095a698e22b9cdca037891b5d474278227bbbd48d36395203cb71d4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/intel.hpp",
+          "sha256": "b9cc40152d9c504ab8d6611c2b083455bed9ebd5ed954b7e51880b6a5670a9d5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/kai.hpp",
+          "sha256": "6a92aed2cecd022d9c1321a47929ae0b518c6e502396df8b70042d90a653e306"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/metrowerks.hpp",
+          "sha256": "d408ad5af37a751e8b3c4602b31bcd0cccae67f683244df3b6c75812ef4ff07c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/mpw.hpp",
+          "sha256": "d524e1c8ffccb887d2a0b4123ad3527c118c4add9c1b8498592a35dca1916eb3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/nvcc.hpp",
+          "sha256": "28725fc9dfd261c23903b9eb92922ed3b5da10d6a4e90f2b649bac3ac5a944b3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/pathscale.hpp",
+          "sha256": "307552e5a406ed12a115df42804a3275d6fd5959787a2f6257f51d82c41a23b9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/pgi.hpp",
+          "sha256": "0545c8d13c7680d2b46308794b54196f76b86625c475dd0ff809ebe8b8724bb4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/sgi_mipspro.hpp",
+          "sha256": "0911c1cf0f124ba79239bd9ee73bc1a78c529e9f99186dc2820c0c33e64097ca"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/sunpro_cc.hpp",
+          "sha256": "3536e25616e8cee7173430c7fc7579037902a98944ccb3c6fe59cb55f16ddeeb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/vacpp.hpp",
+          "sha256": "f11022a0ae63e1c23e640768645642c9c6aee8f7e9202176f373fd93c08bddb0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/visualc.hpp",
+          "sha256": "1b607140adc4547e10b1203e779c9f0fa0a51173c2b9c750bec3e9daae04bb65"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/xlcpp.hpp",
+          "sha256": "33b636cbaf274c0548babd262114bf87cfd18e8d5c0be5c9a842250b36fd5dfe"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/compiler/xlcpp_zos.hpp",
+          "sha256": "c2715f8af811f3a4c392bf34498ba036aa7c77e9c72dc1ac749dcc64d1dc49a4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/detail/cxx_composite.hpp",
+          "sha256": "e1d48a1e474d7b3585f33b188aebc6d9a650155bc299122129896a7a1774841d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/detail/posix_features.hpp",
+          "sha256": "bba105d0af558c09307941fe64ce5ce9d775990b96684708adf4a9a92070fc0a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/detail/select_compiler_config.hpp",
+          "sha256": "73059f6ceb2952375b9cfb71ee609bd29c595d9f82014a01676fcc47c3a692d3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/detail/select_platform_config.hpp",
+          "sha256": "b24a891ef5cf8b032f1073c3e7d7416bba54657e58fec6f89e66c8ff9439665e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/detail/select_stdlib_config.hpp",
+          "sha256": "d26cb12104c9942b2031500c291ee13754dbb43b1d944fb30a7b98b119b83456"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/detail/suffix.hpp",
+          "sha256": "f46a617b5bd44d2076c978ad7151b31f9921517d881f57ee927b26ae4c2383ec"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/header_deprecated.hpp",
+          "sha256": "2371bc12b4634f37ec04a2a43e492cd04f5a4e905cc646a1215acb546a4b7502"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/helper_macros.hpp",
+          "sha256": "ecf739b9b06545ebb0d691e8207cf7b70a5d42d7cb378d5d5502c0c96eefafc2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/no_tr1/cmath.hpp",
+          "sha256": "88333f68b514da159a18b2aac33be864f279ce4efc215c3f8425baf2c9ea1fa4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/no_tr1/complex.hpp",
+          "sha256": "c91b0824f8f22581547c364626decc91d94092518be46aa5ed473046565ac0dd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/no_tr1/functional.hpp",
+          "sha256": "aa14f93ad82f3ef4d5be7107e388f4636e057cc056602527ae82319bd6d91949"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/no_tr1/memory.hpp",
+          "sha256": "a0be3cb94459966b29df1a4c36d4bf7bc18d57d2a06a433c12e1ed60ec29851c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/no_tr1/utility.hpp",
+          "sha256": "f2f768cf5c0a2800fb8bee3bd521e1e77feb1ca8dc7120d3fed4c7b2a70cacde"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/aix.hpp",
+          "sha256": "202780bd2c63a581860b273d439c27aebf5380ec6ef88c3ae6f45fe5498ea7f4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/amigaos.hpp",
+          "sha256": "281591f1f79e5560b06fbc5671ed86596e10c0ecd02215f3c5e12c101165ea0b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/beos.hpp",
+          "sha256": "0bfb4c40d6a696aafc3068e0613768b4ca3bd914dfda24677afe87e6eed39bfd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/bsd.hpp",
+          "sha256": "79ea600b73cc525bfd0350c73a62387a3274d0221182db0d775d6c7875b0e6ec"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/cloudabi.hpp",
+          "sha256": "e9c3693c4033f2625f90185806c9a7be6bffb1982fbbf48adddd565fa2e09680"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/cray.hpp",
+          "sha256": "4cdb37d8dfc102a686fdff50aaa77641aebd5e674dd617c73c405748ffb94b24"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/cygwin.hpp",
+          "sha256": "d65ce33fcdf02ac41dd1ccbe6e616646fb0e543fb83d035f54f39e6c999bc2b5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/haiku.hpp",
+          "sha256": "8e66f4725bfa196668a3252964ed5468c81dbd1006a733c49edd4f87f0e7fd4c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/hpux.hpp",
+          "sha256": "1e1ada36b46783f7a3f336b8d060a38cd519e9701cc606c958fcc202e8e4f4ce"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/irix.hpp",
+          "sha256": "8ea7e1e081993ed5aa631acf35b69146193f6285624011872fdc861d12274115"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/linux.hpp",
+          "sha256": "f508f04c0fe1e1dab43a5c5cb287bb5514b58f63ea3d4705d3aafea528be2341"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/macos.hpp",
+          "sha256": "d5f923845074c86a3abfb0b5fee1e5795646e92274f722291f6e2a1e6e4d7b0d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/qnxnto.hpp",
+          "sha256": "a994c5204414f356008d0cbb491bb1215f24adac65f71ea62e8f1641b5741482"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/solaris.hpp",
+          "sha256": "da27516af05fb2bc561fcc06e293202524b22c962eb9c077646fa7a592afcac3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/symbian.hpp",
+          "sha256": "301de8231e5be4e9bbb812e7142235c15d6b8b31b05c3b5c55944e898f059e9c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/vms.hpp",
+          "sha256": "e479c2501ba061a46720795cbc7845137c12a081df6325d58b9ffe7317ca00a1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/vxworks.hpp",
+          "sha256": "7b22c4a33fc277b75f5f15cc50bd5e9d409303212eff24cac473fc953155da72"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/wasm.hpp",
+          "sha256": "6eb2f991c46456f669b37016b43d24b65e3d6ce868c577ea71a2a0122316035b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/win32.hpp",
+          "sha256": "eaa82c93bc49969f4e91edd333e1068bb4aeeb97c9a3dcdf51c0f8dab05dc225"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/platform/zos.hpp",
+          "sha256": "108f3d2d0c14c98e258b6bb012119edc5c0f954981f4836f019f563e7ec4e729"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/pragma_message.hpp",
+          "sha256": "1951b59b8db3e8bf1e02c622605c7f45067dc3ce86eee8fba00f656099c64ab9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/requires_threads.hpp",
+          "sha256": "e2eaa665b71d42068b0158ad8179a9c9e46376e6356a9d89f9bc3bcc96b606e7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/dinkumware.hpp",
+          "sha256": "6f8b6f608e92d92e18e436aefe1a56a157b2ad119ad1dec0122e057f1ad11a15"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/libcomo.hpp",
+          "sha256": "900d7df20047190b21af43160d66ba3c3842ac165cf8fe300d642e27f46d4c1c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/libcpp.hpp",
+          "sha256": "83ed349fa8dae6f0ce809f63d44253261593e8677405200b11bb3b7a6751d4e3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/libstdcpp3.hpp",
+          "sha256": "3568e83c96b9f7fb823b9ae3f5ae0cc126ee5da3cfd613dd3724d5cb6cd352ed"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/modena.hpp",
+          "sha256": "5a93eed622333f0177e2bee978da04cfe596e19d0ad0cfa7f153e68576f2039c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/msl.hpp",
+          "sha256": "4cb169daab7f7317c6612e2ecf61b944d44156fb247ae73abddecba2ba934c1d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/roguewave.hpp",
+          "sha256": "0d19486610b1401350e06070c1b4f6e30460f514fc46789e26810aacec92c4bc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/sgi.hpp",
+          "sha256": "1a3ce59a405bd3dc68d853330227eb5d548884cb025b589714737666b40a62b8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/stlport.hpp",
+          "sha256": "cc599eba3157783469c39396fd41650ab0e4e33115979b05212703294a992dfe"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/vacpp.hpp",
+          "sha256": "310b7658be7b028b506088ae8567f3190735db7eb5293dbcebed9a6092981850"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/stdlib/xlcpp_zos.hpp",
+          "sha256": "6afd690828f31abc0a0653d6b1bb3cc94f550e27430e2f9fa4cc1fbb366e9cb1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/user.hpp",
+          "sha256": "d24c2d771df2ee757c930466d69a0fac11cf721aaf89820f32c05c923a4ebca7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/warning_disable.hpp",
+          "sha256": "51afb69aa2a3907b10d253ed93d000cee51f88cd6ff1bc7ca23a3296997e7453"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/config/workaround.hpp",
+          "sha256": "58a94045ef72552481b69a8b614a6c92e0d21ee19798677560ec4d59e10b0f99"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/cstdint.hpp",
+          "sha256": "dbbf2bba3a0b6316d7f1850ff656eb4567bb2aa10197435a525cb8ff70b6d8f5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/cxx11_char_types.hpp",
+          "sha256": "7b3057c7813daf3843e0f2968cf97f62d354a17792c5c93f16b36dcaed625bd2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/workaround.hpp",
+          "sha256": "5d88074d61d7d93196d72b84fa62ede29be62a3f68386b78bda63eea7b32f2ba"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/limits.hpp",
+          "sha256": "2eaa67719758ec0fc72daebea6d3b8c4e8a4e26948f6bf0cc497fc0af43dca02"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/version.hpp",
+          "sha256": "65cc1b27e846afe00c2a8aeccd4fdc849d298a7d2fe0609a4afca489f91129f5"
+        }
+      ]
+    },
+    {
+      "name": "Boost.assert",
+      "version": "1.86.0",
+      "repository": "https://github.com/boostorg/assert",
+      "commit": "242fdfb1373127331cb229379b50b1dba0f53e49",
+      "license": "BSL-1.0",
+      "local_patches": [],
+      "archive_sha256": "c1fe2492afe35a2a5efa51455ea20e861cd7c1853945c1245092a5fcadeaf27a",
+      "files": [
+        {
+          "local_path": "native/third_party/boost/boost/assert.hpp",
+          "sha256": "0bbedf7669fec61d273084e1165bdf766636bf427d0ce5e9fed378b23445969e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/assert/source_location.hpp",
+          "sha256": "9fdea0c07d20e90106a0421db89d92a42b38760b29bba08be0dcbaa16793c033"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/current_function.hpp",
+          "sha256": "4c51639765d71c9b4c1344d29882811b0ac543ace2b33f945472613be34e50db"
+        }
+      ]
+    },
+    {
+      "name": "Boost.static_assert",
+      "version": "1.86.0",
+      "repository": "https://github.com/boostorg/static_assert",
+      "commit": "ba72d3340f3dc6e773868107f35902292f84b07e",
+      "license": "BSL-1.0",
+      "local_patches": [],
+      "archive_sha256": "ce26763308895f4436644e56299cda4cf7dd3ec098d892829d6dbceb06a8ffc5",
+      "files": [
+        {
+          "local_path": "native/third_party/boost/boost/static_assert.hpp",
+          "sha256": "bb01b665f70c8773cb44b77c55c433963ed0f1222ae772bb846e30fe468aa01b"
+        }
+      ]
+    },
+    {
+      "name": "Boost.type_traits",
+      "version": "1.86.0",
+      "repository": "https://github.com/boostorg/type_traits",
+      "commit": "cc6fc3daa8e20c4a70b563d67ceb4c34d8c1c4d7",
+      "license": "BSL-1.0",
+      "local_patches": [],
+      "archive_sha256": "1fcaa0768f933353a299ce84f0712d2bbee3afcd46ba359fde39cedaccb573a2",
+      "files": [
+        {
+          "local_path": "native/third_party/boost/boost/aligned_storage.hpp",
+          "sha256": "748884c6ec78aec6b2d758b3f482dc608fb238078edd7f7b8bc535bc2ccc4ffd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits.hpp",
+          "sha256": "3866f6dc0b125b94062e7fc07333f5a201c8c571e5333f3c83d314c3ce0d6510"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/add_const.hpp",
+          "sha256": "e0097bd4b39041632548f9f7951edcfb229b908969120972560123366f3a114a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/add_cv.hpp",
+          "sha256": "d1154473b47a9759875fcad90a66169783eef336226017c3a9f3b496a4331de3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/add_lvalue_reference.hpp",
+          "sha256": "1392be5d4821be7826c6cbce8658bfb8626a30f09d8a9a2480b31a7e23a6c40c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/add_pointer.hpp",
+          "sha256": "279b839bdea4908d2c47da332d10f7ea92676eb3d40fcaed2f1e06af2842c5af"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/add_reference.hpp",
+          "sha256": "f290cfa21db9b4a74cb034e1ba9acaf7fc1cc41697d9c374938306bdd411d579"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/add_rvalue_reference.hpp",
+          "sha256": "63434c1016fed7cd6101cddc9577aab469f53958db1f1808d07b8ff0d3608c57"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/add_volatile.hpp",
+          "sha256": "f7cdb4a75b87025798455461fe1b0f5228091fb95765ebc0f281ececbb130e9e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/aligned_storage.hpp",
+          "sha256": "fecb1cb903c1f17bcc4a18c735645a8bec1b4cde2fc7bfbe635d4f4b3fffd8be"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/alignment_of.hpp",
+          "sha256": "0c4500a7de2a2214cbf2d18f5b03856ffc112b98634ea813ee9707b6ac5aeefe"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/alignment_traits.hpp",
+          "sha256": "97bf6a4fcb2d3cfc0da802afce8cd21d9e0c3fc5b98d554df11a65bd456072de"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/arithmetic_traits.hpp",
+          "sha256": "d003dfd952ba7ed2f8157736c7e72be252f0ebad9c9dd47ce3cc00145d4e27e8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/array_traits.hpp",
+          "sha256": "12ac0c0aa3cce1bd04f0a34aa13bb150eac12022e34a1f6766b9c893d9ef530a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/broken_compiler_spec.hpp",
+          "sha256": "a551ec36af12738b762d70b0191336f777f451c86860422600f761af89bd92e3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/common_type.hpp",
+          "sha256": "720c62f5a497101034c6b6cbb14419413c14725c1188aa80a856ec87fa118f1e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/composite_traits.hpp",
+          "sha256": "7cef5cebba55a7158d06a47b28f50e361dc179a34d38a6e532ae95b757eae72a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/conditional.hpp",
+          "sha256": "72744e48a710e2645ecc6a696b150c63d45507cb33b8090fbc7cb8827b2a3ba7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/config.hpp",
+          "sha256": "b7723f7f3c33829098ef1956eb9176af8800eaf3a9509aa8f5b38eba1565ee99"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/conjunction.hpp",
+          "sha256": "f0b868877629e0f7d3684de88311cd617af7a5902f9b36b1e697bc72c8a0880e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/conversion_traits.hpp",
+          "sha256": "c7cc329b38b6b05eae5d519e230990961259962954142d815e517d8d58aee1c0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/copy_cv.hpp",
+          "sha256": "b4c0fdb1476d4b7dc493fafbfe450196eb0891327043305485b54d33d0605fdb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/copy_cv_ref.hpp",
+          "sha256": "b8f23ff2915dcab2b45689077c5dd216b9c745967814a5c0f0a5a2fcda9aa8e7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/copy_reference.hpp",
+          "sha256": "02c2fabf01e07881020321b9f11a0800424f4aefda5ae3bd5e6b2c42497d7eef"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/cv_traits.hpp",
+          "sha256": "db4e332ea3ddb694d461a56860b532b9c2794099504874da2226f38398cd8122"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/decay.hpp",
+          "sha256": "dd5243a2596de72a872a6e0991c244ed0a7d580ec7cc3aedbb43cf8f8fc2f9c0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/declval.hpp",
+          "sha256": "661a695996abdf2523d92fa1d7aa90b676d3439bc7a5bd4c993705b579b2a235"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/bool_trait_def.hpp",
+          "sha256": "334a74db753ffc72ed97ca3eec2a35e16ab8d80ebaf00cfd8e478c09abb78c72"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/bool_trait_undef.hpp",
+          "sha256": "b3491b5db3254634b5385cf17de1796a265164d93920fc73d91eae0de24709ee"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/common_arithmetic_type.hpp",
+          "sha256": "339d69604c3c67b9733f2bf8ea927bc06d35ed42a561ea591e1810bd63468bd4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/common_type_impl.hpp",
+          "sha256": "f36fccbd789530c29571cde32a9e5d751eb90af002dd64ac2875d318fa5588ec"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/composite_member_pointer_type.hpp",
+          "sha256": "f3c9e8c0d5701d30bf51d1dd1bbfcf72522cf9d497947f525f5b0218a82cb6e5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/composite_pointer_type.hpp",
+          "sha256": "d90268e6ccc39ecc612dfb63d50a94e94b370a400adfa9c5afd96831207d4e62"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/config.hpp",
+          "sha256": "22c6676f0907a3e6733f0a0f883bb559955ca2b06cdc26aa47610567a8522edb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/detector.hpp",
+          "sha256": "1fc85d1dd8021581645c53ff9bf1bc5f5284dad1aa42845218230d40e3fbccdc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/has_binary_operator.hpp",
+          "sha256": "8b70e692d8abdffd729350e114288bd0735ddc7ac028041ffa50bbdfdc3927d5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/has_postfix_operator.hpp",
+          "sha256": "17d0283e99fa75bd5c15818a035b11890bcdba21c7c5eb08bad877acf19d3b4b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/has_prefix_operator.hpp",
+          "sha256": "cbd225b0458aeae8a2355937324d26cf9718c688f6aed48127075698e901f219"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/ice_and.hpp",
+          "sha256": "d8d4b441731865ee06d184101fe1ef8c06c7246ac9c5ca1d92a515a1f55e8993"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/ice_eq.hpp",
+          "sha256": "a2c78f1a567719a17dc1f66377611a55f591e32413c87b7dfa7d67f037813153"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/ice_not.hpp",
+          "sha256": "4a286473315334ded917fe458898f8632614f91d5a05271c7f09d7ae4f3665be"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/ice_or.hpp",
+          "sha256": "2792efb55ed5b4fe2c33e92126f8beed50151f0f5db2c3003a5f13113c1572bc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_function_cxx_03.hpp",
+          "sha256": "c86c933ab522349984b84f5dd8b6c6a52516492e76cad54ce813f523197f3f47"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_function_cxx_11.hpp",
+          "sha256": "74b5dc48ddabf2bb4e6cf7403995659dd9590de60777950a061d01a34213c7fd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_function_msvc10_fix.hpp",
+          "sha256": "088bed0e2d8398dc0c6809dcda27c8cad17513b067ffcbfacedb99eac3be759a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_function_ptr_helper.hpp",
+          "sha256": "276322295a151bc755d4bcaf33b89461a3f8e7e3ffb9f42c4b061cc689b25f8e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_function_ptr_tester.hpp",
+          "sha256": "1756ea04fbeeba7fa1543bbb4971fc81323aac66b29afc1d0346e435d9c8755a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_likely_lambda.hpp",
+          "sha256": "3d1dcb28dcfc92a5edb9faa7c3a93ff7478da8dec4bd2013c282eaf02bfce3b5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_mem_fun_pointer_impl.hpp",
+          "sha256": "3fc37f445e4f71b624ac688c23f57a366114d7b76663693043e15c9998633827"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_mem_fun_pointer_tester.hpp",
+          "sha256": "c1a663f5bc4f7dfcb978d21ffbcb154efd1092107fa2e76104b3c9217f8a3308"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_member_function_pointer_cxx_03.hpp",
+          "sha256": "9b425b8dd00673dfd22f66e4e1d69b1a100210cf2e103d104877f04cf82aeb56"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_member_function_pointer_cxx_11.hpp",
+          "sha256": "39cbec89e4db01eadb1691694c6c8f888705265e29089d4674b95accf477656b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_rvalue_reference_msvc10_fix.hpp",
+          "sha256": "fe5c2a7a85db6f37f0d5da916c2501c9c094fd6eb7b7e78fbf39e399032dcc3a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/is_swappable_cxx_11.hpp",
+          "sha256": "2d83a16bb7110d4e4e1a129f28640c232921cadc8676d656f0a63aa041a0e27b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/mp_defer.hpp",
+          "sha256": "cbb1ce339acebc6bdf6082f8419b03dced71de0784c5b5a371e98ed31fcc5208"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/template_arity_spec.hpp",
+          "sha256": "39dfd8b7372361f5fec566f46bea85d5a29456d6c3a6de5a017db5c6d58fd673"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detail/yes_no_type.hpp",
+          "sha256": "8918499722cabda0f0b27436fda75b240674c610b4338fbfd32bca073b83f655"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detected.hpp",
+          "sha256": "aa2a63ed5cd905b54157b4639da8ee3d1d73eb11f3715fdd32d8901502da3a1a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/detected_or.hpp",
+          "sha256": "d432cb13b2b59769a768f671dfe5f8c128b3f3c4dc64e23ddae3d22261be70fd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/disjunction.hpp",
+          "sha256": "865fed5d91afc747949e25f42654eb62fa416c85703995076814aa003aa2c012"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/enable_if.hpp",
+          "sha256": "6a9aa733f2c0abdcc2f0adc282525fbb7b465a053971e286287a6d9b5de2cb1a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/extent.hpp",
+          "sha256": "40455248beb92d1edcbb9379f2e7e1b524f08245e480cc08076a6361e2e48138"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/floating_point_promotion.hpp",
+          "sha256": "a9963916db2480641dbb71ae94d5ec5abe91eeac58a45aeccb3092e52626113b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/function_traits.hpp",
+          "sha256": "50708cb1324635f5fd6eb87a3143423cd1f27626f045267baa5038fe634eb6a5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_bit_and.hpp",
+          "sha256": "cd711f4d2b9250f180320b742d562a0707cb1f32ee42a6717cb45a85d7cc3e79"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_bit_and_assign.hpp",
+          "sha256": "7fa25d79d2123b3cc469a090ffedd45b3660fe20fa9ceb63d9dfae793a72c19d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_bit_or.hpp",
+          "sha256": "6e5ddd85e6f933416819fbd613b8eb36a4758a1f07eb3c40383fa5e41c3fedb1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_bit_or_assign.hpp",
+          "sha256": "61fe12aef4c90256d0d8d512e68f13c6ae8afe43cf8310227a7a3aeed11a966c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_bit_xor.hpp",
+          "sha256": "fdd35c345e22b718742483943819bc13b64651e76faad05027ae7b3e8d9e1413"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_bit_xor_assign.hpp",
+          "sha256": "1fcfdedbab2827e36aac30d19ccb82a502f014ef3b287ea9301b1a07daf3632d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_complement.hpp",
+          "sha256": "b2eb66d57039fb2a8a9bbce6d6b600309d7590f99611530112887f2a5c1e83de"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_dereference.hpp",
+          "sha256": "2abe4d1d7c4a8271264f30324fc29dba7fe78596b13544388b53946de22efaea"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_divides.hpp",
+          "sha256": "55d230acee9fb04bfc9c98fdbfcb7e49f2be54d3a997a9d7106b44b2ad3ea6a6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_divides_assign.hpp",
+          "sha256": "afa96c4a73f5a75973f0d2a5c035d08894a5a72495535c6122503885dba76f2b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_equal_to.hpp",
+          "sha256": "64ad5dcd147ef5b07aadacde986b1ff9bb07c949c88b6c53627dd886e6ebda3d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_greater.hpp",
+          "sha256": "d5f5545ac3f191f31f698e5a91374292fa7f7cf101998b50c23f473d21172368"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_greater_equal.hpp",
+          "sha256": "62f86c3cc267dff31af92eed419276132b0e1bc527c7306e7d8b25b220c86549"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_left_shift.hpp",
+          "sha256": "8ff2ad89dd0d02066083614042214ae707a2c73aa5b069ae71feb23146ea752b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_left_shift_assign.hpp",
+          "sha256": "3c061aba22a4b14e84de5f1e6a4b5b7ea1f185da33cc248aba2a81f419573dda"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_less.hpp",
+          "sha256": "de193961ed58d66de59b40d1a03db8e81e8d1f41c9ec1504de9f907e6c6f1d31"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_less_equal.hpp",
+          "sha256": "82c395c2cfd84267272c9c6db924366ec897ee939f5ca3fb0b9aeb41d52fc34c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_logical_and.hpp",
+          "sha256": "dad29f6fc16da202b65e5098a3fc15b9e0826786021cd16d508e29eab740a094"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_logical_not.hpp",
+          "sha256": "af478f0ba0658464f3b25909b6903b370de899c39d8c66c40e477a3c45d93755"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_logical_or.hpp",
+          "sha256": "393c30fe008d3e150213f59c44baeae5cd395ea5a065cf7a8b615b951067386a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_minus.hpp",
+          "sha256": "81efe7cb2546d184b8b3d2b444e34995b033e8712431c3d27b831f19fe7d9da5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_minus_assign.hpp",
+          "sha256": "0071f1a4c170f5fe55c3b4346e0cd9d83587368e96a6e1d2a3ae50e8bff967be"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_modulus.hpp",
+          "sha256": "8af0dde137bbed2e30d9cf8df05dc41a1dfdb260a3a8c4c4b3d676dd534bbc67"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_modulus_assign.hpp",
+          "sha256": "205f4ad2acee9d8cbc8be653d97b7f3f718360296b3917cc8e9d93f7bb3bf738"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_multiplies.hpp",
+          "sha256": "ddb055bed7b7151bbf2148a30c15689d0136108a53dd15044327f8c51e4e51ea"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_multiplies_assign.hpp",
+          "sha256": "57274cff15b0b2f2971b2340cb1406e1d742863ee9e75d1a91370ca1e2be2532"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_negate.hpp",
+          "sha256": "7b7dfeec82bd923d419afe3df8ae69e98adf239a7d1e1bc8249b465f6a0a00a8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_new_operator.hpp",
+          "sha256": "0704e59cd2c3fd5319d0e42e97c0f15ade282c08c4d2c62d811e097e3726dfea"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_not_equal_to.hpp",
+          "sha256": "1e9c904c44a907675c41322aa98df567c929d855523c2ced5051053abea6af8d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_nothrow_assign.hpp",
+          "sha256": "adb9656fee502aa821b6767e094927b455a194b2c95b1a0fcf99844059af91db"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_nothrow_constructor.hpp",
+          "sha256": "b20a0cdb1ef804b48ae6426e92aa440696f24e1599b0c783ecf387cc77a0b6e4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_nothrow_copy.hpp",
+          "sha256": "e60659abb5dcea5bf08ab94f5f7fa7d190fdb21e1fadb737c00c5277aabd7943"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_nothrow_destructor.hpp",
+          "sha256": "6f675d095ecb35328dcca1785742ba80d0ebd462be9974d4c4de43f1c680e77a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_operator.hpp",
+          "sha256": "adff5a7d8b41587530d9942b337b1c79a5f043e0b40c5de2ef313cb2edc18f1a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_plus.hpp",
+          "sha256": "45484449ad255131f7768c5bc36ba9fd58595ef67d501fb72c488ae7a4442821"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_plus_assign.hpp",
+          "sha256": "f724308411258a4ba27df9bebe68ebdfb5ab8b4c1dd1854c1dc4cc307fc6a68a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_post_decrement.hpp",
+          "sha256": "a9b3eddfe41b275f7828671b4f1ffa7e24a66b482d4394a683c9140b4236b88e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_post_increment.hpp",
+          "sha256": "4e32e297f5cb824405d491b897b1909fdaff885933bea88160b3df40e32dea8a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_pre_decrement.hpp",
+          "sha256": "b0246c6468400753b51d0af290be2c0f89377f9771b55180d532acb8b4eddb85"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_pre_increment.hpp",
+          "sha256": "f0cc939dfc662a9c35c6e47e56503d1189a5dd64efb9764379e26f334836137a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_right_shift.hpp",
+          "sha256": "95a1f03d19e116b3a61a5f5aec91b030919a9cbe989c8eb8337dce8dea4c4b17"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_right_shift_assign.hpp",
+          "sha256": "af17bcb6ada2a8535d413451beda6218693c52dd50d3a52a991a3adc785879be"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_trivial_assign.hpp",
+          "sha256": "a7346975c8016dbfbfb284070cf877ada39fec29bc3ffe2135f7b9b9ebd04075"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_trivial_constructor.hpp",
+          "sha256": "68e624633256edeb4c7642a656b8b10b4ca30bc22a4653bd0d9041ffc1a30e78"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_trivial_copy.hpp",
+          "sha256": "1c456dfc611c41224cb86ed52cdc504240b5676b15ccb01907b1677b815d8a4c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_trivial_destructor.hpp",
+          "sha256": "a7ab268fbadb07751ec8af0c41d9d08e5248f62a33fcad0b36ba53a8cf066065"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_trivial_move_assign.hpp",
+          "sha256": "ab68b34ec3753ed849c6bf21bf03084ee75a9288bc59df0a8b5a6eedd8392170"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_trivial_move_constructor.hpp",
+          "sha256": "92156eba953564588dda4e8ad9f85838ecde7a215421c5cbbe1e57385b498903"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_unary_minus.hpp",
+          "sha256": "f078b70f3a3fc3d28f37226850e1159fbf7f23e3e2c0b6fd2b55be04e1ac0669"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_unary_plus.hpp",
+          "sha256": "398bf6db3ed373117bd9b63594b7d8a3e87aa108ec5527660af92ab86a6c886a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/has_virtual_destructor.hpp",
+          "sha256": "5fd143c99c3ce4e2850e511e96c316c7c59fc337a71968166bbb419321524d5c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/ice.hpp",
+          "sha256": "f8ec35f2c11fa849e9ce04164ecafe9108b32399fa9009f7c48586bed8d4d79b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/integral_constant.hpp",
+          "sha256": "1f0f645fdf4b37a2c3c9267f10cfe0734ff8adfccb399fd0e97c53b770d50013"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/integral_promotion.hpp",
+          "sha256": "c992d80631b99406b1c03b2455de10e89087f0cf7916493fbc02c6a50a52ac72"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/intrinsics.hpp",
+          "sha256": "1981687d37f11a103020b6bec6321ae25f9683e01476968f62f8a175bf625c38"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_abstract.hpp",
+          "sha256": "a60091f7e3077f187ff7e1e67ad59e1a8a1d7f03f44eeefe16cd09f645d5981e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_arithmetic.hpp",
+          "sha256": "f937c0f8958d61efc196a30838fbfc085e6ed6a862fed86bec42e671e5ebe7f3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_array.hpp",
+          "sha256": "ebaa4d9098867c45903a9727f132054faf6682b6c977049301bb6ff38dd4acf2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_assignable.hpp",
+          "sha256": "490a8e1ed5a76a3f77b5acdc22d2efc04a711aec867e070dfa5eafd0391b7603"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_base_and_derived.hpp",
+          "sha256": "b21ab18a8a69ca9af98ab3f8420805d796d061f6c7764c41badad55928395db5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_base_of.hpp",
+          "sha256": "86715166c7ffb4dfc41d8f6ba3d3c87c8e0960ef36254d25324c44df4aac8172"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_base_of_tr1.hpp",
+          "sha256": "45489c82acee21a4cf30783ebaa422ffd0cd80f5d2f0bc8753f94a3436cc0196"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_bounded_array.hpp",
+          "sha256": "14574b8c96a8a1765d87db0187addeead27ab43b7e84cfcd7fc7f27ed4c461f4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_class.hpp",
+          "sha256": "db5ddec8ad15395bd4383f4265adad1f2d4e3cf51575a3ba2e4c8ebec6f5f12d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_complete.hpp",
+          "sha256": "adcc68a67608319bcfc91ff0460ae044c7473febe74f9e8f4a3f31df4927d17f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_complex.hpp",
+          "sha256": "544480f21cd386a339efdeb9bde04e7c7769818c35fb124ade8db8bb656c455b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_compound.hpp",
+          "sha256": "d61816c156bf91dbc3ea250b802eed5709c875a6bb440a203f919ddcd02c02c1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_const.hpp",
+          "sha256": "1dc59162cf36e20d626a6ec7f46cf22afdf353df30d566492bfe35898286b0b6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_constructible.hpp",
+          "sha256": "f1557f4fc7aed53c11f54ee1efa2ee564f7f7626a9c1fbede137fe405b40940b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_convertible.hpp",
+          "sha256": "3dda9ca7b14cf3290e887f7f569d1a1d8a6f140738501cdf7387dd6be45221b5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_copy_assignable.hpp",
+          "sha256": "fbc0fc202c05a2bcedd1bda3e2354b2913d28363f71dc62959e48ede43b146a3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_copy_constructible.hpp",
+          "sha256": "dfaee898aa7a02c6d8297c47ccc2ba076939a8cba833ae3c022536395c94bcf4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_default_constructible.hpp",
+          "sha256": "6bef0bc1869b3b78a8c1a4500fbbcf474ecb0768b110683a0b590202ab322908"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_destructible.hpp",
+          "sha256": "47125f3a888a9dda41796906ab81e861503acceb227ced07fe9174222fbf374c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_detected.hpp",
+          "sha256": "11845c95bb85844e98c37fd29c4aab3b8a9dd40cd0d31f2341e379300253d15e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_detected_convertible.hpp",
+          "sha256": "40d660116b3e93b60c0f245d5a9447a6c32afc5742a3d0b76697d95d30fbeaf4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_detected_exact.hpp",
+          "sha256": "bdd5049a394eee756703a7c401d419d495d5a518116e9662a31915b121ef4aa2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_empty.hpp",
+          "sha256": "802df34ab9cd7f2cd76834f37aa88e2ee4b34ffe5e9e031be7361ea4b052fb83"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_enum.hpp",
+          "sha256": "099fec769a429ee66e417d92e93a76586814a9e6545e376db53768d99c382114"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_final.hpp",
+          "sha256": "508b8b7ff4512402e6e5e45525a7d58419e711d33111336fd1c13974e2c49063"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_float.hpp",
+          "sha256": "21db01f64bfdd9ee24d57a0191814601a064ea05bff5f6b1f6606d9029619fd7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_floating_point.hpp",
+          "sha256": "a3feea29f37289f32dfe2ca1efde2a1711f1ca6057c57d6f274aafa2a32661e6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_function.hpp",
+          "sha256": "93e4e50258547d14647da7fe403bd412f705e21a9a2349d57eeb6a19f25ebc1e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_fundamental.hpp",
+          "sha256": "b2c0ed3ec6d8b72c0ed1f238e123440416e8589bb6f5fd9c293e78615b65bc6d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_integral.hpp",
+          "sha256": "44a55b50004642c81f775f8783cc1a2dfa90276262bb337f4fe94321179cb652"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_list_constructible.hpp",
+          "sha256": "b0b1d66c18b4736cf84cbb3259e0167f27319ea29551409f03968839f826912c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_lvalue_reference.hpp",
+          "sha256": "2cdb7bf7f68f806306da0cae213c6db1d0c739257994a88bef9f035fdb58c6de"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_member_function_pointer.hpp",
+          "sha256": "03a81adac172e6e051751acec360a666ff2bd202325560391a9feeb2a71658c7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_member_object_pointer.hpp",
+          "sha256": "b58f49769dd5e3fdafbd2ed104fcde9fa29f9308019a4d8f92ce0ff3eec51139"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_member_pointer.hpp",
+          "sha256": "a5c437cb34f43d184ea8c3eaef3e44a553d8bf5ef9d5db3a7c91a058feadc3ed"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_noncopyable.hpp",
+          "sha256": "4bbe939fce07ccb45e32aeb106a7f2fbd2c0cb8e005ec86076392599eab1b8a1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_nothrow_move_assignable.hpp",
+          "sha256": "d3b3d460221f8de6e5b2d16e59fc74d0bb10ac530212cbceccaa326738c8e7c8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_nothrow_move_constructible.hpp",
+          "sha256": "6863a9bf0048e64b6e67734868292758e4eb9fae2ab85b5e3b2d75b57712e156"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_nothrow_swappable.hpp",
+          "sha256": "fca54364b0036cf072b46c3c0c8131637faf99fe0c091ae1c83b341598474d08"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_object.hpp",
+          "sha256": "ff789c4695215ca4f6b403c8cc4231ff489ce799b8f1aca4317875c7b4eebe8d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_pod.hpp",
+          "sha256": "75f2db547a494219e7584ac998dd84486e6558b7b804fcdb273bae5d3876693c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_pointer.hpp",
+          "sha256": "582df44459acba171bfaf5f9e7098e6bd051acaf9f83f964245c9c94e886b1be"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_polymorphic.hpp",
+          "sha256": "8fac15eee3da5df7aecb179f55504ff4ad0848a8c12efb04bc77a2a0b9dc312c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_reference.hpp",
+          "sha256": "068dcf0a2c20efa45a587ad6c9b8d331f700d153cf35461da3d386fae1d10e35"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_rvalue_reference.hpp",
+          "sha256": "48a7ff6930da2d3e6a79042f8105f8c70a6f39c6f202e98b4961f7b5fa5463f5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_same.hpp",
+          "sha256": "f9836b75f3be3222bc8976cd6485e0270c73df728ae2c06dae33056855483b34"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_scalar.hpp",
+          "sha256": "0b1de36f8f54fbd342fae4dd7ce27fa26887e1150828121c3cb4618ed08287a6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_scoped_enum.hpp",
+          "sha256": "9a72a32a42d3d2efa5607131f2f26b0a6ce575663d393df1124f1972d4b89142"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_signed.hpp",
+          "sha256": "f5feee3bec03907ca1e7584f7ff4bdc74b9082d6c70b35ce0d5effff17c28591"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_stateless.hpp",
+          "sha256": "a62f76c91a3a49cca0d3852d3b339e8aac1d2e73d20cf8fcbc283bd0d4f0991b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_swappable.hpp",
+          "sha256": "edae2fa388073267e18cc74195395137b1a8c413f0e738ddf9aecdfe30e30062"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_trivially_copyable.hpp",
+          "sha256": "a6392d20e8f1269cc1e862906d1e453615a98ce366ad84a258056b1a747cb594"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_unbounded_array.hpp",
+          "sha256": "b56787a622441e4a17de30e2fdb4e4e7da7d74a8a39c96fb8cf1dd509abbdf88"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_union.hpp",
+          "sha256": "fa7b8d4e60bca1109e96c301e6fc1f379d1056aeb62a1ff659bba8da3d8f5459"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_unscoped_enum.hpp",
+          "sha256": "673372dc257a955266f0087f3930dd227ee401f194cf211ccfa9ec877b395914"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_unsigned.hpp",
+          "sha256": "09aae0e2c4fb987f2ddec42a02033f25a8e8cbe755e3ea7ccf30cfa3702edc90"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_virtual_base_of.hpp",
+          "sha256": "a1296fed7d4a595c129013ba5b712384f1ff20c3c509f00d0931fe4c2dd6e36d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_void.hpp",
+          "sha256": "9e043155d858ee74fb856cfb228922e4b9fff5fbe6dc0cc4f3ad28bdf55ba2aa"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/is_volatile.hpp",
+          "sha256": "0fe43f8c2c8dae4df59b50cb62b33fcb8be351b1ca78e4a6afb479faf77a4ef9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/make_signed.hpp",
+          "sha256": "ea2e0c94337a163bc87eaf1dd9c0f086b50ea304f833ce038f464c32226c2c14"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/make_unsigned.hpp",
+          "sha256": "8bf849ed921e4ed701f418ca8c290916a490b55f24d10ee309a4be77ad4522ae"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/make_void.hpp",
+          "sha256": "f791e8956d2dbfbaa118aae3bb7e6efa0fb29780016ce4dcf2be7c4fa1c7fcf5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/negation.hpp",
+          "sha256": "87e765151ea9b00fcc6969306a5145051391381ae247fce6a65fe51810df44b8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/nonesuch.hpp",
+          "sha256": "cf7d52873bfa3925c2aaf7f330338163f3842e579ebd6e1284187376cac43f17"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/object_traits.hpp",
+          "sha256": "d867fa35a09908251c4437d49396375ff500cb69c09ad5294bd9c3b7474885ef"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/promote.hpp",
+          "sha256": "388919cc7b455522f1b49c172c3855a518f6bf557a7ce22cd6a30292e9abe5c8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/rank.hpp",
+          "sha256": "6696521db36f31fdc3cdab5feae8da2e60121d943fcc19f202002ca0a55277c4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/reference_traits.hpp",
+          "sha256": "21be71a3adc2544ac654b9e683bd992df482e800334e5a72a9a357d047363a4d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/remove_all_extents.hpp",
+          "sha256": "968362cc804cce15934d00b75e6c229114f8280c715127bb5a237bb7854a7623"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/remove_bounds.hpp",
+          "sha256": "a26fe9a563a5e6a0e7e8736fef937c90a137d9561c4820229bb6892c9ef69f97"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/remove_const.hpp",
+          "sha256": "43f48c20898d4bc6cb40c8fdf772159d490902f0985db4c3737e47b72a1d7fb9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/remove_cv.hpp",
+          "sha256": "440d007534b548b472dd33f0f8c3b18da347527ec3d501566f9ed4257c762497"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/remove_cv_ref.hpp",
+          "sha256": "33b4187033b2aa28c8c057522cae06284bed11d9f2691b962b3804281ee9395f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/remove_extent.hpp",
+          "sha256": "1a1f6f0c36d802493c192939bff0683e8187839dd3a58bdd27752b0c5bc8e1e7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/remove_pointer.hpp",
+          "sha256": "e0b898bb01e3acd0c5a0b79e3c33d62965f010a561946d538cc9752f985cfb9a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/remove_reference.hpp",
+          "sha256": "5556a8862b4134de42763ac42fae1958b7ab00a4897b89286ca0c3328be8308b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/remove_volatile.hpp",
+          "sha256": "d1673dff89200c27d37539541f2edcd0fd9eb4834da95479bc0b5dc31959d84f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/same_traits.hpp",
+          "sha256": "dd3c7d28b1226eda25c25b0aa2badc635aa0fd16b28594461bfe30a48c42dc4b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/transform_traits.hpp",
+          "sha256": "a8642fb03f15b60a13396e616466e0ccbc3d50904ff4dd0d26bbeb45ff182ceb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/type_identity.hpp",
+          "sha256": "c9babe7d5bf2f7b6a711e226cb39af04ce3b7ba8fb18c2de71cf82a6a8960258"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/type_traits/type_with_alignment.hpp",
+          "sha256": "590b909884617845e2068df83c1e32332af03109553bcbc10e6bc093e85e203c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/utility/declval.hpp",
+          "sha256": "1271ac48f7930722ed8f7a264d5b0d828e8ad68ce0f1fe2f9d03ac820ba3457b"
+        }
+      ]
+    },
+    {
+      "name": "Boost.predef",
+      "version": "1.86.0",
+      "repository": "https://github.com/boostorg/predef",
+      "commit": "9aca7f5b609a731106a6d70e8dca9a4196dca968",
+      "license": "BSL-1.0",
+      "local_patches": [],
+      "archive_sha256": "e8680e1f89e76381820f89fc819b952e783919bf96d7d322322ebbfd8cb8a4d7",
+      "files": [
+        {
+          "local_path": "native/third_party/boost/boost/predef.h",
+          "sha256": "edd5ae86c93dac1feb35fd0527e4350658be43e55f6ea85e93576c63bbb48aa6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture.h",
+          "sha256": "948b3d267bedea142f5d2007ec6b162ea57c51229c1f1ab2e0503c05a2f38b9c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/alpha.h",
+          "sha256": "32bed2d97a90819d2177c78b551bbad09b3039f9977ee7faaa54ee19a0a1cdd5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/arm.h",
+          "sha256": "0835f46db4a6f15c7ccea3633649586969979055780ffbb536a1494605b0d845"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/blackfin.h",
+          "sha256": "0f21530d798f3af4e8c90b546757f1762f5c84486c0cc2d6e4f2460be1e2b1d1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/convex.h",
+          "sha256": "d2f4d260fb8c43acbffef244f4232da0988c7747bb5fa57fb6b3663206c5711a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/e2k.h",
+          "sha256": "ceee11b2e273368fabd1718039f7b937e946da294a48f81c887437c902031760"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/ia64.h",
+          "sha256": "d789039481e2df78ea05cc88a61e24e04176a093a5ba1b5da3bbdda84c1a3517"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/loongarch.h",
+          "sha256": "775a9b4ed469a4d2baffb38525a8b086f58cb95ff39e00f6f4dab46e443705a6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/m68k.h",
+          "sha256": "655696a9a24e2b80d1d9f545a5b500ae26c17db6eb7cee9f60a6a748c7355598"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/mips.h",
+          "sha256": "5a7841f9888542fd7e124a49c7dc9680b2620d2e33adc410c2c9051098355069"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/parisc.h",
+          "sha256": "96d014c92c6b0a3d48f810204afe9c7370c45b625d50bf79f2634a438bd68d6b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/ppc.h",
+          "sha256": "c9dbf5ad0cfd39e3b7d7061608af6fe07bdb2e1bf6bdd23648beef6c07856a18"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/ptx.h",
+          "sha256": "83cb4e6f5bd9d19a83f1bf81037b50faa93f58f1dacd77321e11fb6ac97982cd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/pyramid.h",
+          "sha256": "ffa42475fc756412f405e8ae0033620968fb8e451e3482d6f25afa8c8b5af0e7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/riscv.h",
+          "sha256": "d99105bb5c13cfbeba54ec679395ed36306a734e2ecce21383a74d7eaf03fa78"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/rs6k.h",
+          "sha256": "5c5703cb5bad0fd30646cdcc7e059a6caa14de4ab73d0c8031b64e848ab5beb1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/sparc.h",
+          "sha256": "682ebf83ca4512ad90ca03e553edde16f19f3fdca41c2dfab14d790b5e604801"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/superh.h",
+          "sha256": "6403d884a9710d001b4ddcc3593c9884bf0dc50d764c8615f2fda90c4143245a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/sys370.h",
+          "sha256": "a04e03d707b136a4f6171356f325b45252974a935c4ae3da19fab790a891c4cd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/sys390.h",
+          "sha256": "bf130dfb501c22e2f3430f8ca2ffacd26964dbab536f61fbb47e1fc9bde677f6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/x86.h",
+          "sha256": "8ee091edb9058eb7f44a5c0b9a174bddd2434754b9fa9781b28ebabe240cf082"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/x86/32.h",
+          "sha256": "23011919d1168aaf61c1f76b373a93f82085361609c6df921c35867c60e1f269"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/x86/64.h",
+          "sha256": "d13d46c4c064ef9f13b765383a45a6b4adaa18d8472410efc444e44a1ff7a7fd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/architecture/z.h",
+          "sha256": "f990aec262fa78ee04746b90aafff3cfd8408fe90e5c1af71cd5ae67bbafadea"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler.h",
+          "sha256": "920fa053ed5d7937c6e82f7c208791540203ea11856ba38b5a6fdf7636e559a3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/borland.h",
+          "sha256": "d39ed002c0c4a65dc2d8c12039b9a6fc80088e06512e182a874c5ffda2c93b32"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/clang.h",
+          "sha256": "6e8a611643d72192a003fe2cdd1a62677340d03903805139339dc065b71970f2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/comeau.h",
+          "sha256": "055363ebcd7b563ed59b6a2bb5253daf6d6c0ab6a3cd2c352c33288d278dfa2b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/compaq.h",
+          "sha256": "602ecdc4ce118c49062b1490f48ab37eeb2cc5a4ad87ed4d7c34a0f379ba77c6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/diab.h",
+          "sha256": "d9b7dbb3bda494570a1590d2fccc60795726a35444fb71272a1ef3a828712095"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/digitalmars.h",
+          "sha256": "ed1cd440c46f05ece6e7e40de438a5da594a337be4aeffd87b49b831c7b4d049"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/dignus.h",
+          "sha256": "600238cfad9aef15773476a73fae1cb6a378ac6a04730ccf71f3724762d3e7f4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/edg.h",
+          "sha256": "d94a822072767f7a893d8cddce6cdc899688ed37f2850d2912f69f57d6947232"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/ekopath.h",
+          "sha256": "f367fc099b0b49f36dd77736de8ee9f617fd50d4b3e577dc4183c979e6f75e5b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/gcc.h",
+          "sha256": "d9e19601809672839a1ecdfd36cc0cbdd04600b53c64e63b822f7c87ce17525a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/gcc_xml.h",
+          "sha256": "ced31fcfb3395c81bbd60e841e5b87bcf7a5c5175eb7282c44422f6ee254225f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/greenhills.h",
+          "sha256": "f20490a1f2e8f1884a2d1866bca4ca6d8aa498d03f241a68714ec4956989fe56"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/hp_acc.h",
+          "sha256": "9c36017a2b1e8c1d2418816468c56a2c1f89974beeb2d7aa5314b7ac300895c4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/iar.h",
+          "sha256": "14384d8ab801af4ef8ab3da0581c171d5104f44f7d7fa9639b8b99df32055ce9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/ibm.h",
+          "sha256": "acbca7dd81a2339d9e246203388ad5ec3f6461d875c4981fed030f0878a70986"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/intel.h",
+          "sha256": "153ff3c1b030b9ae47e9f2bb9c7e2e5004f0a6621627aee599699769387cd1df"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/kai.h",
+          "sha256": "6d9956f93de100c7ab48591eee2d0f5a4b2bdddb345898af54a7ea51931f862b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/llvm.h",
+          "sha256": "1ca86d25f307a4a51363f6f48ae49f79782d18ece243396184f1ba854cd2d714"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/metaware.h",
+          "sha256": "69c412c9b1600f050b085830aa949d26868800793ce0a7a223d83a3ce6fa392f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/metrowerks.h",
+          "sha256": "d6ad71739c3bade40394a5d369c0d8985407b1315d5249fa544a19264fb8f5bf"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/microtec.h",
+          "sha256": "bb9e342eb72dcc13e2bf202df7c002d50dc68e2a4e40e8db0ed69b3b7d267809"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/mpw.h",
+          "sha256": "33b80b28666815b65df4e8fcb27ec6c1f2751f7cdbcec1ccbfcc644ab52801fe"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/nvcc.h",
+          "sha256": "892563feff07e142c768114721e4971745c3bdb2b2cfe72b60f68a31928b2b8e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/palm.h",
+          "sha256": "7fe24bd47fb88c34a9940fe902ca9fef4d8d29081a982406fc55dfc7f261625b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/pgi.h",
+          "sha256": "5ef43fa0ee578958d3eafc0cd7060462e15c8b28221b7f57e7567f20e38af348"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/sgi_mipspro.h",
+          "sha256": "ffba4cd196264890085d45696076b93cedebc4b9ed9c0a7f27113bcd36df4553"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/sunpro.h",
+          "sha256": "d4aaf6c8999a09344bf31471045e08ea0e5486d233582da13224f10dad5a3c63"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/tendra.h",
+          "sha256": "1615321b52f7b819a41f3760c40d60ecc4ffa83ee567e81712ff7d73f4915a9c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/visualc.h",
+          "sha256": "9639a87f6a018d84e578a749dfe2d024df68ec6e1678074b341dc48c18d95064"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/compiler/watcom.h",
+          "sha256": "3e78062c4646fd1b9ff7310fffc412f372fd4f334362556deab7501801906c23"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/detail/_cassert.h",
+          "sha256": "688d791806004c3f334cb94fcdb604811da4647b18eb50159cd0394274b567c2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/detail/_exception.h",
+          "sha256": "061a222cb7dc702ddac9b7b7f36a0477ea82847c784b6c6c082fb4a336617532"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/detail/comp_detected.h",
+          "sha256": "64b0bd865ce40ecdbbc079fbe70f3f507cdc885d3529e467d10878654bd01a38"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/detail/os_detected.h",
+          "sha256": "4b575705f932b165c9282867d283df29afc6f9e5d17b79f1250964e9d16f8bff"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/detail/platform_detected.h",
+          "sha256": "c173711895acaa0f30bc6952c4b2643b65f34d5f578c9b394b5195ff59d4779c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/detail/test.h",
+          "sha256": "4a4b5be3b09fc4e81da4734ca6a604ba3528d479874bc5f0f2d4c235fa003a97"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/detail/test_def.h",
+          "sha256": "ae781b0a4d5ab24af97e10c0f7cd78c12d187be7dbcf68a6b398c6f797cf5ebd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware.h",
+          "sha256": "2be7d681b896bc21c91cccb33819efea05b26552ade89debf201301c2736784f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware/simd.h",
+          "sha256": "4a41ab028bb2482ff4c2525e4f630a11b449b4f5cd8dc51862d2da64881e072a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware/simd/arm.h",
+          "sha256": "ba9436c5a1cc65d51d43be882730f56f8fd7213a1e71fa9f93ef076f2139dc14"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware/simd/arm/versions.h",
+          "sha256": "228b80f17ee30f2d9c363272dd88ed6d6782da45f068ce27f5ba2be00e05e83a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware/simd/ppc.h",
+          "sha256": "c13e818aa1f1a199990a80f36f08ee3192a7df41a5725fb4869ceec0b542d317"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware/simd/ppc/versions.h",
+          "sha256": "80ecb664a6a75eca20790ae02c289694771409e94c886b0408f55bd15b802d29"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware/simd/x86.h",
+          "sha256": "eda5663a2b826e55be3d6da269a2eecd0fb9a12ee218e93cf7d731a4938148b5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware/simd/x86/versions.h",
+          "sha256": "8ce423cf000d3269fb4945042fb562c7ccfeb76b9b1e9b9aabcdfa73e7a9ef26"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware/simd/x86_amd.h",
+          "sha256": "2145a774afc5e5667f553dc984731d6cdf8c939887ff43d15f2e0911dd57e713"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/hardware/simd/x86_amd/versions.h",
+          "sha256": "7127aef714fd409b2064a0aae7344b4ed97d58bd1328628eebf3e2eaab9159f5"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/language.h",
+          "sha256": "92666722eaeba0b7657fffa8f86255d08c9f0582a1204fd794cfca83ffc365ee"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/language/cuda.h",
+          "sha256": "a36277da4d956ea11caed65c87763856b8f9a999d649cd4a6d6611fc283ddef0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/language/objc.h",
+          "sha256": "e3cc8a7aee08b0ebb44c05ae9499b4780abdf7304090a3a4c59f130be6878777"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/language/stdc.h",
+          "sha256": "21a41dc300c8b02fe7851527a7b36ea17bea0dd2fdec66ee4d3eddbd5ce83be8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/language/stdcpp.h",
+          "sha256": "ded3fb17daadcbb4bfa77e335cc93a4f3d297ad7029f6e60b01befe5eef8048f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library.h",
+          "sha256": "2f9b4f8cddb65235a59dc3803509e38a9c6e1f494baadac7dd5b5f782ea1b716"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/c.h",
+          "sha256": "4bd3710a1477118a3694ce4a204d0e0fb4ed160ba2fbd3be275ef0ede5481e9c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/c/_prefix.h",
+          "sha256": "6cfe353310a9f9db1ae4f55018358ceeb0c6b013c5cfe7b68c639d43dd910709"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/c/cloudabi.h",
+          "sha256": "2ea47a8dfc2c9a8a49ad609641fd65f18921b6dc208a58a29afc01aa5f73c08d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/c/gnu.h",
+          "sha256": "daee5122dc6d530a702eb7071797f25532732e54068634d20bafa21fa30d2795"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/c/uc.h",
+          "sha256": "171dd38ae21a12336e388d2fe8eb7012ef6db229bde9d70c6c8381b5ca44c013"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/c/vms.h",
+          "sha256": "14a99fdd8aabc22a0cc7c28263b5776fcfe6f56491ad429f0dfd8e0548cb091e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/c/zos.h",
+          "sha256": "3dbb30b7d0c7ecdf8b41f9919f9d21aaf9f6552ebb2cac6d4545da4a5e9714f8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std.h",
+          "sha256": "a91a38dc95ae6b258d36d82a139b2ef0d43e89f86946b9e6c4eb427222c6f4a9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/_prefix.h",
+          "sha256": "c5b8484ce654f546ace537aee3251da9da87a9c37919e21aeee31369efa8e78c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/cxx.h",
+          "sha256": "0cf53f7a39b3131dc3e48f11c4a7fb7628f33b78783f399d919ae590d11bda3c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/dinkumware.h",
+          "sha256": "b0d3d6a2355e3fa89434dca39e3ee353c419f9f955b3ef55e561ef4488ca18ce"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/libcomo.h",
+          "sha256": "5c41aa89f7e2423364d0b2d185e09c07e6719b69a6dd1b801c754b57f2123ae8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/modena.h",
+          "sha256": "6e98ac61e6664167bbddfaa71d8a9a0ac1b17f7168d2c765d4284b9827f09657"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/msl.h",
+          "sha256": "85dce4328f7bc35b21136f15ba7503b8171d82cf1e2a9766dcdede221a412b5c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/msvc.h",
+          "sha256": "a7f1b713b8a637a1a15a01448e00cdcc12fafb14457bbbde06ee1ec071c4abeb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/roguewave.h",
+          "sha256": "8df31aa85df9878016497cb12e25a3ada3c4b2bf2dd5961f0d03731caac946af"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/sgi.h",
+          "sha256": "5b2e45ddc4cd32b6b8f7b787b05df726e06ef25e095e5680cc1e4734d9f1391b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/stdcpp3.h",
+          "sha256": "892007e1002dfe6693278e5e4022a154244ca1dbb7f05d06d25c56ed1c519404"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/stlport.h",
+          "sha256": "891252fd9c40ec2681b1745c8bbb37baecc6332a4a7fcbaabb2f694df98c92ca"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/library/std/vacpp.h",
+          "sha256": "13d96dc28a0acb8fa6781acd0ddaaa4b41b38059fe5aff8303412380520c48b4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/make.h",
+          "sha256": "ec5ee94c1e2d0e0e556d1707edf8600f1f6362bb2e1050f5f1663d965d58b287"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os.h",
+          "sha256": "10ae700fcf9333edb28c08b16daad44e8dac98cc9f8ff886f294563aa0b063cf"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/aix.h",
+          "sha256": "9362de7ab74df9ffdd1bfb8af9318afabfe1d2888b1dd9edd74679e302f60ae0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/amigaos.h",
+          "sha256": "bb3a92503342721403fefa27d2e4c2013419959eb224bb005a766267746bd4f9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/beos.h",
+          "sha256": "25bed579ff9afd602182af9f322fffcdfc4994f62ed1a1cc20379c24a706794b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/bsd.h",
+          "sha256": "e4f0b4f8d5e075487309f1572c1ff0845bf2bb198e3833ea3150b1bcb515f971"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/bsd/bsdi.h",
+          "sha256": "44d0aa5486509f079447739280e6ec942150eb9af62d39625a2c65145d6a758d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/bsd/dragonfly.h",
+          "sha256": "d04a132e3fb951b1ea61bae2bc5b2bda33d4d627cb4d9d29a81d62f72402fe33"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/bsd/free.h",
+          "sha256": "c58a5df6fe802f4ba4e170123e139045dcdb92c8ccea164399dfddef4578721e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/bsd/net.h",
+          "sha256": "26ec0427bab036fe14b4a9c5b4248b22fcbde4f58269225bb6f41eb9141885d0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/bsd/open.h",
+          "sha256": "d12be3d971b16a4e7f99f19dfa4429e4a6600541885da3771042ae2d69059634"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/cygwin.h",
+          "sha256": "411115d01c75e93888adcbb0a8b9c14c9cfc2e4aa7323add9e875eee9c6af658"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/haiku.h",
+          "sha256": "c8384457cd8fa97ee99d705075b930ebfb6666872161b68fab0581f1cfc3d63a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/hpux.h",
+          "sha256": "e8a8dabd0b64482e758a617a72d42e2e3869468291c79dcbeb19d554c981ab8d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/ios.h",
+          "sha256": "ab5295eecc3c13630d9f3faf3567ef2a48101206fb00dfa466498c2e7a00ab3c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/irix.h",
+          "sha256": "f5f56d447f8d3ce785debeabaa914678d20d9a0a736471d9698d62a44ca359bb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/linux.h",
+          "sha256": "d19565323daf5edecccf00524c45ca1ca8019cff8fe7781b088c892d5daace41"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/macos.h",
+          "sha256": "df73b14e50d4a502ff4f98b57122589fb3b7c1384712122317aa5aaba72ecb26"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/os400.h",
+          "sha256": "8b383d8212721639ffd5d9205800e4a5734269b3821a3502316e986dd64582bc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/qnxnto.h",
+          "sha256": "ad59e56f9f3e063d464cf75ca1c81268c73e9f62f0c22a11f2fd33ddccbb096f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/solaris.h",
+          "sha256": "61b4ee314921865d59f54acfd54d5c6ac03df5bf9a3c13a020407dd64b469e84"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/unix.h",
+          "sha256": "cee2d2657359d2e48176f47808bda16ec2ce525ce11d57f7f07d43b972ac3c63"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/vms.h",
+          "sha256": "d6b6105a38b9601b79af88075fb11c71c252a54fd43ad704203da55ace20dc61"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/os/windows.h",
+          "sha256": "a458debc523142f8b2c8e3e2910e358b766f7206c3234d0566a05931be90a016"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/other.h",
+          "sha256": "5658609dbbfd2ccac063837c7c1e8d3b02784d9b3136a58415e463476f8d497f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/other/endian.h",
+          "sha256": "782a7ae02bae05da22a607f32fae78b3240456082e26e9ad4a6e32e24efea154"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/other/wordsize.h",
+          "sha256": "808cf185baf4b9d8460ab35518b828063f719e65d220b50fadf02c1915333c0e"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/other/workaround.h",
+          "sha256": "8ca3b92a04c2fb527de9581bd5704e17b8b791dd521f3120c2736b40ac976a9a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform.h",
+          "sha256": "d050591a26103738a1aa9281c1399decef7c9eaed477cb390f1fdaf8bfffc3fc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/android.h",
+          "sha256": "8361c3f4e318fbfcdf4e7794d34e3dec006f03926d6fc48e44c584084b9fa128"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/cloudabi.h",
+          "sha256": "7234417663ea17357e7d2f48081e87865fb52af0773632c9c50ff08088ab884b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/ios.h",
+          "sha256": "2dbdbf48a7e2093c64597803b1a9a3a1e319c3f56cab471cf86d265c8ba14966"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/mingw.h",
+          "sha256": "45c7220e87d547b3b8698671df5cab96ba4de8bdc2a68fc16864707f9ffd6bd3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/mingw32.h",
+          "sha256": "f43cf1784435173268b42195f57618fa1d78c538947ae3788224c4cd361403c9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/mingw64.h",
+          "sha256": "eeeae1a2228a7574cd8972e01384755727a53c36e2eb8e3387e1b49a43a0453a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/windows_desktop.h",
+          "sha256": "1a4be41710e08abd9dc5f1e89ed1edcd0207459e3af8c1eddb1c3ba1bfa6d84c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/windows_phone.h",
+          "sha256": "279b43c4d0ddaa1de9498bf8e899f6760a5d98c8ea8d6f81f157e163af620d0b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/windows_runtime.h",
+          "sha256": "c0a723dcefd245bfed431f26fe608e4d571f9f19712027876dab9157d2cb53ce"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/windows_server.h",
+          "sha256": "5d074bbdeccf1f4a4a252a9ef89f20fddbe1a7e2c1f40ffa99093592ed382f62"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/windows_store.h",
+          "sha256": "288327505fb3a175ea21ede7e6f42c157b6b70e682480f3a2efec1da85147343"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/windows_system.h",
+          "sha256": "15ba2be63f39090c4624c2564ab3470b0b4c8900fbbd1da60460330ac5b778b1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/platform/windows_uwp.h",
+          "sha256": "0ee0035df43fdc3bb5f0d2af7f10c0a6715755dd9fd2d25049d6c410c6873b13"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/version.h",
+          "sha256": "c76299806c2b9c9ffef8bb35d4b06cb1a8bfbd25a76d47a8dc4e5f2eb3003293"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/predef/version_number.h",
+          "sha256": "e30fb59f4e04d32139df8b2dcda4e8c0d857190806225e4ee3e20381535e6e37"
+        }
+      ]
+    },
+    {
+      "name": "Boost.winapi",
+      "version": "1.86.0",
+      "repository": "https://github.com/boostorg/winapi",
+      "commit": "c5fb9c86e8b9ea460fc6d7255d15d69d4d2705ae",
+      "license": "BSL-1.0",
+      "local_patches": [],
+      "archive_sha256": "acbe8bab626d1054e3d4c87d4441c9a391556859dc789dcfba55c09474577eac",
+      "files": [
+        {
+          "local_path": "native/third_party/boost/boost/detail/interlocked.hpp",
+          "sha256": "4a5e8b7eec978eca70a625b76692adb3ae6fd0a4c4502748b1abe970502dc15b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/access_rights.hpp",
+          "sha256": "cc47b3eff29955735d2799151d8b3bcb0e59d085e3908bd3091dc07af1dac3aa"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/apc.hpp",
+          "sha256": "ab4360b2088375a274e05e0e9a3f12115c845c2cff0055827f0d3abe4d655b56"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/basic_types.hpp",
+          "sha256": "d2c4bc6c97bf5a133a6abfada9255a44b6add8d1414d2762f79fc687218ab115"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/bcrypt.hpp",
+          "sha256": "41ad65ba155b135b026f9aa44760ccb4873c850ab0628c5f3158ac00843ca8a6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/character_code_conversion.hpp",
+          "sha256": "e8eeb1e3aedf0cc888094e3be5f4449e5b4dc058653865dbc0ce09432dd6651c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/condition_variable.hpp",
+          "sha256": "701f68e4dc32aa716f94c5c13cf33c1f14310240ebb4f0aea86515f6a94782db"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/config.hpp",
+          "sha256": "228d0c89a16fd3e467f28345150e2fd7ac34a168a1328b587863de561b5d618f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/critical_section.hpp",
+          "sha256": "f2e2ce82701fdfd7fe7f5d6060186a6e3877101fadb9d15dfe3c6a20ab700de2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/crypt.hpp",
+          "sha256": "585d6b42b00c188baed41a358e43887548642070cf2c1859e43c7a937b1b734b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/dbghelp.hpp",
+          "sha256": "7ddebaea03ea6c9c745c7fc5a29247b461e083d7c4e67266994428f799c67db9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/debugapi.hpp",
+          "sha256": "b89f1f4cc16dd026c8080f3392f5908ab2087bc7f89263e31e44ba955a428c19"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/detail/deprecated_namespace.hpp",
+          "sha256": "40410f67af3513578474fa04ada5c30ea62b384ff06b3b9a53cf6dd7a9be6f36"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/directory_management.hpp",
+          "sha256": "378ce9f25668f7f96f4bedb050471e33a3e6dd3894f94af6867c894fc5fb43f8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/dll.hpp",
+          "sha256": "b2362069eec0839daf151a9b30e454c5d845fce67f395f5969c2a195b280300a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/environment.hpp",
+          "sha256": "6154af9afbd032719736b5a06996e2348a1097ed579ebb11083af12a32cc320c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/error_codes.hpp",
+          "sha256": "f2e193cb387d47e75730c1244ab76ff5e8e61849484f5241b329c130c0dda92d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/error_handling.hpp",
+          "sha256": "a98e3827a5f433b7d078ceda6d09686ac4cec905852cd5d813f10f7becb08490"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/event.hpp",
+          "sha256": "66852986e4efac9c8913a3a6d319ff1589627ff3bd89058b7d17649f573a1368"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/file_management.hpp",
+          "sha256": "26d8308e40059f8c309f54f3058dcf333c679c866b3fee2bf250825dc3452f29"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/file_mapping.hpp",
+          "sha256": "bd1732299db0c13365fdfc7682ba493731419586568b5ab5c2787aadc4f4e2d8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/get_current_process.hpp",
+          "sha256": "f4805ea88ec8ee0d654752920d919804c70443cd8939e33c1084ed840d3ed3cd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/get_current_process_id.hpp",
+          "sha256": "127262e3fb31782b89775cbdf10fc78232e9a1414e12d3c1036de3199ad09925"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/get_current_thread.hpp",
+          "sha256": "40e1c07b354fd8a6c07c933df2699371b149e439bdb4670e0e2851f9e57ef542"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/get_current_thread_id.hpp",
+          "sha256": "92f1da564b415525ef4693830701ab60c89d9883c4feea0d009ff6bcf51aaa62"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/get_last_error.hpp",
+          "sha256": "b80e6ac8080836d19dd33ca17b08478f14e2935e8285f210e6ccd1591a872b58"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/get_process_times.hpp",
+          "sha256": "0c147de2c3e950dc2e35320f26d478f0a8724b9e0df96a868e5758b17d70510c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/get_system_directory.hpp",
+          "sha256": "819f75f434c0ba254d49d8a63ea3ad6d1190ccadea7d8da3455114c4c6351733"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/get_thread_times.hpp",
+          "sha256": "deec0c7fea17bffe85eb9102353c8d60b4b1370897812d5a659e0e8cf31bb81f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/handle_info.hpp",
+          "sha256": "4176e8679ca3c9cb62807d1809b9ce6027239bbc7bddaa6fdc974fb397de8493"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/handles.hpp",
+          "sha256": "5e4fda0b65082f0d65238a2ed9dd3e027631abb986c932cfb76bae760cb61770"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/heap_memory.hpp",
+          "sha256": "369e44319d0bb7199a47895f131c824f907ce17817c2e3af28735348f3c0eb09"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/init_once.hpp",
+          "sha256": "e94a9b36727dd0cb47ef695bf74abfa2848a1d8aa9f3b6f88ac30d81bfbb360b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/jobs.hpp",
+          "sha256": "ef26a36e71ede74e4eafcc95e3f6a1b8455915b9b32c5ad6bece89a3a27fa8f2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/limits.hpp",
+          "sha256": "73750e5d43cde4b1ee3dbbb81adee60079c6bcbdb1950c9672daf1e603466aba"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/local_memory.hpp",
+          "sha256": "4d19dbed14ca93e04f6475691c67728fda7e856a816322302330f45525864714"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/memory.hpp",
+          "sha256": "3e6b765d9b4721798157329704a0d8314f47880c6c17fb640a9e5d62f1ac1125"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/mutex.hpp",
+          "sha256": "81a31ff7289df64c0028ee2e493438df360fc1315e03e4d76dc33b7c97ae7ae2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/overlapped.hpp",
+          "sha256": "4ba5fecfdadcc7be9ad98be6bf37f571bb8671e2910b6866faffa781cce76d3a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/page_protection_flags.hpp",
+          "sha256": "b8aebafe9a6b5632779b4b4eeb16782e98a7ae453d0bfc6c689a924b61e4a6b9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/pipes.hpp",
+          "sha256": "69760aa986658c67de8d24bc6448ff88b275f0213b9b0423f704d0ade9dd7d71"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/priority_class.hpp",
+          "sha256": "a08f8f46ae62695f2616999343fca4901cde5ea9559d0ed902abf459ba477d8c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/process.hpp",
+          "sha256": "d72d1af5e1b2b91f0e608c2ebde9c852f80ad2a6d11180a40ad5fbbc5bc45029"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/security.hpp",
+          "sha256": "5d45d9465fcdcbd4368710faa3b17244943d08a6829dcfe88a7f2f9f49a290a2"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/semaphore.hpp",
+          "sha256": "39e728e5b3bd3e643890331c78dd27c1ca122d569e2c9ae7f889b9675d563099"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/shell.hpp",
+          "sha256": "8c543ad093fa8b12d47c50e7bf4bc63dc34df234e412a287459f48d02f810956"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/show_window.hpp",
+          "sha256": "273dab480ad06f4cf943d152b19abde065014d7e7802bc1ef9c647711447d9b6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/srw_lock.hpp",
+          "sha256": "4cfa2bfcdcea5c82b8b4c893252b39651931d8ec40ac7bffc9c5401ead006adc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/stack_backtrace.hpp",
+          "sha256": "72e9342dc2f1f630eceaa038a6652f29353e676756ab4c8f67e88694987490c9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/synchronization.hpp",
+          "sha256": "1413b5b09c5b3ab18e2a378e1b41da107a4379b41fa6791e7bab9295790e2d27"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/system.hpp",
+          "sha256": "c64cc56eb6a17a981423d546e1aaf81a4d8e0115da4d931f16de4272c2d83dda"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/thread.hpp",
+          "sha256": "429dfcddee82d0aa28f00dc6ef002811e473d30729d76dea3602af9cf9b41631"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/thread_pool.hpp",
+          "sha256": "77716d4248ee03e3ed7b0964ee0a133a5faaf3383713559cc380b7263335127c"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/time.hpp",
+          "sha256": "f775e4472faabc23a9c53f0e05cb26eacf35871fa10ecf78909683257df4811a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/timers.hpp",
+          "sha256": "c364ad4ad433009550bd899ba7ef8f39902132bd12b68f43686aedc9e374a403"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/tls.hpp",
+          "sha256": "5e59b1ccac52795ca7752fbdf74bc7b944672f2b4f7ed35611b11703c34804fc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/wait.hpp",
+          "sha256": "e6bf8b3216419bd31875cca438fe57d2aaacb77f0e03ad5f97b65cf38a348c4d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/detail/winapi/waitable_timer.hpp",
+          "sha256": "9744f01b7e68e8fa1f4b706d275be6d06ee8d233f1c48ea308bc1df559b9a10a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/access_rights.hpp",
+          "sha256": "4a4b9f409f913b7843a9a33a5aeed032552877b9a728b14e45b7571104420009"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/apc.hpp",
+          "sha256": "cece21ad1c139e7dafcd59888e771d8c3c3d02f72c0c57ee96032a2c4488ed14"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/basic_types.hpp",
+          "sha256": "697d8e0b2f451d85605d42c071b96626e8158c5f7bf16139406a45a864963200"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/bcrypt.hpp",
+          "sha256": "4c9fed99ad53ba7eabe234e5f2919ef363fe91560420f645572993733e029da8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/character_code_conversion.hpp",
+          "sha256": "128eb59693cf86678dfbd99093488c62172890065c2e8af452d28d5c11c08b02"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/condition_variable.hpp",
+          "sha256": "54050dd92fbc93bc1933f83f4dc8eb272c78176a5c2f44b12d8660b322e45d29"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/config.hpp",
+          "sha256": "ad69927f1399eee1dead128cf76d2ca3c57f654573869f2a4016020c828aa49b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/critical_section.hpp",
+          "sha256": "f1307c2a8b080d92bc7c5eaece1d9d17d8cbc2194c08864887525b40b5cf5e0f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/crypt.hpp",
+          "sha256": "aadcbaeb684fe82e3a67c70d9f27e3edf09e5db2d4a7e155ced60ecec9351042"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/dbghelp.hpp",
+          "sha256": "7dfab04c5846aba885a941fd842f9c9043c1003012382f96890bb1a097c8c0b4"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/debugapi.hpp",
+          "sha256": "27da3116da33b9afca54f0c48af9259db3dd6b9b4ee6650a53046ded869c2978"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/detail/cast_ptr.hpp",
+          "sha256": "b692d4c599583f61df6c4957d1db88c5048ab531a2365af4932f07ba8378e4a1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/detail/footer.hpp",
+          "sha256": "91921bd0ec6ae8273e3b37f36bea69ca5c1370213d13f86d7432546071e32a7d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/detail/header.hpp",
+          "sha256": "ed6670606f1f9bc78bfc56dd96b10d0ac8bd272a594c75b59390efd3127d0cd6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/directory_management.hpp",
+          "sha256": "5316ed1f489a4b09d3b63ab7549a099297ad65f63963e7360daddb7f7bf74213"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/dll.hpp",
+          "sha256": "9c2f2d5d4766bf3ca3710dce654fd15c3ede63364784a82c3b3598aed0696b1a"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/environment.hpp",
+          "sha256": "828adfa498f7a2f868ae6c1f31cae627570b8392060baa3f8482edf009ddd3f8"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/error_codes.hpp",
+          "sha256": "b8eba603c85f34d1adf58de590acd592470ef57e3ff952d679f281a0a328b755"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/error_handling.hpp",
+          "sha256": "81ec0125fa7a17d7d628c6e6c5c323843a1d3910d930ac1c4e5c11fae8538cc7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/event.hpp",
+          "sha256": "01022d1f58e8d71571f565cd32a3d30412aee798ab18e26eab1ad80d11f0550d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/file_management.hpp",
+          "sha256": "1330abd99b706de597badce97589afd2d81c1d4b91a2da387ec380a168571cea"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/file_mapping.hpp",
+          "sha256": "2a89c9f67c99a667453042b436db632c9be60bea033103eaffc5e888dcffec91"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/get_current_process.hpp",
+          "sha256": "5704dfdd39641e150a619c0dbd80ddf5b0ba055a428d89561a4f5bbe9e6eec4b"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/get_current_process_id.hpp",
+          "sha256": "77be992741d0fc2d14672d82ed87067cd5a33b23e187d6367daa01faf5d3f0b0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/get_current_thread.hpp",
+          "sha256": "dfbafff60d84a6db2954143e74ea0fb9718ae24d54031a76a446fe274dd59048"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/get_current_thread_id.hpp",
+          "sha256": "3fa10e11258598eeb5476137db644ab0407b2979e59bdc40e729f135be8b8295"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/get_last_error.hpp",
+          "sha256": "c38d735588d3d03b51502783f86a1a46a41c8e9e950d6fca5d5b6b1fbcb64aed"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/get_proc_address.hpp",
+          "sha256": "afba1f5ecff69f589c686bad9532de4550f78732107df3582f60528a16b0af44"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/get_process_times.hpp",
+          "sha256": "4d449f4621b4d6a15ba4be9b7ce0757bf03fd7de0b3a3762fefeb8c380f5ec00"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/get_system_directory.hpp",
+          "sha256": "96d820eae5b661614ba17a0c45d5766819dd359ef483a820dd6124222ae0a80d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/get_thread_times.hpp",
+          "sha256": "595eaba18996a98ae7bb1d8562ac0064fc456a5f877887c3dcb265b9267bfd32"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/handle_info.hpp",
+          "sha256": "4b727e305cf72181d80b997be57e8c6cfd1105cb43bed62fbc242eb2737833a7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/handles.hpp",
+          "sha256": "445554bf41cb342de854b82dad316654c6f94d260d5c2df8c57bc5400b94b4be"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/heap_memory.hpp",
+          "sha256": "9229b4fe2f272276cc4bdc7d875c27a3406b7a7f8553340e04a1f38e79df8cc7"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/init_once.hpp",
+          "sha256": "86237f29114348a5ccc290bf797b26a8ef0eea17b0eecd8febf165c3f8d64862"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/jobs.hpp",
+          "sha256": "d260316bc06e4f4fcde164a419496f90d7639f26987a8bcb6c38f1b92252e5b3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/limits.hpp",
+          "sha256": "e233fc06456a1f2604a4eaf00ed6915a98b446843853aede8dab03dbd94cef95"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/local_memory.hpp",
+          "sha256": "9fb1b31a41ec7baf4580496a9fdd0578e2d2f3fb1375da2c97c65bace57f5f76"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/memory.hpp",
+          "sha256": "70fe51126ee99a2395872839db95a24956fd76e0bd25bb5e745ab840a7c0ef74"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/mutex.hpp",
+          "sha256": "2703d1b4b27c7eaa9298618a8600884c038e6a686c684d4da249c96e71602cd3"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/overlapped.hpp",
+          "sha256": "32b033ec2ea297f30429f3187661e3bff2a6afc97976c5f34e79602f692f8f66"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/page_protection_flags.hpp",
+          "sha256": "749ef3e23b85bf2de00ccaaf32c9d00bd6675dcd37c9106bbe55bf7c17e5f1ef"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/pipes.hpp",
+          "sha256": "3a7b7a8d206d4b63309a3a2e9a07b36c075b8bb8be22a62be94ab1a771ee48cd"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/priority_class.hpp",
+          "sha256": "7e6008bfcdf4ab63db3b2078ddae3dbdd84540966e466b3793a5949ea8413b1d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/process.hpp",
+          "sha256": "bfd0847f718ddab1af29dc40bbd7099ed5c41e3cc0db65fd18075d3d5185e317"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/security.hpp",
+          "sha256": "0f92ed2224db9ec2902aba8790da4e3650531d346a6ef479ec97211647ca0ce1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/semaphore.hpp",
+          "sha256": "68de3d4b79d627b6a1832f2219c8e22c933f2391b2d0956583c6a8cef8493097"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/shell.hpp",
+          "sha256": "31072152f2862b591d5b0f9b3b43ab93636a4a19c38dbe8829f49fb94f9b5447"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/show_window.hpp",
+          "sha256": "dd33d3c7d9e92bf133d193682236df505b624b8f47aef5db15fca7c3bb0023d6"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/srw_lock.hpp",
+          "sha256": "b2e2be59169041acb434b41e112d52b89bee139b465a258b77dab2880666bef9"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/stack_backtrace.hpp",
+          "sha256": "4665e223637c95c6f713c8a7340e0740956aa0e4cbafb44ed6208a49070df6df"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/synchronization.hpp",
+          "sha256": "b38231968a35fe69f5c21933cc90229a613ff290da8126d8caae82668a6f232d"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/system.hpp",
+          "sha256": "d86789882e9d61017e1e4f7e42fc35e524219086589c8537b9f0d29c228c59ad"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/thread.hpp",
+          "sha256": "51d7b6bb659b8ddf4980b3467221ac3140c1be84a9deddf072c833bc6be855d0"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/thread_pool.hpp",
+          "sha256": "5938aa3f3c66e4d2f51c9784a0c31447c02452e2611481736cec30836fedfa59"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/time.hpp",
+          "sha256": "d101f127359f06090dddbe876f11c72f905e60e8349e60a6b05bc6587d661076"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/timers.hpp",
+          "sha256": "e64200183a7c1cf375c468243ac1364dba4303fb4757cf57344352293c1af95f"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/tls.hpp",
+          "sha256": "16dbc0ccbc6003aefefb6b134ec52b3c70910346c67fd316cb100b157743ffb1"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/wait.hpp",
+          "sha256": "955e6ca903b8ea7c951743825bd9b364e09b1c92b49baf6527866473ec7f1119"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/wait_constants.hpp",
+          "sha256": "d1ccb82a34965ad28b8294de3e2eb33c979ccd573d0111d94362bfdf6bd450cb"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/wait_on_address.hpp",
+          "sha256": "8024ae26b9c3589b5ed3ac8169f791e09b795e2d41107e528bb6b3f5a20471fc"
+        },
+        {
+          "local_path": "native/third_party/boost/boost/winapi/waitable_timer.hpp",
+          "sha256": "0251e47d59d03496177962471ad349a4ff1a02e9a29be8c1f69a611728e48f0a"
+        }
+      ]
+    },
+    {
+      "name": "Boost license",
+      "version": "1.86.0",
+      "repository": "https://github.com/boostorg/boost",
+      "commit": "65c1319bb92fe7a9a4abd588eff5818d9c2bccf9",
+      "license": "BSL-1.0",
+      "local_patches": [],
+      "files": [
+        {
+          "local_path": "native/third_party/boost/LICENSE",
+          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+        }
+      ]
     }
   ]
 }
