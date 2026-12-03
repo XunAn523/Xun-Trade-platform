@@ -1,0 +1,245 @@
+#include "xuntrade/dual_channel_v2/owner.hpp"
+#include <algorithm>
+#include <charconv>
+#include <limits>
+#include <stdexcept>
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#else
+#include <sys/mman.h>
+#endif
+
+namespace xuntrade::v2 {
+namespace {
+void reason(Event& e, const char* text) noexcept {
+    e.reason.fill(0);
+    for (std::size_t i = 0; text[i] && i < e.reason.size(); ++i) e.reason[i] = text[i];
+}
+bool same_request(const Event& a, const Event& b) noexcept {
+    return a.kind == b.kind && a.side == b.side && a.price == b.price && a.quantity == b.quantity &&
+        a.symbol == b.symbol && a.reference_seq == b.reference_seq &&
+        a.reference_producer == b.reference_producer && a.deadline_ns == b.deadline_ns;
+}
+}
+Kind OfflineSdk::send(const Event& c, std::array<char, 64>& id) noexcept {
+    id.fill(0); id[0] = 'T';
+    auto a = std::to_chars(id.data() + 1, id.data() + 20, c.producer);
+    *a.ptr++ = '-'; std::to_chars(a.ptr, id.data() + 63, c.command_seq);
+    return outcome_;
+}
+Owner::Owner(Mapping& m, Sdk& sdk, std::uint64_t token)
+    : m_(m), h_(m.header()), sdk_(sdk), table_(std::make_unique<Record[]>(h_.settings.max_orders)), token_(token) {
+    if (h_.published.value.load(acquire) || h_.sdk_calls.value.load(acquire))
+        throw std::runtime_error("owner restart requires reconciled state; no automatic SDK replay");
+    if (m.locked()) {
+#ifdef _WIN32
+        table_locked_ = VirtualLock(table_.get(), sizeof(Record) * h_.settings.max_orders) != 0;
+#else
+        table_locked_ = mlock(table_.get(), sizeof(Record) * h_.settings.max_orders) == 0;
+#endif
+        if (!table_locked_) throw std::runtime_error("strict EMS table locking failed");
+    }
+    try { m_.claim(0, token_); }
+    catch (...) {
+        if (table_locked_) {
+#ifdef _WIN32
+            VirtualUnlock(table_.get(), sizeof(Record) * h_.settings.max_orders);
+#else
+            munlock(table_.get(), sizeof(Record) * h_.settings.max_orders);
+#endif
+        }
+        throw;
+    }
+    h_.ready.value.fetch_or(1, release);
+}
+Owner::~Owner() {
+    h_.ready.value.fetch_and(~1ULL, release); m_.unclaim(0, token_);
+    if (table_locked_) {
+#ifdef _WIN32
+        VirtualUnlock(table_.get(), sizeof(Record) * h_.settings.max_orders);
+#else
+        munlock(table_.get(), sizeof(Record) * h_.settings.max_orders);
+#endif
+    }
+}
+Record* Owner::find(std::uint64_t producer, std::uint64_t seq, bool empty) noexcept {
+    const auto mask = h_.settings.max_orders - 1;
+    auto hash = (seq ^ (producer * 0x9e3779b97f4a7c15ULL));
+    hash ^= hash >> 30; hash *= 0xbf58476d1ce4e5b9ULL; hash ^= hash >> 27;
+    for (unsigned n = 0; n < std::min(32u, h_.settings.max_orders); ++n) {
+        auto& r = table_[(hash + n) & mask];
+        if (!r.occupied) return empty ? &r : nullptr;
+        if (r.command.producer == producer && r.command.command_seq == seq) return &r;
+    }
+    return nullptr;
+}
+bool Owner::matches(const Event& e) const noexcept {
+    return e.account == h_.settings.account && e.generation == h_.settings.generation && e.epoch == h_.settings.epoch;
+}
+void Owner::publish(Event& e) noexcept {
+    auto previous = h_.published.value.load(relaxed);
+    if (previous == h_.durable.value.load(acquire)) h_.first_undurable_ns.value.store(e.timestamp_ns, release);
+    e.event_seq = previous + 1;
+    if (!m_.ring(facts).push(e)) { h_.fault.value.fetch_or(integrity, release); killed_ = true; return; }
+    h_.published.value.store(e.event_seq, release);
+}
+void Owner::refuse(Event e, unsigned lane, const char* message) noexcept {
+    e.kind = Kind::refused; e.event_seq = 0; reason(e, message);
+    m_.ring(replies + lane).push(e); // Reply credit checked before dequeue.
+}
+bool Owner::congested(std::uint64_t now) noexcept {
+    const auto pending = h_.published.value.load(relaxed) - h_.durable.value.load(acquire);
+    const auto oldest = std::max(h_.first_undurable_ns.value.load(acquire), h_.durable_timestamp_ns.value.load(acquire));
+    bool value = h_.congested.value.load(relaxed) != 0;
+    if (pending * 100 >= std::uint64_t(h_.settings.retained_capacity) * h_.settings.high ||
+        (pending && now > oldest && now - oldest >= h_.settings.max_age_ns)) value = true;
+    else if (pending * 100 <= std::uint64_t(h_.settings.retained_capacity) * h_.settings.low) value = false;
+    h_.congested.value.store(value, release); return value;
+}
+bool Owner::control(std::uint64_t now) noexcept {
+    auto q = m_.ring(controls); auto* p = q.front(); if (!p) return false;
+    if (!m_.ring(facts).free()) return false;
+    auto e = *p; q.pop(); e.timestamp_ns = now;
+    if (!matches(e)) { h_.fault.value.fetch_or(integrity, release); return true; }
+    if (e.kind == Kind::fence) {
+        killed_ = true; e.kind = Kind::control; reason(e, "FENCED"); publish(e); return true;
+    }
+    if (e.kind != Kind::grant || e.quota < 0 || !e.grant_id || !e.grant_seq) {
+        h_.fault.value.fetch_or(integrity, release); return true;
+    }
+    if (e.grant_seq == grant_seq_ && e.grant_id == grant_id_ &&
+        static_cast<std::uint64_t>(e.quota) == quota_ && e.lease_ns == lease_) return true;
+    if (e.grant_seq <= grant_seq_ || e.grant_id <= grant_id_ || e.lease_ns <= now) {
+        h_.fault.value.fetch_or(integrity, release); return true;
+    }
+    grant_seq_ = e.grant_seq; grant_id_ = e.grant_id; quota_ = static_cast<std::uint64_t>(e.quota); lease_ = e.lease_ns;
+    e.kind = Kind::control; e.hold = static_cast<std::int64_t>(held_); publish(e); return true;
+}
+bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now) noexcept {
+    now = std::max(now, monotonic_ns());
+    auto q = m_.ring((cancel_request ? cancels : commands) + lane);
+    auto* p = q.front(); if (!p || !m_.ring(replies + lane).free()) return false;
+    auto e = *p;
+    // Capacity permits, not uncommitted sequence holes. Owner alone publishes facts.
+    q.pop(); e.timestamp_ns = now;
+    if (!matches(e) || e.producer != lane + 1 || !e.command_seq ||
+        e.kind != (cancel_request ? Kind::cancel : Kind::new_order)) {
+        refuse(e, lane, "INVALID_IDENTITY"); return true;
+    }
+    if (auto* existing = find(e.producer, e.command_seq, false)) {
+        if (!same_request(existing->command, e)) {
+            h_.fault.value.fetch_or(integrity, release); refuse(e, lane, "ID_CONFLICT");
+        } else m_.ring(replies + lane).push(existing->reply);
+        return true;
+    }
+    if (e.command_seq <= high_seq_[lane]) { refuse(e, lane, "HISTORY_UNKNOWN"); return true; }
+    high_seq_[lane] = e.command_seq; // Refused identities cannot later silently execute.
+    if (m_.ring(facts).free() < 2 + (cancel_request ? 0u : h_.settings.emergency)) {
+        refuse(e, lane, "FACT_CAPACITY"); return true;
+    }
+    if (killed_ || h_.fault.value.load(acquire)) { refuse(e, lane, "FENCED"); return true; }
+    if (now >= e.deadline_ns) { refuse(e, lane, "DEADLINE_EXPIRED"); return true; }
+    if (now >= lease_) { refuse(e, lane, "AUTH_EXPIRED"); return true; }
+    if (!cancel_request && congested(now)) { refuse(e, lane, "DURABILITY_BUDGET"); return true; }
+    auto* record = find(e.producer, e.command_seq, true);
+    if (!record) { refuse(e, lane, "IDENTITY_CAPACITY"); return true; }
+    Record* target = nullptr;
+    std::uint64_t amount = 0;
+    if (cancel_request) {
+        target = find(e.reference_producer, e.reference_seq, false);
+        if (!target || target->command.kind != Kind::new_order || target->terminal || !target->reply.native_id[0]) {
+            refuse(e, lane, "UNKNOWN_NATIVE_ID"); return true;
+        }
+        e.native_id = target->reply.native_id; e.flags |= 1u;
+    } else {
+        if ((e.side != 1 && e.side != 2) || e.price <= 0 || e.quantity <= 0 || !e.symbol[0] ||
+            e.quantity > std::numeric_limits<std::int64_t>::max() / e.price) {
+            refuse(e, lane, "INVALID_ORDER"); return true;
+        }
+        amount = static_cast<std::uint64_t>(e.price * e.quantity);
+        if (held_ + spent_ > quota_ || amount > quota_ - held_ - spent_) {
+            refuse(e, lane, "QUOTA_EXHAUSTED"); return true;
+        }
+    }
+    record->occupied = true; record->command = e;
+    record->remaining = static_cast<std::int64_t>(amount); held_ += amount;
+    h_.held.value.store(held_, release);
+    e.hold = static_cast<std::int64_t>(amount); e.kind = Kind::intent; publish(e);
+    // No call to capture, WAL, OMS, Python or flush between intent and SDK.
+    auto call_time = monotonic_ns();
+    Kind result;
+    if (call_time >= e.deadline_ns || call_time >= lease_ || h_.fault.value.load(acquire) || (h_.stop.value.load(acquire) & 1)) {
+        result = Kind::refused; reason(e, "NOT_EXECUTED_PRE_SDK");
+    } else {
+        result = cancel_request ? sdk_.cancel(record->command, e.native_id) : sdk_.send(record->command, e.native_id);
+        h_.sdk_calls.value.fetch_add(1, relaxed);
+    }
+    e.timestamp_ns = monotonic_ns();
+    if (result != Kind::sdk_accepted && result != Kind::sdk_rejected && result != Kind::refused) result = Kind::unknown;
+    if (result == Kind::sdk_accepted && !e.native_id[0]) result = Kind::unknown;
+    e.kind = result;
+    if ((result == Kind::sdk_rejected || result == Kind::refused) && !cancel_request) {
+        held_ -= amount; record->remaining = 0; record->terminal = true; record->terminal_status = 5;
+        h_.held.value.store(held_, release);
+    }
+    if (result == Kind::unknown) h_.fault.value.fetch_or(integrity, release);
+    publish(e); record->reply = e; m_.ring(replies + lane).push(e);
+    return true;
+}
+bool Owner::callback() noexcept {
+    auto q = m_.ring(callbacks); auto* p = q.front_multi();
+    if (!p || !m_.ring(facts).free()) return false;
+    auto raw = *p; q.pop_multi();
+    auto* r = find(raw.producer, raw.command_seq, false);
+    bool valid = matches(raw) && raw.kind == Kind::callback && raw.sdk_source < callback_seq_.size() &&
+        raw.sdk_seq && r && r->command.kind == Kind::new_order && raw.native_id == r->reply.native_id &&
+        raw.cumulative >= 0 && raw.cumulative <= r->command.quantity &&
+        raw.status >= 1 && raw.status <= 5;
+    if (valid) {
+        auto& seq = callback_seq_[raw.sdk_source];
+        if (raw.sdk_seq == seq) {
+            // Compare canonical bytes, not padding; duplicate latest callback must be identical.
+            if (encode(raw) != encode(callback_last_[raw.sdk_source])) h_.fault.value.fetch_or(integrity, release);
+            return true;
+        }
+        if (raw.sdk_seq < seq) {
+            if (raw.cumulative > r->cumulative) h_.fault.value.fetch_or(integrity, release);
+            return true;
+        }
+        valid = raw.sdk_seq == seq + 1 && raw.cumulative >= r->cumulative &&
+            (!r->terminal || (raw.cumulative == r->cumulative && raw.status == r->terminal_status)) &&
+            (raw.status != 3 || raw.cumulative == r->command.quantity);
+        if (valid) { seq = raw.sdk_seq; callback_last_[raw.sdk_source] = raw; }
+    }
+    Event e = r ? r->command : raw;
+    e.kind = Kind::callback; e.native_id = raw.native_id; e.sdk_seq = raw.sdk_seq; e.sdk_source = raw.sdk_source;
+    e.status = raw.status; e.cumulative = raw.cumulative; e.timestamp_ns = monotonic_ns();
+    if (!valid) { reason(e, "CALLBACK_INTEGRITY"); e.flags |= 2u; h_.fault.value.fetch_or(callback_gap, release); }
+    else if (!r->terminal) {
+        auto consumed = (raw.cumulative - r->cumulative) * r->command.price;
+        r->remaining -= consumed; held_ -= static_cast<std::uint64_t>(consumed); spent_ += static_cast<std::uint64_t>(consumed);
+        r->cumulative = raw.cumulative;
+        if (raw.status >= 3) {
+            held_ -= static_cast<std::uint64_t>(r->remaining); r->remaining = 0;
+            r->terminal = true; r->terminal_status = raw.status;
+        }
+        h_.held.value.store(held_, release); h_.spent.value.store(spent_, release);
+    }
+    e.hold = r ? r->remaining : 0; publish(e);
+    if (raw.producer >= 1 && raw.producer <= producers && !m_.ring(replies + static_cast<unsigned>(raw.producer - 1)).push(e))
+        h_.reply_gap.value.fetch_add(1, relaxed); // Rebuildable strategy notification; facts remain authoritative.
+    return true;
+}
+bool Owner::step(std::uint64_t now) noexcept {
+    bool did = false;
+    for (unsigned i = 0; i < 16; ++i) if (callback()) did = true; else break;
+    for (unsigned i = 0; i < 4; ++i) if (control(now)) did = true; else break;
+    for (unsigned i = 0; i < producers; ++i) if (command(i, true, now)) did = true;
+    for (unsigned i = 0; i < producers; ++i) if (command(i, false, now)) did = true;
+    return did;
+}
+void Owner::run() noexcept {
+    while (!(h_.stop.value.load(acquire) & 1)) step(monotonic_ns());
+}
+}

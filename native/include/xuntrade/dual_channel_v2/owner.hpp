@@ -1,0 +1,50 @@
+#pragma once
+#include "transport.hpp"
+
+namespace xuntrade::v2 {
+// Implemented by a native adapter in D05. All methods must be noexcept; no Python API.
+class Sdk {
+public:
+    virtual ~Sdk() = default;
+    virtual Kind send(const Event& command, std::array<char, 64>& native_id) noexcept = 0;
+    virtual Kind cancel(const Event& command, const std::array<char, 64>& native_id) noexcept = 0;
+};
+// Explicit offline fixture, never selected as a production broker adapter.
+class OfflineSdk final : public Sdk {
+    Kind outcome_;
+public:
+    explicit OfflineSdk(Kind outcome = Kind::sdk_accepted) : outcome_(outcome) {}
+    Kind send(const Event&, std::array<char, 64>&) noexcept override;
+    Kind cancel(const Event&, const std::array<char, 64>&) noexcept override { return outcome_; }
+};
+struct Record {
+    Event command{}, reply{};
+    std::int64_t remaining{}, cumulative{};
+    std::uint32_t terminal_status{};
+    bool occupied{}, terminal{};
+};
+class Owner {
+    Mapping& m_;
+    Header& h_;
+    Sdk& sdk_;
+    std::unique_ptr<Record[]> table_;
+    std::uint64_t token_, grant_seq_{}, grant_id_{}, lease_{}, quota_{}, held_{}, spent_{};
+    std::array<std::uint64_t, producers> high_seq_{};
+    std::array<std::uint64_t, 8> callback_seq_{};
+    std::array<Event, 8> callback_last_{};
+    bool killed_{}, table_locked_{};
+    Record* find(std::uint64_t producer, std::uint64_t seq, bool empty) noexcept;
+    bool matches(const Event&) const noexcept;
+    void publish(Event&) noexcept;
+    void refuse(Event, unsigned lane, const char*) noexcept;
+    bool command(unsigned lane, bool cancel, std::uint64_t now) noexcept;
+    bool control(std::uint64_t now) noexcept;
+    bool callback() noexcept;
+    bool congested(std::uint64_t now) noexcept;
+public:
+    Owner(Mapping&, Sdk&, std::uint64_t token);
+    ~Owner();
+    bool step(std::uint64_t now) noexcept;
+    void run() noexcept;
+};
+}

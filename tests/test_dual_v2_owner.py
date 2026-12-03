@@ -1,0 +1,127 @@
+import time
+from dataclasses import replace
+from uuid import uuid4
+
+import pytest
+from xuanling_tradecore.dual_channel_v2.config import Config
+from xuanling_tradecore.dual_channel_v2.protocol import Event, Kind
+from xuanling_tradecore.dual_channel_v2.transport import Transport
+from xuntrade_omsems import _dual_v2
+
+
+@pytest.fixture
+def owner():
+    cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=64,
+                 retained_capacity=256, emergency_slots=4, max_orders=64, lock_pages=False)
+    t = Transport(uuid4().hex, cfg, create=True)
+    native = _dual_v2.offline_owner(t.handle, 123, 11)
+    grant = Event(Kind.GRANT, 1, 1, 1, grant_seq=1, grant_id=1,
+                  quota=10000, lease_ns=time.monotonic_ns() + 60_000_000_000)
+    assert t.push(12, grant)
+    _dual_v2.owner_step(native)
+    return t, native, grant
+
+
+def new(seq=1, **changes):
+    return replace(Event(Kind.NEW, 1, 1, 1, producer=1, command_seq=seq, side=1,
+                         symbol=b"600000", price=100, quantity=10,
+                         deadline_ns=time.monotonic_ns() + 60_000_000_000), **changes)
+
+
+def submit(t, native, event, ring=0):
+    assert t.push(ring, event)
+    _dual_v2.owner_step(native)
+    return t.take(8)
+
+
+def callback(t, native, result, seq, cumulative, status):
+    e = replace(result, kind=Kind.CALLBACK, sdk_seq=seq, sdk_source=0,
+                cumulative=cumulative, status=status)
+    assert t.push(13, e)
+    _dual_v2.owner_step(native)
+    return e
+
+
+def test_no_capture_oms_or_disk_barrier(owner):
+    t, native, _ = owner
+    result = submit(t, native, new())
+    assert result.kind == Kind.SDK_ACCEPTED
+    assert result.native_id
+    s = t.info()
+    assert s["sdk_calls"] == 1 and s["published_seq"] == 3
+    assert s["captured_seq"] == s["durable_seq"] == s["oms_applied_seq"] == 0
+
+
+def test_duplicate_and_identity_conflict(owner):
+    t, native, _ = owner
+    cmd = new()
+    result = submit(t, native, cmd)
+    assert submit(t, native, cmd) == result
+    assert submit(t, native, replace(cmd, quantity=11)).reason == b"ID_CONFLICT"
+    assert t.info()["sdk_calls"] == 1 and t.info()["fault"]
+
+
+def test_deadline_unknown_history_and_quota(owner):
+    t, native, _ = owner
+    expired = new(deadline_ns=1)
+    assert submit(t, native, expired).reason == b"DEADLINE_EXPIRED"
+    assert submit(t, native, replace(expired, deadline_ns=2**63)).reason == b"HISTORY_UNKNOWN"
+    assert submit(t, native, new(2, quantity=101)).reason == b"QUOTA_EXHAUSTED"
+    assert t.info()["sdk_calls"] == 0
+
+
+def test_partial_terminal_and_duplicate_dont_regrant_spent_money(owner):
+    t, native, _ = owner
+    result = submit(t, native, new())
+    callback(t, native, result, 1, 4, 2)
+    assert (t.info()["held"], t.info()["spent"]) == (600, 400)
+    last = callback(t, native, result, 2, 4, 4)
+    assert (t.info()["held"], t.info()["spent"]) == (0, 400)
+    assert t.push(13, last)
+    _dual_v2.owner_step(native)
+    assert (t.info()["held"], t.info()["spent"]) == (0, 400)
+    while t.take(8):
+        pass
+    assert submit(t, native, new(2, quantity=97)).reason == b"QUOTA_EXHAUSTED"
+
+
+def test_cancel_native_identity_does_not_release_hold(owner):
+    t, native, _ = owner
+    result = submit(t, native, new())
+    cancel = replace(new(2), kind=Kind.CANCEL, reference_producer=1, reference_seq=1)
+    reply = submit(t, native, cancel, 4)
+    assert reply.kind == Kind.SDK_ACCEPTED and reply.native_id == result.native_id
+    assert t.info()["held"] == 1000
+
+
+def test_grant_duplicate_and_shrink_cannot_overwrite_holds(owner):
+    t, native, grant = owner
+    submit(t, native, new())
+    before = t.info()["published_seq"]
+    assert t.push(12, grant)
+    _dual_v2.owner_step(native)
+    assert t.info()["published_seq"] == before
+    assert t.push(12, replace(grant, grant_seq=2, grant_id=2, quota=500))
+    _dual_v2.owner_step(native)
+    assert t.info()["held"] == 1000
+    assert submit(t, native, new(2)).reason == b"QUOTA_EXHAUSTED"
+
+
+@pytest.mark.parametrize("kwargs", [{"sdk_seq": 2}, {"native_id": b"unknown"},
+                                    {"cumulative": 11}, {"status": 3, "cumulative": 9}])
+def test_callback_integrity_fences_new_risk(owner, kwargs):
+    t, native, _ = owner
+    result = submit(t, native, new())
+    event = replace(result, kind=Kind.CALLBACK, sdk_seq=1, status=1)
+    assert t.push(13, replace(event, **kwargs))
+    _dual_v2.owner_step(native)
+    assert t.info()["fault"]
+    while t.take(8):
+        pass
+    assert submit(t, native, new(2)).reason == b"FENCED"
+
+
+def test_owner_exclusive_and_restart_forbidden(owner):
+    t, _, _ = owner
+    with pytest.raises(RuntimeError):
+        _dual_v2.offline_owner(t.handle, 456, 11)

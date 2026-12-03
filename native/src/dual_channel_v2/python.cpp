@@ -1,6 +1,7 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 #include "xuntrade/dual_channel_v2/transport.hpp"
+#include "xuntrade/dual_channel_v2/owner.hpp"
 #include <stdexcept>
 
 using namespace xuntrade::v2;
@@ -78,14 +79,15 @@ PyObject* take(PyObject*, PyObject* args) {
 PyObject* info(PyObject*, PyObject* obj) {
     auto* m = mapping(obj); if (!m) return nullptr;
     auto& h = m->header();
-    return Py_BuildValue("{s:K,s:K,s:O,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K}",
+    return Py_BuildValue("{s:K,s:K,s:O,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K,s:K}",
         "address", static_cast<unsigned long long>(m->address()),
         "bytes", static_cast<unsigned long long>(m->bytes()), "locked", m->locked() ? Py_True : Py_False,
         "published_seq", h.published.value.load(acquire), "captured_seq", h.captured.value.load(acquire),
         "durable_seq", h.durable.value.load(acquire), "oms_applied_seq", h.oms_applied.value.load(acquire),
         "fault", h.fault.value.load(acquire), "sdk_calls", h.sdk_calls.value.load(acquire),
         "held", h.held.value.load(acquire), "ready", h.ready.value.load(acquire),
-        "oms_gap", h.oms_gap.value.load(acquire), "congested", h.congested.value.load(acquire));
+        "oms_gap", h.oms_gap.value.load(acquire), "congested", h.congested.value.load(acquire),
+        "spent", h.spent.value.load(acquire), "reply_gap", h.reply_gap.value.load(acquire));
 }
 PyObject* claim(PyObject*, PyObject* args) {
     PyObject* obj; unsigned role; unsigned long long token;
@@ -99,11 +101,54 @@ PyObject* unclaim(PyObject*, PyObject* args) {
     auto* m = mapping(obj); if (!m) return nullptr;
     m->unclaim(role, token); Py_RETURN_NONE;
 }
+struct OwnerHandle {
+    PyObject* mapping_ref;
+    OfflineSdk sdk;
+    std::unique_ptr<Owner> owner;
+    OwnerHandle(PyObject* obj, Mapping& m, std::uint64_t token, Kind kind)
+        : mapping_ref(obj), sdk(kind), owner(std::make_unique<Owner>(m, sdk, token)) { Py_INCREF(obj); }
+    ~OwnerHandle() { owner.reset(); Py_DECREF(mapping_ref); }
+};
+constexpr const char* owner_name = "xuntrade.dual_channel_v2.OfflineOwner";
+void destroy_owner(PyObject* obj) { delete static_cast<OwnerHandle*>(PyCapsule_GetPointer(obj, owner_name)); }
+PyObject* create_owner(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long token; unsigned outcome;
+    if (!PyArg_ParseTuple(args, "OKI", &obj, &token, &outcome)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    if (outcome < 11 || outcome > 13) { PyErr_SetString(PyExc_ValueError, "invalid offline SDK outcome"); return nullptr; }
+    try {
+        auto owner = std::make_unique<OwnerHandle>(obj, *m, token, static_cast<Kind>(outcome));
+        auto* result = PyCapsule_New(owner.get(), owner_name, destroy_owner);
+        if (result) owner.release(); return result;
+    } catch (...) { translate(); return nullptr; }
+}
+PyObject* step_owner(PyObject*, PyObject* obj) {
+    auto* owner = static_cast<OwnerHandle*>(PyCapsule_GetPointer(obj, owner_name));
+    if (!owner) return nullptr;
+    return PyBool_FromLong(owner->owner->step(monotonic_ns()));
+}
+PyObject* run_owner(PyObject*, PyObject* obj) {
+    auto* owner = static_cast<OwnerHandle*>(PyCapsule_GetPointer(obj, owner_name));
+    if (!owner) return nullptr;
+    Py_BEGIN_ALLOW_THREADS
+    owner->owner->run();
+    Py_END_ALLOW_THREADS
+    Py_RETURN_NONE;
+}
+PyObject* stop(PyObject*, PyObject* args) {
+    PyObject* obj; unsigned long long mask;
+    if (!PyArg_ParseTuple(args, "OK", &obj, &mask)) return nullptr;
+    auto* m = mapping(obj); if (!m) return nullptr;
+    m->header().stop.value.fetch_or(mask, release); Py_RETURN_NONE;
+}
 PyMethodDef methods[] = {
     {"open", open_mapping, METH_VARARGS, nullptr}, {"roundtrip", roundtrip, METH_O, nullptr},
     {"push", push, METH_VARARGS, nullptr}, {"take", take, METH_VARARGS, nullptr},
     {"info", info, METH_O, nullptr}, {"claim", claim, METH_VARARGS, nullptr},
-    {"unclaim", unclaim, METH_VARARGS, nullptr}, {nullptr, nullptr, 0, nullptr}
+    {"unclaim", unclaim, METH_VARARGS, nullptr},
+    {"offline_owner", create_owner, METH_VARARGS, nullptr}, {"owner_step", step_owner, METH_O, nullptr},
+    {"owner_run", run_owner, METH_O, nullptr}, {"stop", stop, METH_VARARGS, nullptr},
+    {nullptr, nullptr, 0, nullptr}
 };
 PyModuleDef module = {PyModuleDef_HEAD_INIT, "_dual_v2", "C++20 dual-channel v2", -1, methods};
 }
