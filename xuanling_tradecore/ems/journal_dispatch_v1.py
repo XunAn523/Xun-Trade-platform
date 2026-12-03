@@ -241,6 +241,9 @@ class _OwnedCommand:
     reconciliation_reference: str | None = None
     integrity_unknown: bool = False
     reconciled_outcome: str | None = None
+    slot: int = -1
+    indexed_state: DispatchStateV1 | None = None
+    indexed_reserved: bool = False
 
 
 @dataclass
@@ -286,6 +289,18 @@ class JournalDispatchV1:
         self._resolution_verifier = resolution_verifier
         self._owner, self._pid = get_ident(), os.getpid()
         self._commands: dict[str, _OwnedCommand] = {}
+        # Stable admission slots preserve the former full-scan order. Masks
+        # cannot accumulate stale queue entries and are bounded by history size.
+        self._records: list[_OwnedCommand | None] = [None] * (
+            config.new_order_capacity + config.cancel_capacity
+        )
+        self._state_masks = {state: 0 for state in DispatchStateV1}
+        self._cancel_mask = 0
+        self._reserved_count = 0
+        self._reconcile_mask = 0
+        self._history_counts = [0, 0]
+        self._client_index: set[tuple[bool, str]] = set()
+        self._native_index: set[tuple[bool, int]] = set()
         self._pending: list[_Pending] = []
         self._callback_work: list[_Pending] = []
         self._sequences = {producer: 0 for producer in config.producer_ids}
@@ -305,6 +320,7 @@ class JournalDispatchV1:
             native_calls=0,
             durable_callbacks=0,
             max_journal_wait_ns=0,
+            indexed_candidates=0,
         )
         journal.channel.stats()  # Enforce the same owner before accepting work.
         journal._claim_completion_consumer(self)
@@ -312,6 +328,35 @@ class JournalDispatchV1:
     def _check_owner(self) -> None:
         if self._pid != os.getpid() or self._owner != get_ident():
             raise RuntimeError("dispatch requires its original process and owner thread")
+
+    def _refresh(self, record: _OwnedCommand) -> None:
+        """Owner-only derived indexes; never grant authority or reclaim history."""
+        bit = 1 << record.slot
+        if record.indexed_state is not record.state:
+            if record.indexed_state is not None:
+                self._state_masks[record.indexed_state] &= ~bit
+            self._state_masks[record.state] |= bit
+            record.indexed_state = record.state
+        reserved = self._needs_slot(record)
+        self._reserved_count += int(reserved) - int(record.indexed_reserved)
+        record.indexed_reserved = reserved
+        if record.integrity_unknown or record.state is DispatchStateV1.RECONCILE:
+            self._reconcile_mask |= bit
+        else:
+            self._reconcile_mask &= ~bit
+
+    def _ready_records(self, state: DispatchStateV1, cancel: bool | None = None):
+        mask = self._state_masks[state]
+        if cancel is not None:
+            mask &= self._cancel_mask if cancel else ~self._cancel_mask
+        while mask:
+            bit = mask & -mask
+            mask ^= bit
+            record = self._records[bit.bit_length() - 1]
+            assert record is not None
+            if record.state is state:
+                self._metrics["indexed_candidates"] += 1
+                yield record
 
     def close_admission(self, reason: str = "shutdown") -> None:
         self._check_owner()
@@ -333,6 +378,7 @@ class JournalDispatchV1:
                 )
             ):
                 record.integrity_unknown = True
+                self._refresh(record)
 
     def admit(self, command: DispatchCommandV1) -> bool:
         self._check_owner()
@@ -357,34 +403,43 @@ class JournalDispatchV1:
         ):
             return False
         is_cancel = command.target_command_id is not None
-        reserved = sum(self._needs_slot(record) for record in self._commands.values())
+        reserved = self._reserved_count
         limit_for_lane = self.config.reconciliation_capacity - (
             0 if is_cancel else self.config.cancel_capacity
         )
         if reserved >= limit_for_lane:
             return False
         limit = self.config.cancel_capacity if is_cancel else self.config.new_order_capacity
-        if (
-            sum(
-                (r.command.target_command_id is not None) == is_cancel
-                for r in self._commands.values()
-            )
-            >= limit
-        ):
+        if self._history_counts[int(is_cancel)] >= limit:
             return False
-        # No unbounded client-id index. Bounded scan also rejects a second ID for
-        # the same client id within this account/epoch and operation lane.
-        if any(
-            r.command.client_id == command.client_id
-            and (r.command.target_command_id is not None) == is_cancel
-            for r in self._commands.values()
-        ):
+        if (is_cancel, command.client_id) in self._client_index:
             raise ValueError("client identity already belongs to another command")
         if command.target_command_id is not None:
             target = self._commands.get(command.target_command_id)
             if target is None or target.state is not DispatchStateV1.ACCEPTED or target.terminal:
                 return False
-        self._commands[command.command_id] = _OwnedCommand(command, self._clock())
+        record = _OwnedCommand(command, self._clock(), slot=len(self._commands))
+        # Allocate derived integers and identity storage before publication.
+        # Failure to insert the command must not leave a poisoned client key.
+        key = (is_cancel, command.client_id)
+        bit = 1 << record.slot
+        queued = self._state_masks[DispatchStateV1.QUEUED] | bit
+        cancel_mask = self._cancel_mask | bit if is_cancel else self._cancel_mask
+        history_count = self._history_counts[int(is_cancel)] + 1
+        reserved_count = self._reserved_count + 1
+        try:
+            self._client_index.add(key)
+            self._commands[command.command_id] = record
+        except BaseException:
+            self._client_index.discard(key)
+            raise
+        self._records[record.slot] = record
+        self._history_counts[int(is_cancel)] = history_count
+        self._cancel_mask = cancel_mask
+        self._state_masks[DispatchStateV1.QUEUED] = queued
+        self._reserved_count = reserved_count
+        record.indexed_state = DispatchStateV1.QUEUED
+        record.indexed_reserved = True
         if self.journal.trace is not None:
             self.journal.trace.owner.record("admitted", command.command_id)
         return True
@@ -413,11 +468,8 @@ class JournalDispatchV1:
             "pending_journals": len(self._pending),
             "callback_work": len(self._callback_work),
             "reconciliation_capacity": self.config.reconciliation_capacity,
-            "reconciliation_slots_used": sum(self._needs_slot(r) for r in self._commands.values()),
-            "reconciliation_required": sum(
-                r.integrity_unknown or r.state is DispatchStateV1.RECONCILE
-                for r in self._commands.values()
-            ),
+            "reconciliation_slots_used": self._reserved_count,
+            "reconciliation_required": self._reconcile_mask.bit_count(),
             "journal": self.journal.health(),
             "oldest_pending_ns": max(
                 (self._clock() - w.published_ns for w in self._pending), default=0
@@ -480,6 +532,7 @@ class JournalDispatchV1:
         record.integrity_unknown = False
         record.reconciled_outcome = evidence.outcome
         record.state, record.reason = DispatchStateV1.RESOLVED, "externally-reconciled"
+        self._refresh(record)
 
     def _publish(self, work: _Pending) -> bool:
         # Reserve the Python association BEFORE native publication. No growing
@@ -497,6 +550,7 @@ class JournalDispatchV1:
             self.close_admission("journal-failed")
             work.command.state = DispatchStateV1.RECONCILE
             work.command.reason = "journal-failed"
+            self._refresh(work.command)
             return False
         except BaseException:
             self._pending.pop()
@@ -531,6 +585,7 @@ class JournalDispatchV1:
             self.close_admission("completion-identity")
             work.command.state = DispatchStateV1.RECONCILE
             work.command.reason = "completion-identity"
+            self._refresh(work.command)
             return
         self._pending.remove(work)
         self._metrics["max_journal_wait_ns"] = max(
@@ -540,6 +595,7 @@ class JournalDispatchV1:
         if completion.outcome != 0:
             self.close_admission("journal-outcome")
             record.state, record.reason = DispatchStateV1.RECONCILE, "journal-outcome"
+            self._refresh(record)
             return
         if (
             completion.first_lsn != completion.last_lsn
@@ -547,6 +603,7 @@ class JournalDispatchV1:
         ):
             self.close_admission("completion-lsn")
             record.state, record.reason = DispatchStateV1.RECONCILE, "completion-lsn"
+            self._refresh(record)
             return
         self._last_lsn[work.journal] = completion.last_lsn
         if work.callback is not None:
@@ -563,6 +620,7 @@ class JournalDispatchV1:
             }[work.kind]
             if record.state is DispatchStateV1.REJECTED:
                 record.integrity_unknown = False
+        self._refresh(record)
 
     def _collect_callbacks(self) -> None:
         if self._callbacks.gap_detected():
@@ -654,17 +712,20 @@ class JournalDispatchV1:
             self.close_admission("authority-unavailable")
         if not allowed:
             record.state, record.reason = DispatchStateV1.NOT_EXECUTED, "authority-or-deadline"
+            self._refresh(record)
             return
         target_id = None
         if record.command.target_command_id is not None:
             target = self._commands[record.command.target_command_id]
             if target.state is not DispatchStateV1.ACCEPTED or target.terminal:
                 record.state, record.reason = DispatchStateV1.NOT_EXECUTED, "cancel-target-invalid"
+                self._refresh(record)
                 return
             target_id = target.native_id
         # Mark the one-way boundary before calling external code. Even an
         # exception or early callback cannot put this command back in READY.
         record.entered, record.state = True, DispatchStateV1.RESULT_PENDING
+        self._refresh(record)
         self._metrics["native_calls"] += 1
         started = self._clock()
         if self.journal.trace is not None:
@@ -682,14 +743,10 @@ class JournalDispatchV1:
                     raise ValueError("missing native rejection code")
                 record.result_kind = "LOCAL_SEND_REJECTED"
             else:
-                if any(
-                    other is not record
-                    and other.native_id == outcome.native_id
-                    and (other.command.target_command_id is None)
-                    == (record.command.target_command_id is None)
-                    for other in self._commands.values()
-                ):
+                native_key = (record.command.target_command_id is not None, outcome.native_id)
+                if native_key in self._native_index:
                     raise ValueError("native identity is already assigned to another command")
+                self._native_index.add(native_key)
                 record.native_id, record.result_kind = outcome.native_id, "NATIVE_ACCEPTED"
         except BaseException as exc:
             record.result_kind, record.reason = "SUBMIT_UNKNOWN", type(exc).__name__[:128]
@@ -745,7 +802,7 @@ class JournalDispatchV1:
                 not self._pending
                 and not self._callback_work
                 and self._callbacks.depth == 0
-                and not any(r.state in active_states for r in self._commands.values())
+                and not any(self._state_masks[state] for state in active_states)
             ):
                 break
             if monotonic() >= deadline:
@@ -760,6 +817,7 @@ class JournalDispatchV1:
                         DispatchStateV1.RECONCILE,
                         "callback-not-durable",
                     )
+                    self._refresh(work.command)
                 self._callback_work.clear()
             sleep(min(0.001, max(0, deadline - monotonic())))
         self.journal.close(
@@ -790,11 +848,7 @@ class JournalDispatchV1:
             execution_lanes = tuple(reversed(execution_lanes))
         for cancel, budget in execution_lanes:
             processed = 0
-            for record in self._commands.values():
-                if (
-                    record.command.target_command_id is not None
-                ) != cancel or record.state is not DispatchStateV1.READY_NATIVE:
-                    continue
+            for record in self._ready_records(DispatchStateV1.READY_NATIVE, cancel):
                 if processed >= budget or self._clock() - started >= self.config.round_budget_ns:
                     break
                 self._execute(record)
@@ -817,18 +871,13 @@ class JournalDispatchV1:
             "new": self.config.new_order_budget,
         }[lane]
         count = 0
-        for record in self._commands.values():
+        state = DispatchStateV1.RESULT_PENDING if lane == "result" else DispatchStateV1.QUEUED
+        for record in self._ready_records(state, None if lane == "result" else lane == "cancel"):
             if lane == "result":
-                if record.state is not DispatchStateV1.RESULT_PENDING:
-                    continue
                 assert record.result_kind is not None
                 if self._publish(self._work(record, record.result_kind)):
                     record.state = DispatchStateV1.WAIT_RESULT
             else:
-                if record.state is not DispatchStateV1.QUEUED or (
-                    record.command.target_command_id is not None
-                ) != (lane == "cancel"):
-                    continue
                 self._metrics["max_queue_age_ns"] = max(
                     self._metrics["max_queue_age_ns"], self._clock() - record.admitted_ns
                 )
@@ -836,6 +885,7 @@ class JournalDispatchV1:
                     record.state, record.reason = DispatchStateV1.NOT_EXECUTED, "closed-or-expired"
                 elif self._publish(self._work(record, "CALL_STARTED")):
                     record.state = DispatchStateV1.WAIT_CALL_STARTED
+            self._refresh(record)
             count += 1
             if count == limit:
                 break
