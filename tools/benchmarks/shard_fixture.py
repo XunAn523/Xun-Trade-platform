@@ -40,6 +40,7 @@ class FakeShardDependencies:
                 assert callbacks.enqueue(CallbackFactV1(
                     spec.account_id, "SHARD_QUALIFICATION", spec.generation, spec.epoch,
                     command_id, self.sequence, "sdk", self.sequence, "b" * 64, terminal=True,
+                    ring_enqueue_ns=perf_counter_ns(),
                 ))
                 return self.sequence
 

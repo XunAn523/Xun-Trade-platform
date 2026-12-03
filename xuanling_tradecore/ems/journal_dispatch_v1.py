@@ -385,6 +385,8 @@ class JournalDispatchV1:
             if target is None or target.state is not DispatchStateV1.ACCEPTED or target.terminal:
                 return False
         self._commands[command.command_id] = _OwnedCommand(command, self._clock())
+        if self.journal.trace is not None:
+            self.journal.trace.owner.record("admitted", command.command_id)
         return True
 
     def snapshot(self, command_id: str) -> DispatchSnapshotV1:
@@ -486,6 +488,8 @@ class JournalDispatchV1:
             return False
         work.published_ns = self._clock()
         self._pending.append(work)
+        if self.journal.trace is not None:
+            self.journal.trace.owner.record("submit_begin_" + work.kind, work.command.command.command_id)
         try:
             ticket = self.journal.try_submit(work.journal, (work.entry,))
         except AsyncJournalFailure:
@@ -501,6 +505,8 @@ class JournalDispatchV1:
             self._pending.pop()
             return False
         work.ticket = ticket
+        if self.journal.trace is not None:
+            self.journal.trace.owner.record("published_" + work.kind, work.command.command.command_id, ticket)
         return True
 
     def _work(self, record: _OwnedCommand, kind: str) -> _Pending:
@@ -592,6 +598,8 @@ class JournalDispatchV1:
             ):
                 self.close_admission("callback-command")
                 continue
+            if self.journal.trace is not None:
+                self.journal.trace.owner.record("callback_collected", callback.command_id, value=callback.ring_enqueue_ns)
             previous = self._sequences[callback.producer_id]
             if callback.sequence <= previous:
                 self._metrics["duplicate_callbacks"] += 1
@@ -659,6 +667,8 @@ class JournalDispatchV1:
         record.entered, record.state = True, DispatchStateV1.RESULT_PENDING
         self._metrics["native_calls"] += 1
         started = self._clock()
+        if self.journal.trace is not None:
+            self.journal.trace.owner.record("native_begin", record.command.command_id)
         try:
             outcome = self._native._invoke(record.command, target_id)
             if type(outcome) is not NativeOutcomeV1 or type(outcome.unknown) is not bool:
@@ -685,6 +695,8 @@ class JournalDispatchV1:
             record.result_kind, record.reason = "SUBMIT_UNKNOWN", type(exc).__name__[:128]
             self.close_admission("native-unknown")
         finally:
+            if self.journal.trace is not None:
+                self.journal.trace.owner.record("native_end", record.command.command_id)
             self._metrics["max_native_ns"] = max(
                 self._metrics["max_native_ns"], self._clock() - started
             )

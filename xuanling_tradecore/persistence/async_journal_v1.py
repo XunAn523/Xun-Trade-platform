@@ -10,6 +10,8 @@ from typing import Callable, Mapping, Protocol
 
 from xuntrade_omsems.journal_channel import JournalChannel, JournalChannelConfig, JournalCompletion
 
+from xuanling_tradecore.persistence.pipeline_trace_v1 import PipelineTraceV1
+
 
 @dataclass(frozen=True)
 class JournalEntryV1:
@@ -103,6 +105,7 @@ class AsyncJournalV1:
         self,
         sinks: Mapping[int, JournalSinkV1],
         config: JournalChannelConfig = JournalChannelConfig(),
+        *, trace: PipelineTraceV1 | None = None,
     ):
         if not 1 <= len(sinks) <= 64 or any(
             type(key) is not int or not 1 <= key < 2**64 for key in sinks
@@ -110,6 +113,7 @@ class AsyncJournalV1:
             raise ValueError("provide 1..64 journals with distinct nonzero uint64 IDs")
         if len({id(sink) for sink in sinks.values()}) != len(sinks):
             raise ValueError("a sink cannot have multiple journal IDs")
+        self.trace = trace
         self.channel = JournalChannel(config)
         self._sinks = dict(sinks)
         self._ready, self._failed = Event(), Event()
@@ -161,6 +165,8 @@ class AsyncJournalV1:
             completion = self.channel.peek()
             if completion is None:
                 break
+            if self.trace is not None:
+                self.trace.owner.record("completion_seen", ticket=completion.ticket, value=completion.outcome)
             handler(completion)
             self.channel.acknowledge(completion.ticket)
             count += 1
@@ -252,6 +258,8 @@ class AsyncJournalV1:
                         break
                     self.channel.wait_request(10)
                     continue
+                if self.trace is not None:
+                    self.trace.writer.record("received", ticket=request.ticket)
                 attempted = False
                 outcome, first, last = 2, 0, 0
                 if not self._failed.is_set():
@@ -259,7 +267,11 @@ class AsyncJournalV1:
                         entries = decode_entries(request.payload, request.records)
                         sink = self._sinks[request.journal]
                         attempted = True
+                        if self.trace is not None:
+                            self.trace.writer.record("sink_begin", entries[0].command_id or "", request.ticket)
                         receipt = sink.write(entries)
+                        if self.trace is not None:
+                            self.trace.writer.record("sink_end", entries[0].command_id or "", request.ticket)
                         if (
                             type(receipt) is not JournalWriteReceiptV1
                             or any(
@@ -275,6 +287,8 @@ class AsyncJournalV1:
                     except BaseException as exc:
                         self._fail(exc)
                         outcome = 1 if attempted else 2
+                if self.trace is not None:
+                    self.trace.writer.record("complete_publish", ticket=request.ticket, value=outcome)
                 if not self.channel.complete(
                     request.ticket, outcome=outcome, first_lsn=first, last_lsn=last
                 ):

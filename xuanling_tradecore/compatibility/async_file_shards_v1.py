@@ -28,6 +28,7 @@ from xuanling_tradecore.ems.journal_dispatch_v1 import (
     JournalDispatchConfigV1,
 )
 from xuanling_tradecore.persistence.async_journal_v1 import AsyncJournalV1
+from xuanling_tradecore.persistence.pipeline_trace_v1 import PipelineTraceV1
 from xuanling_tradecore.runtime.account_shards_v1 import AccountShardSpecV1
 
 
@@ -42,12 +43,19 @@ class FileShardDependenciesV1:
 class AsyncFileShardFactoryV1:
     dependencies: Callable[[AccountShardSpecV1, FileGatewayCallbacksV1], FileShardDependenciesV1]
 
+    trace_capacity: int = 0
+
+    def __post_init__(self):
+        if type(self.trace_capacity) is not int or not 0 <= self.trace_capacity <= 65536:
+            raise ValueError("trace capacity must be 0..65536")
+
     def __call__(self, spec: AccountShardSpecV1) -> AsyncFileShardWorkerV1:
-        return AsyncFileShardWorkerV1(spec, self.dependencies)
+        return AsyncFileShardWorkerV1(spec, self.dependencies, self.trace_capacity)
 
 
 class AsyncFileShardWorkerV1:
-    def __init__(self, spec: AccountShardSpecV1, dependencies: Callable):
+    def __init__(self, spec: AccountShardSpecV1, dependencies: Callable, trace_capacity: int = 0):
+        self._trace = PipelineTraceV1(trace_capacity) if trace_capacity else None
         self._spec = spec
         self._pending: dict[int, str] = {}
         self._files = ExitStack()
@@ -72,8 +80,8 @@ class AsyncFileShardWorkerV1:
                              correlation_id=spec.generation, payload_hash=identity)
             root = domain / spec.generation
             root.mkdir(exist_ok=True)
-            commands = self._files.enter_context(FileJournalSink(root / "commands.emtj"))
-            events = self._files.enter_context(FileJournalSink(root / "events.emtj"))
+            commands = self._files.enter_context(FileJournalSink(root / "commands.emtj", trace=self._trace))
+            events = self._files.enter_context(FileJournalSink(root / "events.emtj", trace=self._trace))
             if commands.initial_record_count or events.initial_record_count:
                 raise RuntimeError("nonempty shard requires controlled recovery")
             callbacks = FileGatewayCallbacksV1(spec.inflight)
@@ -81,7 +89,7 @@ class AsyncFileShardWorkerV1:
             self._journal = AsyncJournalV1({1: commands, 2: events}, JournalChannelConfig(
                 spec.inflight, spec.journal_slot_bytes, spec.inflight,
                 spec.inflight * spec.journal_slot_bytes, spec.epoch,
-            ))
+            ), trace=self._trace)
             if not self._journal.wait_ready(5):
                 raise RuntimeError("shard journal writer startup failed")
             self._owner = compose_async_file_gateway_v1(
@@ -100,6 +108,8 @@ class AsyncFileShardWorkerV1:
         if self._closed or len(self._pending) >= self._spec.inflight:
             return False
         command = msgspec.json.decode(payload, type=DispatchCommandV1)
+        if self._trace is not None:
+            self._trace.owner.record("child_received", command.command_id)
         # Dataclass decoding does not replace the explicit semantic validation.
         command.__post_init__()
         if (command.account_id, command.epoch) != (self._spec.account_id, self._spec.epoch):
@@ -127,6 +137,8 @@ class AsyncFileShardWorkerV1:
                     "native_id": snapshot.native_id,
                     "reconciliation_required": snapshot.reconciliation_required,
                 })
+                if self._trace is not None:
+                    self._trace.owner.record("reply_ready", command_id)
                 result.append((serial, payload))
                 del self._pending[serial]
         return tuple(result)
@@ -143,3 +155,7 @@ class AsyncFileShardWorkerV1:
         # Only after writer join and producer quiescence. Errors retain leases.
         self._files.close()
         self._closed = True
+        if self._trace is not None and self._owner is not None:
+            # Export only after writer join and file/lease close, never on hot path.
+            path = self._spec.root / self._spec.domain_id / self._spec.generation / "pipeline-timing.json"
+            path.write_bytes(msgspec.json.encode(self._trace.export()))

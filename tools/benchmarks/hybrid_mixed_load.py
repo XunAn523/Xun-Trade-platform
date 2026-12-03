@@ -23,6 +23,7 @@ from emt_gateway.journal import FileJournal
 from tools.benchmarks.account_shards import sample
 from tools.benchmarks.journal_channel import distribution
 from tools.benchmarks.mixed_background import MixedBackground
+from tools.benchmarks.pipeline_timing import analyze
 from tools.benchmarks.shard_fixture import FakeShardDependencies, command_for, specs_for
 from tools.quality.run_acceptance import revision
 from xuanling_tradecore.compatibility.async_file_shards_v1 import AsyncFileShardFactoryV1
@@ -61,14 +62,14 @@ def _owned_pids(runtime, background):
     return pids
 
 
-def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None) -> dict:
+def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None, trace_capacity: int = 0) -> dict:
     if type(config) is not MixedLoadConfig or type(mixed) is not bool:
         raise TypeError("explicit mixed load config and mode required")
     source = revision()
     with TemporaryDirectory(prefix="mixed-qualification-", dir=journal_root) as directory:
         root = Path(directory)
         specs = specs_for(root / "trading", config.shards, 16)
-        runtime = AccountShardsV1(specs, AsyncFileShardFactoryV1(FakeShardDependencies()), enabled=True)
+        runtime = AccountShardsV1(specs, AsyncFileShardFactoryV1(FakeShardDependencies(), trace_capacity), enabled=True)
         background = MixedBackground(root / "background") if mixed else None
         parent_before = sample([os.getpid()])[0]
         pending, rows, resources = {}, [], []
@@ -128,7 +129,8 @@ def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None) -> dic
                     reply = runtime.take(ticket)
                     if reply is not None:
                         row = pending.pop(ticket)
-                        row["latency_ns"] = perf_counter_ns() - row["scheduled_ns"]
+                        row["delivered_ns"] = perf_counter_ns()
+                        row["latency_ns"] = row["delivered_ns"] - row["scheduled_ns"]
                         if reply.status == "RESULT":
                             body = msgspec.json.decode(reply.payload)
                             row["status"], row["native_id"] = body["state"], body["native_id"]
@@ -148,10 +150,12 @@ def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None) -> dic
                 runtime.close()
             except (RuntimeError, TimeoutError) as exc:
                 close_error = type(exc).__name__
-            recovered = {}
+            recovered, traces = {}, {}
             if close_error is None:
                 for spec in specs:
                     path = spec.root / spec.domain_id / spec.generation
+                    if trace_capacity:
+                        traces[spec.account_id] = json.loads((path / "pipeline-timing.json").read_bytes())
                     with FileJournal(path / "commands.emtj") as commands, FileJournal(path / "events.emtj") as events:
                         recovered[spec.account_id] = {"command_records": commands.record_count,
                                                       "event_records": events.record_count}
@@ -183,7 +187,10 @@ def run_mixed(config: MixedLoadConfig, *, mixed: bool, journal_root=None) -> dic
                     and background_report["archive"]["persisted"] > 32
                     and background_report["snapshot_pin_unchanged"]),
             }
-            return {"source": source, "config": asdict(config), "mixed": mixed,
+            timing = analyze(traces, rows) if trace_capacity else None
+            if trace_capacity:
+                checks["timing_complete"] = timing["complete"]
+            return {"source": source, "trace_capacity": trace_capacity, "timing": timing, "raw_traces": traces, "config": asdict(config), "mixed": mixed,
                     "status": "passed" if all(checks.values()) else "failed", "checks": checks,
                     "platform": platform.platform(), "python": platform.python_version(),
                     "clock": {"name": "perf_counter_ns",
@@ -217,6 +224,7 @@ def main():
     parser.add_argument("--journal-root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--allow-dirty", action="store_true")
+    parser.add_argument("--trace-capacity", type=int, default=0)
     args = parser.parse_args()
     if not 1 <= args.repeats <= 3 or not math.isfinite(args.seconds):
         raise ValueError("bounded mixed-load matrix required")
@@ -229,7 +237,7 @@ def main():
         # Alternate ordering, retain every trial, and persist failures too.
         for mixed in ((False, True) if repeat % 2 == 0 else (True, False)):
             try:
-                row = run_mixed(config, mixed=mixed, journal_root=args.journal_root)
+                row = run_mixed(config, mixed=mixed, journal_root=args.journal_root, trace_capacity=args.trace_capacity)
             except Exception as exc:
                 row = {"status": "error", "error_type": type(exc).__name__, "error": str(exc),
                        "mixed": mixed, "config": asdict(config)}

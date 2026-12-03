@@ -53,7 +53,8 @@
         "tests/test_hybrid_journal_lifecycle.py",
         "tests/test_runtime_lifecycle.py",
         "tests/test_runtime_fault_supervisor.py",
-        "tests/test_hybrid_profile.py"
+        "tests/test_hybrid_profile.py",
+        "tests/test_pipeline_timing.py"
       ]
     },
     "journal_batch": {

@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from pathlib import Path
 from threading import Event, Lock, get_ident
 
 from emt_gateway.journal import FileJournal, JournalAppend
 
 from xuanling_tradecore.persistence.async_journal_v1 import JournalEntryV1, JournalWriteReceiptV1
+from xuanling_tradecore.persistence.pipeline_trace_v1 import PipelineTraceV1
 
 
 class FileJournalSink:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, trace: PipelineTraceV1 | None = None):
+        self._trace = trace
         self.path = path
         # The writer needs LSNs and receipts, not an ever-growing query history.
         # Reading/recovery belongs to a separate bounded, explicit operation.
@@ -40,6 +43,11 @@ class FileJournalSink:
                 for e in entries
             )
         )
+        if self._trace is not None:
+            timing = self._file.last_append_timing
+            if timing is not None:
+                for name, duration in asdict(timing).items():
+                    self._trace.writer.record("file_" + name, entries[0].command_id or "", value=duration)
         return JournalWriteReceiptV1(records[0].lsn, records[-1].lsn, len(records))
 
     def stop_writer(self) -> None:
