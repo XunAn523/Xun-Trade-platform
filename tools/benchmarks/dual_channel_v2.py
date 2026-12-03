@@ -1,4 +1,4 @@
-"""Offline four-process latency measurement; traffic loop is C++20 with the GIL released."""
+"""Offline five-worker latency measurement; traffic loop is C++20 with the GIL released."""
 from __future__ import annotations
 
 import argparse
@@ -245,7 +245,9 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
 
         def sample():
             while not stop_monitor.is_set():
-                raw["resource_samples"].append(resource_snapshot(processes))
+                snapshot = resource_snapshot(processes)
+                snapshot["watermarks"] = runtime.transport.info()
+                raw["resource_samples"].append(snapshot)
                 if any(p.exitcode is not None for p in runtime.processes.values()):
                     _dual_v2.stop(runtime.transport.handle, 16)
                 stop_monitor.wait(.1)
@@ -278,6 +280,9 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     report["trace_enabled"] = trace
     report["config"] = asdict(cfg)
     report["resources"] = resource_summary(raw["resource_samples"])
+    watermarks = [s["watermarks"] for s in raw["resource_samples"] if "watermarks" in s]
+    report["peak_sampled_oms_lag_events"] = max((s["published_seq"] - s["oms_applied_seq"] for s in watermarks), default=0)
+    report["peak_sampled_snapshot_lag_events"] = max((max(0, s["oms_applied_seq"] - s["snapshot_written_seq"]) for s in watermarks), default=0)
     report["final"] = raw["final"]
     report["clock_min_step_ns"] = raw["driver"].get("clock_min_step_ns")
     if "hot_end_ns" in raw["driver"]:
@@ -296,6 +301,8 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         report["errors"].append("runtime fault/reply gap/unexecuted commands")
     if len({final[k] for k in ("published_seq", "captured_seq", "durable_seq", "oms_applied_seq")}) != 1:
         report["errors"].append("final watermarks disagree")
+    if final["snapshot_fault"] or final["snapshot_written_seq"] != final["oms_applied_seq"]:
+        report["errors"].append("query snapshot did not converge")
     all_rows = raw["driver"]["rows"] + raw.get("warmup", {}).get("rows", [])
     calls = sum(r[7] in (11, 12, 13) for r in all_rows)
     filled = sum(bool(r[6]) for r in all_rows)
