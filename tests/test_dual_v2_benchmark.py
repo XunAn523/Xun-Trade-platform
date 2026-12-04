@@ -1,6 +1,7 @@
 import copy
 
 import pytest
+from tools.benchmarks.dual_channel_ems_tails import observations, tail_summary
 from tools.benchmarks.dual_channel_outliers import inspect
 from tools.benchmarks.dual_channel_tail_probe import ProbeRuntime, Recorder, summarize
 from tools.benchmarks.dual_channel_v2 import METRICS, analyze, quantiles, run_trial
@@ -91,6 +92,57 @@ def test_outlier_timeline_matches_known_intervals():
     assert result["callback_to_strategy"]["max_ns"] == 9
     assert result["fact_to_oms"]["max_ns"] == 35
     assert result["fact_to_durable"]["max_ns"] == 45
+
+
+def test_ems_tail_segments_and_causality():
+    driver, lanes = fixture()
+    raw = {"driver": driver, "traces": lanes}
+    row = observations(raw, "fixture")[0]
+    assert row["durations_ns"] == {
+        "command_to_sdk": 9, "sdk_call": 1, "callback_to_strategy": 9,
+        "attempt_to_intent": 4, "intent_to_sdk": 5,
+        "callback_to_fact": 4, "fact_to_strategy": 5, "scheduling_lateness": 1,
+    }
+    assert row["prior_unfinished_at_attempt"] == 0
+    # A fact after strategy receipt must never become a plausible tail attribution.
+    driver["rows"][0][6] = 34
+    with pytest.raises(ValueError, match="noncausal"):
+        observations(raw, "broken")
+
+
+def test_ems_tail_rank_ties_and_dominance():
+    driver, lanes = fixture()
+    base = observations({"driver": driver, "traces": lanes}, "fixture")[0]
+    rows = [copy.deepcopy(base) for _ in range(1000)]
+    rows[-1]["durations_ns"].update(command_to_sdk=20000, attempt_to_intent=19995)
+    rows[-1]["prior_unfinished_at_attempt"] = 2
+    result = tail_summary(rows, "command_to_sdk")
+    assert result["p999_rank_one_based"] == 999
+    assert result["tail_at_or_above_p999_count"] == 1000  # Includes all equal-to-threshold samples.
+    assert result["strictly_above_p999_count"] == 1
+    assert result["dominant_segment_counts"] == {"intent_to_sdk": 999, "attempt_to_intent": 1}
+    assert result["over_10us_count"] == result["tail_prior_unfinished_count"] == 1
+    assert sum(result["tail_segment_share"].values()) == pytest.approx(1)
+
+
+def test_ems_prior_unfinished_counts_actual_overlap():
+    raw = {"driver": {"rows": []}, "traces": []}
+    for index, shift in enumerate((0, 14, 100)):
+        driver, lanes = fixture()
+        row = driver["rows"][0]
+        row[0] += index
+        row[2:7] = [stamp + shift for stamp in row[2:7]]
+        raw["driver"]["rows"].append(row)
+        for trace in lanes[0]["rows"]:
+            trace[0] += shift
+            if trace[4] in (1, 2):
+                trace[1] += index
+            else:
+                trace[1] += 3 * index
+                trace[3] += index
+        raw["traces"].append(lanes[0])
+    rows = observations(raw, "overlap")
+    assert [row["prior_unfinished_at_attempt"] for row in rows] == [0, 1, 0]
 
 
 def test_flush_cpu_pairing_and_batch_queue_decomposition():

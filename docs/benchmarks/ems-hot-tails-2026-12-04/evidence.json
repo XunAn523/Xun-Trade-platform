@@ -1,0 +1,3943 @@
+{
+  "schema": 1,
+  "source": {
+    "commit": "263dd224623af7bffe5f4d06eccf04de6320735e",
+    "dirty": false,
+    "native_inputs_sha256": {
+      "CMakeLists.txt": "f0e370d1fd1da5bff25f48cb4ca3597cbdaa7e2ab1e3a4f488ac6827ab627fbe",
+      "native/include/xuntrade/dual_channel_v2/benchmark.hpp": "ed914de679933ec345d12e8fd8b8b4d05426dfb47169577cb80e3e9097be666c",
+      "native/include/xuntrade/dual_channel_v2/owner.hpp": "4aa192615b7946aabe700ad11c7ac7dba515f9af08e7bb5dcbd00d22dd39b7ce",
+      "native/include/xuntrade/dual_channel_v2/persistence.hpp": "c3a740c52c6be58ad7000be1a6a0e047031d9c382d3321265bc94b29232b038e",
+      "native/include/xuntrade/dual_channel_v2/protocol.hpp": "4506f96ef29709b158505c6fa8146c36289eac24f93ecbf535a233def4187735",
+      "native/include/xuntrade/dual_channel_v2/transport.hpp": "5531d7088a599402f90553565b743cfb5b84e54177543617bef70cae8c040954",
+      "native/include/xuntrade/dual_channel_v2/waiter.hpp": "2a921caf265c20443c1ea6b564cf60d69b53f1f9ed9a32bc4ea9ff8850fca261",
+      "native/src/dual_channel_v2/benchmark.cpp": "76c4e33c6c9d8010797e5e871f1bb1c3a90796f3f19cf5e159774d86b0547527",
+      "native/src/dual_channel_v2/owner.cpp": "65c666486882454bcc93b7780cdb9603138af0f1f69a1bc6ea796c7f8bd00a1a",
+      "native/src/dual_channel_v2/persistence.cpp": "0365258ebc672b696af6b01ae6f2d502eaa7b09fc73a0e9edbcf2653f137085e",
+      "native/src/dual_channel_v2/python.cpp": "603e87d51dd8502ec90dd2e0b99ffc171a17bb58eafce261f11a9821af762ee8",
+      "native/src/dual_channel_v2/transport.cpp": "b0f31794bc7274edb0982e4ebe884a0c7a83985cac2fbe068339d3e408a4a552",
+      "native/src/dual_channel_v2/waiter.cpp": "6f6f6677b9c716f9deb78e8c592f86d597fc82b0d46a0b28190892216c7e63c5",
+      "setup.py": "30ea76bbf15e7f2ca6db8b1fbde1895d6e81caf26f8ffbccf206731e72d4e2df"
+    },
+    "extension_sha256": "c92a98239aac731db2c56749d826813a3fea3594ebdf0f543bf55b90607622a3",
+    "extension_file": "_dual_v2.cp310-win_amd64.pyd",
+    "python": "3.10.11",
+    "cplusplus": 202002
+  },
+  "baseline_report_sha256": "9a51f721ae026c205e1a473863912a603049dfc10133a78945833b90e416719e",
+  "scope": "Reanalysis of saved offline samples; no new latency run or OS scheduling trace",
+  "limitations": [
+    "attempt precedes queue push; no command dequeue timestamp",
+    "fact timestamp precedes publication; no reply publication timestamp",
+    "segments contain both execution and waits; no per-sample CPU/context-switch evidence",
+    "process-wide page-fault counts include drain/marshalling and are not hard-fault counts",
+    "trace off/on are separate rounds, not per-event causal controls"
+  ],
+  "rate_offered_per_second": 2000,
+  "runs": [
+    {
+      "name": "r2000-n1-trace0",
+      "raw_file": "r2000-n1-trace0/raw.json.gz",
+      "raw_sha256": "1846a169446468d81f9d031723f8dbe77e0482e0f404b2eea5579eded9856761",
+      "trace_enabled": false,
+      "metrics": {
+        "command_to_sdk": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "sdk_call": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "callback_to_strategy": {
+          "count": 10000,
+          "p50_us": 0.6,
+          "p99_us": 2.1,
+          "p999_us": 4.2,
+          "max_us": 21.9
+        },
+        "fact_to_oms": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "fact_to_durable": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "command_to_reply": {
+          "count": 10000,
+          "p50_us": 1.1,
+          "p99_us": 4.5,
+          "p999_us": 141.7,
+          "max_us": 985.3
+        },
+        "scheduled_to_reply": {
+          "count": 10000,
+          "p50_us": 1.1,
+          "p99_us": 17.0,
+          "p999_us": 223.4,
+          "max_us": 985.3
+        },
+        "scheduling_lateness": {
+          "count": 10000,
+          "p50_us": 0.0,
+          "p99_us": 2.3,
+          "p999_us": 156.4,
+          "max_us": 441.4
+        },
+        "fact_to_capture": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        }
+      },
+      "clock_min_step_ns": 100,
+      "resources": {
+        "window_seconds": 5.0816843,
+        "samples": 37,
+        "processes": {
+          "wal": {
+            "cpu_seconds": 0.1875,
+            "cpu_one_core_percent": 3.6897215358301576,
+            "peak_sampled_rss_bytes": 49373184,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4227,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 512,
+              "read_bytes": 0,
+              "write_bytes": 15491072,
+              "other_count": 518,
+              "other_bytes": 4096
+            }
+          },
+          "capture": {
+            "cpu_seconds": 5.078125,
+            "cpu_one_core_percent": 99.92995826206678,
+            "peak_sampled_rss_bytes": 49307648,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4297,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "owner": {
+            "cpu_seconds": 5.03125,
+            "cpu_one_core_percent": 99.00752787810923,
+            "peak_sampled_rss_bytes": 67477504,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 1180,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "oms": {
+            "cpu_seconds": 1.734375,
+            "cpu_one_core_percent": 34.12992420642896,
+            "peak_sampled_rss_bytes": 42172416,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 2562,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "snapshot": {
+            "cpu_seconds": 1.578125,
+            "cpu_one_core_percent": 31.05515625990383,
+            "peak_sampled_rss_bytes": 50290688,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 13550,
+            "io_delta": {
+              "read_count": 593,
+              "write_count": 1832,
+              "read_bytes": 16080896,
+              "write_bytes": 14937339,
+              "other_count": 1898,
+              "other_bytes": 81884
+            }
+          },
+          "driver_monitor": {
+            "cpu_seconds": 6.34375,
+            "cpu_one_core_percent": 124.83557862892033,
+            "peak_sampled_rss_bytes": 82984960,
+            "peak_sampled_threads": 5,
+            "page_faults_delta": 1772,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 7,
+              "other_bytes": 0
+            }
+          }
+        },
+        "peak_sampled_sum_rss_bytes": 338026496,
+        "rss_note": "shared mappings are counted in each process; sum is not unique physical memory",
+        "cpu_note": "100% means one logical CPU; driver/monitor included; window includes drain and result marshalling"
+      }
+    },
+    {
+      "name": "r2000-n1-trace1",
+      "raw_file": "r2000-n1-trace1/raw.json.gz",
+      "raw_sha256": "e4ab567fb657566e988ee90d1db5f32f0341c684737d354c0aef56580db4c140",
+      "trace_enabled": true,
+      "metrics": {
+        "command_to_sdk": {
+          "count": 10000,
+          "p50_us": 0.7,
+          "p99_us": 7.5,
+          "p999_us": 87.1,
+          "max_us": 406.8
+        },
+        "sdk_call": {
+          "count": 10000,
+          "p50_us": 0.1,
+          "p99_us": 0.6,
+          "p999_us": 0.9,
+          "max_us": 21.3
+        },
+        "callback_to_strategy": {
+          "count": 10000,
+          "p50_us": 0.6,
+          "p99_us": 2.7,
+          "p999_us": 8.2,
+          "max_us": 23.3
+        },
+        "fact_to_oms": {
+          "count": 30000,
+          "p50_us": 342.0,
+          "p99_us": 768.6,
+          "p999_us": 2597.7,
+          "max_us": 6799.8
+        },
+        "fact_to_durable": {
+          "count": 30000,
+          "p50_us": 15626.0,
+          "p99_us": 103366.8,
+          "p999_us": 133868.1,
+          "max_us": 138868.2
+        },
+        "command_to_reply": {
+          "count": 10000,
+          "p50_us": 1.1,
+          "p99_us": 8.8,
+          "p999_us": 109.1,
+          "max_us": 407.2
+        },
+        "scheduled_to_reply": {
+          "count": 10000,
+          "p50_us": 1.2,
+          "p99_us": 37.2,
+          "p999_us": 216.0,
+          "max_us": 446.2
+        },
+        "scheduling_lateness": {
+          "count": 10000,
+          "p50_us": 0.0,
+          "p99_us": 7.4,
+          "p999_us": 192.3,
+          "max_us": 444.1
+        },
+        "fact_to_capture": {
+          "count": 30000,
+          "p50_us": 0.3,
+          "p99_us": 4.7,
+          "p999_us": 115.3,
+          "max_us": 477.5
+        }
+      },
+      "clock_min_step_ns": 100,
+      "resources": {
+        "window_seconds": 5.0812449,
+        "samples": 36,
+        "processes": {
+          "wal": {
+            "cpu_seconds": 0.140625,
+            "cpu_one_core_percent": 2.7675304530194955,
+            "peak_sampled_rss_bytes": 49393664,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4230,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 494,
+              "read_bytes": 0,
+              "write_bytes": 15486464,
+              "other_count": 500,
+              "other_bytes": 3952
+            }
+          },
+          "capture": {
+            "cpu_seconds": 5.078125,
+            "cpu_one_core_percent": 99.93859969237067,
+            "peak_sampled_rss_bytes": 50622464,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4591,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "owner": {
+            "cpu_seconds": 5.046875,
+            "cpu_one_core_percent": 99.323592925033,
+            "peak_sampled_rss_bytes": 69378048,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 1669,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "oms": {
+            "cpu_seconds": 1.234375,
+            "cpu_one_core_percent": 24.292767309837792,
+            "peak_sampled_rss_bytes": 43323392,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 2863,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "snapshot": {
+            "cpu_seconds": 1.65625,
+            "cpu_one_core_percent": 32.59535866889628,
+            "peak_sampled_rss_bytes": 51306496,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 15032,
+            "io_delta": {
+              "read_count": 574,
+              "write_count": 1997,
+              "read_bytes": 15972352,
+              "write_bytes": 16293318,
+              "other_count": 1858,
+              "other_bytes": 79456
+            }
+          },
+          "driver_monitor": {
+            "cpu_seconds": 6.46875,
+            "cpu_one_core_percent": 127.30640083889679,
+            "peak_sampled_rss_bytes": 109096960,
+            "peak_sampled_threads": 5,
+            "page_faults_delta": 1743,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 1,
+              "other_bytes": 0
+            }
+          }
+        },
+        "peak_sampled_sum_rss_bytes": 370548736,
+        "rss_note": "shared mappings are counted in each process; sum is not unique physical memory",
+        "cpu_note": "100% means one logical CPU; driver/monitor included; window includes drain and result marshalling"
+      }
+    },
+    {
+      "name": "r2000-n2-trace1",
+      "raw_file": "r2000-n2-trace1/raw.json.gz",
+      "raw_sha256": "0bca3c4a0559928f437232f536cf49f9ce505569580790c418ca7f60d1b3a6b8",
+      "trace_enabled": true,
+      "metrics": {
+        "command_to_sdk": {
+          "count": 10000,
+          "p50_us": 0.7,
+          "p99_us": 8.5,
+          "p999_us": 126.5,
+          "max_us": 487.0
+        },
+        "sdk_call": {
+          "count": 10000,
+          "p50_us": 0.1,
+          "p99_us": 0.6,
+          "p999_us": 1.0,
+          "max_us": 7.2
+        },
+        "callback_to_strategy": {
+          "count": 10000,
+          "p50_us": 0.6,
+          "p99_us": 2.6,
+          "p999_us": 9.7,
+          "max_us": 131.1
+        },
+        "fact_to_oms": {
+          "count": 30000,
+          "p50_us": 341.5,
+          "p99_us": 756.9,
+          "p999_us": 4994.0,
+          "max_us": 8936.9
+        },
+        "fact_to_durable": {
+          "count": 30000,
+          "p50_us": 8879.7,
+          "p99_us": 16751.1,
+          "p999_us": 26174.2,
+          "max_us": 28674.5
+        },
+        "command_to_reply": {
+          "count": 10000,
+          "p50_us": 1.2,
+          "p99_us": 10.5,
+          "p999_us": 169.0,
+          "max_us": 487.5
+        },
+        "scheduled_to_reply": {
+          "count": 10000,
+          "p50_us": 1.2,
+          "p99_us": 43.1,
+          "p999_us": 232.7,
+          "max_us": 495.6
+        },
+        "scheduling_lateness": {
+          "count": 10000,
+          "p50_us": 0.0,
+          "p99_us": 5.6,
+          "p999_us": 184.7,
+          "max_us": 494.6
+        },
+        "fact_to_capture": {
+          "count": 30000,
+          "p50_us": 0.3,
+          "p99_us": 5.1,
+          "p999_us": 81.6,
+          "max_us": 372.8
+        }
+      },
+      "clock_min_step_ns": 100,
+      "resources": {
+        "window_seconds": 5.070252,
+        "samples": 35,
+        "processes": {
+          "wal": {
+            "cpu_seconds": 0.203125,
+            "cpu_one_core_percent": 4.0062111311232655,
+            "peak_sampled_rss_bytes": 49287168,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4230,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 650,
+              "read_bytes": 0,
+              "write_bytes": 15526400,
+              "other_count": 656,
+              "other_bytes": 5200
+            }
+          },
+          "capture": {
+            "cpu_seconds": 5.015625,
+            "cpu_one_core_percent": 98.92259793004371,
+            "peak_sampled_rss_bytes": 50638848,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4591,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "owner": {
+            "cpu_seconds": 5.03125,
+            "cpu_one_core_percent": 99.2307680170532,
+            "peak_sampled_rss_bytes": 69656576,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 1669,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "oms": {
+            "cpu_seconds": 1.390625,
+            "cpu_one_core_percent": 27.427137743843897,
+            "peak_sampled_rss_bytes": 43589632,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 2849,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "snapshot": {
+            "cpu_seconds": 1.71875,
+            "cpu_one_core_percent": 33.898709571043014,
+            "peak_sampled_rss_bytes": 51142656,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 16136,
+            "io_delta": {
+              "read_count": 790,
+              "write_count": 2133,
+              "read_bytes": 16072704,
+              "write_bytes": 17383528,
+              "other_count": 2476,
+              "other_bytes": 108236
+            }
+          },
+          "driver_monitor": {
+            "cpu_seconds": 6.4375,
+            "cpu_one_core_percent": 126.96607584790658,
+            "peak_sampled_rss_bytes": 120000512,
+            "peak_sampled_threads": 5,
+            "page_faults_delta": 43290,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 1,
+              "other_bytes": 0
+            }
+          }
+        },
+        "peak_sampled_sum_rss_bytes": 382607360,
+        "rss_note": "shared mappings are counted in each process; sum is not unique physical memory",
+        "cpu_note": "100% means one logical CPU; driver/monitor included; window includes drain and result marshalling"
+      }
+    },
+    {
+      "name": "r2000-n2-trace0",
+      "raw_file": "r2000-n2-trace0/raw.json.gz",
+      "raw_sha256": "00eb5599fd9f7bff3d9ddffd93aec4337b7e37fdc358c0512f7b4be83a569c02",
+      "trace_enabled": false,
+      "metrics": {
+        "command_to_sdk": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "sdk_call": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "callback_to_strategy": {
+          "count": 10000,
+          "p50_us": 0.6,
+          "p99_us": 2.1,
+          "p999_us": 4.4,
+          "max_us": 35.1
+        },
+        "fact_to_oms": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "fact_to_durable": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "command_to_reply": {
+          "count": 10000,
+          "p50_us": 1.1,
+          "p99_us": 8.2,
+          "p999_us": 119.6,
+          "max_us": 623.1
+        },
+        "scheduled_to_reply": {
+          "count": 10000,
+          "p50_us": 1.1,
+          "p99_us": 32.4,
+          "p999_us": 191.2,
+          "max_us": 623.3
+        },
+        "scheduling_lateness": {
+          "count": 10000,
+          "p50_us": 0.0,
+          "p99_us": 4.2,
+          "p999_us": 136.9,
+          "max_us": 468.9
+        },
+        "fact_to_capture": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        }
+      },
+      "clock_min_step_ns": 100,
+      "resources": {
+        "window_seconds": 5.1269603,
+        "samples": 36,
+        "processes": {
+          "wal": {
+            "cpu_seconds": 0.21875,
+            "cpu_one_core_percent": 4.266660695617245,
+            "peak_sampled_rss_bytes": 49381376,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4228,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 650,
+              "read_bytes": 0,
+              "write_bytes": 15526400,
+              "other_count": 656,
+              "other_bytes": 5200
+            }
+          },
+          "capture": {
+            "cpu_seconds": 5.0625,
+            "cpu_one_core_percent": 98.74271895571339,
+            "peak_sampled_rss_bytes": 49246208,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4298,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "owner": {
+            "cpu_seconds": 5.078125,
+            "cpu_one_core_percent": 99.04748043397176,
+            "peak_sampled_rss_bytes": 67813376,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 1181,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "oms": {
+            "cpu_seconds": 1.46875,
+            "cpu_one_core_percent": 28.647578956287216,
+            "peak_sampled_rss_bytes": 42029056,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 2560,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "snapshot": {
+            "cpu_seconds": 1.859375,
+            "cpu_one_core_percent": 36.26661591274658,
+            "peak_sampled_rss_bytes": 50655232,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 16364,
+            "io_delta": {
+              "read_count": 793,
+              "write_count": 2138,
+              "read_bytes": 16198144,
+              "write_bytes": 17431708,
+              "other_count": 2500,
+              "other_bytes": 109104
+            }
+          },
+          "driver_monitor": {
+            "cpu_seconds": 6.59375,
+            "cpu_one_core_percent": 128.6093438250341,
+            "peak_sampled_rss_bytes": 110145536,
+            "peak_sampled_threads": 5,
+            "page_faults_delta": 44135,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 1,
+              "other_bytes": 0
+            }
+          }
+        },
+        "peak_sampled_sum_rss_bytes": 367575040,
+        "rss_note": "shared mappings are counted in each process; sum is not unique physical memory",
+        "cpu_note": "100% means one logical CPU; driver/monitor included; window includes drain and result marshalling"
+      }
+    },
+    {
+      "name": "r2000-n3-trace0",
+      "raw_file": "r2000-n3-trace0/raw.json.gz",
+      "raw_sha256": "5d47d0f9e8d2a700b892cd4ef94b821a7a79eefa9e8c3b2f011d57517cd09e6b",
+      "trace_enabled": false,
+      "metrics": {
+        "command_to_sdk": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "sdk_call": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "callback_to_strategy": {
+          "count": 10000,
+          "p50_us": 0.6,
+          "p99_us": 2.0,
+          "p999_us": 4.3,
+          "max_us": 49.4
+        },
+        "fact_to_oms": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "fact_to_durable": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        },
+        "command_to_reply": {
+          "count": 10000,
+          "p50_us": 1.1,
+          "p99_us": 10.0,
+          "p999_us": 92.8,
+          "max_us": 202.2
+        },
+        "scheduled_to_reply": {
+          "count": 10000,
+          "p50_us": 1.1,
+          "p99_us": 37.3,
+          "p999_us": 171.6,
+          "max_us": 446.4
+        },
+        "scheduling_lateness": {
+          "count": 10000,
+          "p50_us": 0.0,
+          "p99_us": 6.0,
+          "p999_us": 158.8,
+          "max_us": 444.5
+        },
+        "fact_to_capture": {
+          "count": 0,
+          "p50_us": null,
+          "p99_us": null,
+          "p999_us": null,
+          "max_us": null
+        }
+      },
+      "clock_min_step_ns": 100,
+      "resources": {
+        "window_seconds": 5.0892522,
+        "samples": 35,
+        "processes": {
+          "wal": {
+            "cpu_seconds": 0.25,
+            "cpu_one_core_percent": 4.912313050628539,
+            "peak_sampled_rss_bytes": 49205248,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4227,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 650,
+              "read_bytes": 0,
+              "write_bytes": 15526400,
+              "other_count": 656,
+              "other_bytes": 5200
+            }
+          },
+          "capture": {
+            "cpu_seconds": 5.03125,
+            "cpu_one_core_percent": 98.86030014389934,
+            "peak_sampled_rss_bytes": 49487872,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4297,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "owner": {
+            "cpu_seconds": 5.0625,
+            "cpu_one_core_percent": 99.4743392752279,
+            "peak_sampled_rss_bytes": 67727360,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 1181,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "oms": {
+            "cpu_seconds": 1.625,
+            "cpu_one_core_percent": 31.9300348290855,
+            "peak_sampled_rss_bytes": 42176512,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 2560,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "snapshot": {
+            "cpu_seconds": 1.765625,
+            "cpu_one_core_percent": 34.693210920064054,
+            "peak_sampled_rss_bytes": 51281920,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 16057,
+            "io_delta": {
+              "read_count": 801,
+              "write_count": 2168,
+              "read_bytes": 16097792,
+              "write_bytes": 17691028,
+              "other_count": 2508,
+              "other_bytes": 109416
+            }
+          },
+          "driver_monitor": {
+            "cpu_seconds": 6.546875,
+            "cpu_one_core_percent": 128.64119801333484,
+            "peak_sampled_rss_bytes": 111927296,
+            "peak_sampled_threads": 7,
+            "page_faults_delta": 19338,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 3,
+              "other_bytes": 0
+            }
+          }
+        },
+        "peak_sampled_sum_rss_bytes": 370102272,
+        "rss_note": "shared mappings are counted in each process; sum is not unique physical memory",
+        "cpu_note": "100% means one logical CPU; driver/monitor included; window includes drain and result marshalling"
+      }
+    },
+    {
+      "name": "r2000-n3-trace1",
+      "raw_file": "r2000-n3-trace1/raw.json.gz",
+      "raw_sha256": "da9fba7b6f977860d6c5f63d9941c6688d19bfa83116b23aeaca1c25f3e5861c",
+      "trace_enabled": true,
+      "metrics": {
+        "command_to_sdk": {
+          "count": 10000,
+          "p50_us": 0.7,
+          "p99_us": 7.5,
+          "p999_us": 125.7,
+          "max_us": 339.1
+        },
+        "sdk_call": {
+          "count": 10000,
+          "p50_us": 0.1,
+          "p99_us": 0.5,
+          "p999_us": 1.1,
+          "max_us": 4.8
+        },
+        "callback_to_strategy": {
+          "count": 10000,
+          "p50_us": 0.6,
+          "p99_us": 2.5,
+          "p999_us": 6.2,
+          "max_us": 190.4
+        },
+        "fact_to_oms": {
+          "count": 30000,
+          "p50_us": 338.3,
+          "p99_us": 736.2,
+          "p999_us": 3633.7,
+          "max_us": 7399.2
+        },
+        "fact_to_durable": {
+          "count": 30000,
+          "p50_us": 8869.1,
+          "p99_us": 16624.6,
+          "p999_us": 22882.3,
+          "max_us": 26378.3
+        },
+        "command_to_reply": {
+          "count": 10000,
+          "p50_us": 1.2,
+          "p99_us": 8.8,
+          "p999_us": 155.3,
+          "max_us": 342.8
+        },
+        "scheduled_to_reply": {
+          "count": 10000,
+          "p50_us": 1.2,
+          "p99_us": 42.0,
+          "p999_us": 191.5,
+          "max_us": 382.8
+        },
+        "scheduling_lateness": {
+          "count": 10000,
+          "p50_us": 0.0,
+          "p99_us": 5.8,
+          "p999_us": 159.5,
+          "max_us": 381.0
+        },
+        "fact_to_capture": {
+          "count": 30000,
+          "p50_us": 0.3,
+          "p99_us": 5.7,
+          "p999_us": 105.1,
+          "max_us": 362.3
+        }
+      },
+      "clock_min_step_ns": 100,
+      "resources": {
+        "window_seconds": 5.0783596,
+        "samples": 35,
+        "processes": {
+          "wal": {
+            "cpu_seconds": 0.25,
+            "cpu_one_core_percent": 4.922849496518522,
+            "peak_sampled_rss_bytes": 49401856,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4231,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 650,
+              "read_bytes": 0,
+              "write_bytes": 15526400,
+              "other_count": 656,
+              "other_bytes": 5200
+            }
+          },
+          "capture": {
+            "cpu_seconds": 5.0625,
+            "cpu_one_core_percent": 99.68770230450006,
+            "peak_sampled_rss_bytes": 50638848,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 4590,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "owner": {
+            "cpu_seconds": 5.03125,
+            "cpu_one_core_percent": 99.07234611743525,
+            "peak_sampled_rss_bytes": 69681152,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 1669,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "oms": {
+            "cpu_seconds": 1.515625,
+            "cpu_one_core_percent": 29.84477507264354,
+            "peak_sampled_rss_bytes": 43278336,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 2854,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 0,
+              "other_bytes": 0
+            }
+          },
+          "snapshot": {
+            "cpu_seconds": 1.671875,
+            "cpu_one_core_percent": 32.92155600796762,
+            "peak_sampled_rss_bytes": 50425856,
+            "peak_sampled_threads": 4,
+            "page_faults_delta": 16029,
+            "io_delta": {
+              "read_count": 784,
+              "write_count": 2264,
+              "read_bytes": 16190976,
+              "write_bytes": 18483106,
+              "other_count": 2462,
+              "other_bytes": 106864
+            }
+          },
+          "driver_monitor": {
+            "cpu_seconds": 6.609375,
+            "cpu_one_core_percent": 130.1478335642084,
+            "peak_sampled_rss_bytes": 133337088,
+            "peak_sampled_threads": 7,
+            "page_faults_delta": 14741,
+            "io_delta": {
+              "read_count": 0,
+              "write_count": 0,
+              "read_bytes": 0,
+              "write_bytes": 0,
+              "other_count": 1,
+              "other_bytes": 0
+            }
+          }
+        },
+        "peak_sampled_sum_rss_bytes": 396312576,
+        "rss_note": "shared mappings are counted in each process; sum is not unique physical memory",
+        "cpu_note": "100% means one logical CPU; driver/monitor included; window includes drain and result marshalling"
+      }
+    }
+  ],
+  "trace_comparison": {
+    "off": {
+      "command_to_sdk": {
+        "count": 0,
+        "p50_us": null,
+        "p99_us": null,
+        "p999_us": null,
+        "max_us": null
+      },
+      "sdk_call": {
+        "count": 0,
+        "p50_us": null,
+        "p99_us": null,
+        "p999_us": null,
+        "max_us": null
+      },
+      "callback_to_strategy": {
+        "count": 30000,
+        "p50_us": 0.6,
+        "p99_us": 2.0,
+        "p999_us": 4.4,
+        "max_us": 49.4
+      },
+      "fact_to_oms": {
+        "count": 0,
+        "p50_us": null,
+        "p99_us": null,
+        "p999_us": null,
+        "max_us": null
+      },
+      "fact_to_durable": {
+        "count": 0,
+        "p50_us": null,
+        "p99_us": null,
+        "p999_us": null,
+        "max_us": null
+      },
+      "command_to_reply": {
+        "count": 30000,
+        "p50_us": 1.1,
+        "p99_us": 7.7,
+        "p999_us": 115.8,
+        "max_us": 985.3
+      },
+      "scheduled_to_reply": {
+        "count": 30000,
+        "p50_us": 1.1,
+        "p99_us": 28.9,
+        "p999_us": 198.1,
+        "max_us": 985.3
+      },
+      "scheduling_lateness": {
+        "count": 30000,
+        "p50_us": 0.0,
+        "p99_us": 3.8,
+        "p999_us": 155.2,
+        "max_us": 468.9
+      },
+      "fact_to_capture": {
+        "count": 0,
+        "p50_us": null,
+        "p99_us": null,
+        "p999_us": null,
+        "max_us": null
+      }
+    },
+    "on": {
+      "command_to_sdk": {
+        "count": 30000,
+        "p50_us": 0.7,
+        "p99_us": 8.1,
+        "p999_us": 119.7,
+        "max_us": 487.0
+      },
+      "sdk_call": {
+        "count": 30000,
+        "p50_us": 0.1,
+        "p99_us": 0.6,
+        "p999_us": 1.0,
+        "max_us": 21.3
+      },
+      "callback_to_strategy": {
+        "count": 30000,
+        "p50_us": 0.6,
+        "p99_us": 2.6,
+        "p999_us": 8.2,
+        "max_us": 190.4
+      },
+      "fact_to_oms": {
+        "count": 90000,
+        "p50_us": 340.6,
+        "p99_us": 753.7,
+        "p999_us": 3709.5,
+        "max_us": 8936.9
+      },
+      "fact_to_durable": {
+        "count": 90000,
+        "p50_us": 10595.7,
+        "p99_us": 75928.4,
+        "p999_us": 123868.0,
+        "max_us": 138868.2
+      },
+      "command_to_reply": {
+        "count": 30000,
+        "p50_us": 1.2,
+        "p99_us": 9.4,
+        "p999_us": 149.5,
+        "max_us": 487.5
+      },
+      "scheduled_to_reply": {
+        "count": 30000,
+        "p50_us": 1.2,
+        "p99_us": 40.0,
+        "p999_us": 214.2,
+        "max_us": 495.6
+      },
+      "scheduling_lateness": {
+        "count": 30000,
+        "p50_us": 0.0,
+        "p99_us": 6.2,
+        "p999_us": 184.1,
+        "max_us": 494.6
+      },
+      "fact_to_capture": {
+        "count": 90000,
+        "p50_us": 0.3,
+        "p99_us": 5.1,
+        "p999_us": 98.5,
+        "max_us": 477.5
+      }
+    }
+  },
+  "tails": {
+    "command_to_sdk": {
+      "metrics": {
+        "count": 30000,
+        "p50_us": 0.7,
+        "p99_us": 8.1,
+        "p999_us": 119.7,
+        "max_us": 487.0
+      },
+      "p999_rank_one_based": 29970,
+      "p999_sample": {
+        "run": "r2000-n1-trace1",
+        "producer": 3,
+        "command_seq": 8363,
+        "prior_unfinished_at_attempt": 0,
+        "timestamps_ns": {
+          "scheduled": 10321306715400,
+          "attempt": 10321306715400,
+          "intent": 10321306834800,
+          "sdk_enter": 10321306835100,
+          "sdk_exit": 10321306835700,
+          "reply": 10321306836300,
+          "callback_enter": 10321306836300,
+          "callback_fact": 10321306837000,
+          "callback_seen": 10321306837200
+        },
+        "durations_ns": {
+          "command_to_sdk": 119700,
+          "sdk_call": 600,
+          "callback_to_strategy": 900,
+          "attempt_to_intent": 119400,
+          "intent_to_sdk": 300,
+          "callback_to_fact": 700,
+          "fact_to_strategy": 200,
+          "scheduling_lateness": 0
+        }
+      },
+      "max_sample": {
+        "run": "r2000-n2-trace1",
+        "producer": 4,
+        "command_seq": 8680,
+        "prior_unfinished_at_attempt": 0,
+        "timestamps_ns": {
+          "scheduled": 10329055561000,
+          "attempt": 10329055561000,
+          "intent": 10329056047900,
+          "sdk_enter": 10329056048000,
+          "sdk_exit": 10329056048000,
+          "reply": 10329056048500,
+          "callback_enter": 10329056048700,
+          "callback_fact": 10329056049200,
+          "callback_seen": 10329056049400
+        },
+        "durations_ns": {
+          "command_to_sdk": 487000,
+          "sdk_call": 0,
+          "callback_to_strategy": 700,
+          "attempt_to_intent": 486900,
+          "intent_to_sdk": 100,
+          "callback_to_fact": 500,
+          "fact_to_strategy": 200,
+          "scheduling_lateness": 0
+        }
+      },
+      "tail_at_or_above_p999_count": 31,
+      "strictly_above_p999_count": 30,
+      "over_10us_count": 258,
+      "over_100us_count": 40,
+      "over_1ms_count": 0,
+      "dominant_segment_counts": {
+        "attempt_to_intent": 31
+      },
+      "tail_segment_share": {
+        "attempt_to_intent": 0.9991049565143967,
+        "intent_to_sdk": 0.0008950434856033099
+      },
+      "tail_prior_unfinished_count": 0,
+      "tail_samples": [
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 3,
+          "command_seq": 8363,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10321306715400,
+            "attempt": 10321306715400,
+            "intent": 10321306834800,
+            "sdk_enter": 10321306835100,
+            "sdk_exit": 10321306835700,
+            "reply": 10321306836300,
+            "callback_enter": 10321306836300,
+            "callback_fact": 10321306837000,
+            "callback_seen": 10321306837200
+          },
+          "durations_ns": {
+            "command_to_sdk": 119700,
+            "sdk_call": 600,
+            "callback_to_strategy": 900,
+            "attempt_to_intent": 119400,
+            "intent_to_sdk": 300,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 10102,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329766561000,
+            "attempt": 10329766561000,
+            "intent": 10329766682200,
+            "sdk_enter": 10329766682300,
+            "sdk_exit": 10329766682700,
+            "reply": 10329766683200,
+            "callback_enter": 10329766683300,
+            "callback_fact": 10329766684000,
+            "callback_seen": 10329766688100
+          },
+          "durations_ns": {
+            "command_to_sdk": 121300,
+            "sdk_call": 400,
+            "callback_to_strategy": 4800,
+            "attempt_to_intent": 121200,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 4100,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 7514,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10328472561000,
+            "attempt": 10328472607200,
+            "intent": 10328472729200,
+            "sdk_enter": 10328472729300,
+            "sdk_exit": 10328472729400,
+            "reply": 10328472729800,
+            "callback_enter": 10328472730000,
+            "callback_fact": 10328472730500,
+            "callback_seen": 10328472730700
+          },
+          "durations_ns": {
+            "command_to_sdk": 122100,
+            "sdk_call": 100,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 122000,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 46200
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 4223,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10326827061000,
+            "attempt": 10326827061000,
+            "intent": 10326827183100,
+            "sdk_enter": 10326827183400,
+            "sdk_exit": 10326827184200,
+            "reply": 10326827184600,
+            "callback_enter": 10326827184900,
+            "callback_fact": 10326827185300,
+            "callback_seen": 10326827185600
+          },
+          "durations_ns": {
+            "command_to_sdk": 122400,
+            "sdk_call": 800,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 122100,
+            "intent_to_sdk": 300,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 3356,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10347822215200,
+            "attempt": 10347822215200,
+            "intent": 10347822337700,
+            "sdk_enter": 10347822337800,
+            "sdk_exit": 10347822338400,
+            "reply": 10347822338700,
+            "callback_enter": 10347822339000,
+            "callback_fact": 10347822339400,
+            "callback_seen": 10347822339800
+          },
+          "durations_ns": {
+            "command_to_sdk": 122600,
+            "sdk_call": 600,
+            "callback_to_strategy": 800,
+            "attempt_to_intent": 122500,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 400,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 1,
+          "command_seq": 1873,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10347080715200,
+            "attempt": 10347080715200,
+            "intent": 10347080840700,
+            "sdk_enter": 10347080840900,
+            "sdk_exit": 10347080841100,
+            "reply": 10347080841500,
+            "callback_enter": 10347080841600,
+            "callback_fact": 10347080842000,
+            "callback_seen": 10347080842300
+          },
+          "durations_ns": {
+            "command_to_sdk": 125700,
+            "sdk_call": 200,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 125500,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 1,
+          "command_seq": 1389,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10325410061000,
+            "attempt": 10325410061000,
+            "intent": 10325410186900,
+            "sdk_enter": 10325410187000,
+            "sdk_exit": 10325410187300,
+            "reply": 10325410202100,
+            "callback_enter": 10325410202200,
+            "callback_fact": 10325410207000,
+            "callback_seen": 10325410207300
+          },
+          "durations_ns": {
+            "command_to_sdk": 126000,
+            "sdk_call": 300,
+            "callback_to_strategy": 5100,
+            "attempt_to_intent": 125900,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 4800,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 523,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10324977061000,
+            "attempt": 10324977110900,
+            "intent": 10324977237200,
+            "sdk_enter": 10324977237400,
+            "sdk_exit": 10324977238000,
+            "reply": 10324977238300,
+            "callback_enter": 10324977238500,
+            "callback_fact": 10324977239100,
+            "callback_seen": 10324977239200
+          },
+          "durations_ns": {
+            "command_to_sdk": 126500,
+            "sdk_call": 600,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 126300,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 600,
+            "fact_to_strategy": 100,
+            "scheduling_lateness": 49900
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 3,
+          "command_seq": 5631,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10348959715200,
+            "attempt": 10348959715200,
+            "intent": 10348959850200,
+            "sdk_enter": 10348959850500,
+            "sdk_exit": 10348959851000,
+            "reply": 10348959851300,
+            "callback_enter": 10348959851500,
+            "callback_fact": 10348959851900,
+            "callback_seen": 10348959852000
+          },
+          "durations_ns": {
+            "command_to_sdk": 135300,
+            "sdk_call": 500,
+            "callback_to_strategy": 500,
+            "attempt_to_intent": 135000,
+            "intent_to_sdk": 300,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 100,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 6622,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10328026561000,
+            "attempt": 10328026561000,
+            "intent": 10328026697500,
+            "sdk_enter": 10328026697700,
+            "sdk_exit": 10328026698000,
+            "reply": 10328026698800,
+            "callback_enter": 10328026700000,
+            "callback_fact": 10328026700700,
+            "callback_seen": 10328026701200
+          },
+          "durations_ns": {
+            "command_to_sdk": 136700,
+            "sdk_call": 300,
+            "callback_to_strategy": 1200,
+            "attempt_to_intent": 136500,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 500,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 4,
+          "command_seq": 8936,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329183561000,
+            "attempt": 10329183561900,
+            "intent": 10329183704300,
+            "sdk_enter": 10329183704400,
+            "sdk_exit": 10329183704600,
+            "reply": 10329183705000,
+            "callback_enter": 10329183705100,
+            "callback_fact": 10329183705700,
+            "callback_seen": 10329183705900
+          },
+          "durations_ns": {
+            "command_to_sdk": 142500,
+            "sdk_call": 200,
+            "callback_to_strategy": 800,
+            "attempt_to_intent": 142400,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 600,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 900
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 3,
+          "command_seq": 7723,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10350005715200,
+            "attempt": 10350005715200,
+            "intent": 10350005863600,
+            "sdk_enter": 10350005863700,
+            "sdk_exit": 10350005863700,
+            "reply": 10350005864200,
+            "callback_enter": 10350005864400,
+            "callback_fact": 10350005865000,
+            "callback_seen": 10350005865200
+          },
+          "durations_ns": {
+            "command_to_sdk": 148500,
+            "sdk_call": 0,
+            "callback_to_strategy": 800,
+            "attempt_to_intent": 148400,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 600,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 5607,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10327519061000,
+            "attempt": 10327519070200,
+            "intent": 10327519218900,
+            "sdk_enter": 10327519219000,
+            "sdk_exit": 10327519219200,
+            "reply": 10327519219700,
+            "callback_enter": 10327519219800,
+            "callback_fact": 10327519220300,
+            "callback_seen": 10327519220500
+          },
+          "durations_ns": {
+            "command_to_sdk": 148800,
+            "sdk_call": 200,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 148700,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 9200
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 3,
+          "command_seq": 7223,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10349755715200,
+            "attempt": 10349755715200,
+            "intent": 10349755869900,
+            "sdk_enter": 10349755870000,
+            "sdk_exit": 10349755870100,
+            "reply": 10349755870500,
+            "callback_enter": 10349755870600,
+            "callback_fact": 10349755870900,
+            "callback_seen": 10349755871200
+          },
+          "durations_ns": {
+            "command_to_sdk": 154800,
+            "sdk_call": 100,
+            "callback_to_strategy": 600,
+            "attempt_to_intent": 154700,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 300,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 4,
+          "command_seq": 1544,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10325487561000,
+            "attempt": 10325487561000,
+            "intent": 10325487719600,
+            "sdk_enter": 10325487719800,
+            "sdk_exit": 10325487720500,
+            "reply": 10325487720900,
+            "callback_enter": 10325487721000,
+            "callback_fact": 10325487721500,
+            "callback_seen": 10325487721700
+          },
+          "durations_ns": {
+            "command_to_sdk": 158800,
+            "sdk_call": 700,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 158600,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 3,
+          "command_seq": 4215,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10348251715200,
+            "attempt": 10348251715200,
+            "intent": 10348251875400,
+            "sdk_enter": 10348251875600,
+            "sdk_exit": 10348251875800,
+            "reply": 10348251876200,
+            "callback_enter": 10348251876300,
+            "callback_fact": 10348251876800,
+            "callback_seen": 10348251877100
+          },
+          "durations_ns": {
+            "command_to_sdk": 160400,
+            "sdk_call": 200,
+            "callback_to_strategy": 800,
+            "attempt_to_intent": 160200,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 4,
+          "command_seq": 5300,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10327365561000,
+            "attempt": 10327365561000,
+            "intent": 10327365728900,
+            "sdk_enter": 10327365729100,
+            "sdk_exit": 10327365729600,
+            "reply": 10327365730000,
+            "callback_enter": 10327365730200,
+            "callback_fact": 10327365730900,
+            "callback_seen": 10327365731100
+          },
+          "durations_ns": {
+            "command_to_sdk": 168100,
+            "sdk_call": 500,
+            "callback_to_strategy": 900,
+            "attempt_to_intent": 167900,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 10071,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329751061000,
+            "attempt": 10329751066200,
+            "intent": 10329751243100,
+            "sdk_enter": 10329751243200,
+            "sdk_exit": 10329751243400,
+            "reply": 10329751243800,
+            "callback_enter": 10329751243900,
+            "callback_fact": 10329751244500,
+            "callback_seen": 10329751244700
+          },
+          "durations_ns": {
+            "command_to_sdk": 177000,
+            "sdk_call": 200,
+            "callback_to_strategy": 800,
+            "attempt_to_intent": 176900,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 600,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 5200
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 2,
+          "command_seq": 1058,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10346673215200,
+            "attempt": 10346673215200,
+            "intent": 10346673401800,
+            "sdk_enter": 10346673401900,
+            "sdk_exit": 10346673401900,
+            "reply": 10346673403000,
+            "callback_enter": 10346673403100,
+            "callback_fact": 10346673403400,
+            "callback_seen": 10346673403600
+          },
+          "durations_ns": {
+            "command_to_sdk": 186700,
+            "sdk_call": 0,
+            "callback_to_strategy": 500,
+            "attempt_to_intent": 186600,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 300,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 1,
+          "command_seq": 9629,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10321939715400,
+            "attempt": 10321939715400,
+            "intent": 10321939902000,
+            "sdk_enter": 10321939902400,
+            "sdk_exit": 10321939902900,
+            "reply": 10321939903200,
+            "callback_enter": 10321939903500,
+            "callback_fact": 10321939904100,
+            "callback_seen": 10321939904400
+          },
+          "durations_ns": {
+            "command_to_sdk": 187000,
+            "sdk_call": 500,
+            "callback_to_strategy": 900,
+            "attempt_to_intent": 186600,
+            "intent_to_sdk": 400,
+            "callback_to_fact": 600,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 1758,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10325594561000,
+            "attempt": 10325594561000,
+            "intent": 10325594748800,
+            "sdk_enter": 10325594749000,
+            "sdk_exit": 10325594749200,
+            "reply": 10325594749500,
+            "callback_enter": 10325594749700,
+            "callback_fact": 10325594750300,
+            "callback_seen": 10325594750400
+          },
+          "durations_ns": {
+            "command_to_sdk": 188000,
+            "sdk_call": 200,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 187800,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 600,
+            "fact_to_strategy": 100,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 6163,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10327797061000,
+            "attempt": 10327797061000,
+            "intent": 10327797261200,
+            "sdk_enter": 10327797261600,
+            "sdk_exit": 10327797261900,
+            "reply": 10327797262200,
+            "callback_enter": 10327797262300,
+            "callback_fact": 10327797262800,
+            "callback_seen": 10327797263100
+          },
+          "durations_ns": {
+            "command_to_sdk": 200600,
+            "sdk_call": 300,
+            "callback_to_strategy": 800,
+            "attempt_to_intent": 200200,
+            "intent_to_sdk": 400,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 3,
+          "command_seq": 3223,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10347755715200,
+            "attempt": 10347755873700,
+            "intent": 10347756080100,
+            "sdk_enter": 10347756080200,
+            "sdk_exit": 10347756080300,
+            "reply": 10347756080500,
+            "callback_enter": 10347756080600,
+            "callback_fact": 10347756081000,
+            "callback_seen": 10347756081100
+          },
+          "durations_ns": {
+            "command_to_sdk": 206500,
+            "sdk_call": 100,
+            "callback_to_strategy": 500,
+            "attempt_to_intent": 206400,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 100,
+            "scheduling_lateness": 158500
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 2,
+          "command_seq": 8334,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10350311215200,
+            "attempt": 10350311215200,
+            "intent": 10350311423700,
+            "sdk_enter": 10350311424100,
+            "sdk_exit": 10350311424600,
+            "reply": 10350311425000,
+            "callback_enter": 10350311425300,
+            "callback_fact": 10350311426000,
+            "callback_seen": 10350311426300
+          },
+          "durations_ns": {
+            "command_to_sdk": 208900,
+            "sdk_call": 500,
+            "callback_to_strategy": 1000,
+            "attempt_to_intent": 208500,
+            "intent_to_sdk": 400,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 2,
+          "command_seq": 4330,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10348309215200,
+            "attempt": 10348309215200,
+            "intent": 10348309431000,
+            "sdk_enter": 10348309431100,
+            "sdk_exit": 10348309431100,
+            "reply": 10348309431400,
+            "callback_enter": 10348309431500,
+            "callback_fact": 10348309431900,
+            "callback_seen": 10348309432100
+          },
+          "durations_ns": {
+            "command_to_sdk": 215900,
+            "sdk_call": 0,
+            "callback_to_strategy": 600,
+            "attempt_to_intent": 215800,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 4714,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10327072561000,
+            "attempt": 10327072561000,
+            "intent": 10327072801500,
+            "sdk_enter": 10327072801600,
+            "sdk_exit": 10327072801700,
+            "reply": 10327072802100,
+            "callback_enter": 10327072802200,
+            "callback_fact": 10327072802700,
+            "callback_seen": 10327072802900
+          },
+          "durations_ns": {
+            "command_to_sdk": 240600,
+            "sdk_call": 100,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 240500,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 268,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10346278215200,
+            "attempt": 10346278215200,
+            "intent": 10346278466300,
+            "sdk_enter": 10346278466500,
+            "sdk_exit": 10346278466900,
+            "reply": 10346278467200,
+            "callback_enter": 10346278467400,
+            "callback_fact": 10346278467900,
+            "callback_seen": 10346278468100
+          },
+          "durations_ns": {
+            "command_to_sdk": 251300,
+            "sdk_call": 400,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 251100,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 4,
+          "command_seq": 5728,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10319989215400,
+            "attempt": 10319989215400,
+            "intent": 10319989501200,
+            "sdk_enter": 10319989501300,
+            "sdk_exit": 10319989501300,
+            "reply": 10319989501600,
+            "callback_enter": 10319989501800,
+            "callback_fact": 10319989502500,
+            "callback_seen": 10319989502600
+          },
+          "durations_ns": {
+            "command_to_sdk": 285900,
+            "sdk_call": 0,
+            "callback_to_strategy": 800,
+            "attempt_to_intent": 285800,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 100,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 5556,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10348922215200,
+            "attempt": 10348922215200,
+            "intent": 10348922554300,
+            "sdk_enter": 10348922554300,
+            "sdk_exit": 10348922554400,
+            "reply": 10348922558000,
+            "callback_enter": 10348922558100,
+            "callback_fact": 10348922558400,
+            "callback_seen": 10348922558600
+          },
+          "durations_ns": {
+            "command_to_sdk": 339100,
+            "sdk_call": 100,
+            "callback_to_strategy": 500,
+            "attempt_to_intent": 339100,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 300,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 1,
+          "command_seq": 8661,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10321455715400,
+            "attempt": 10321455715400,
+            "intent": 10321456122100,
+            "sdk_enter": 10321456122200,
+            "sdk_exit": 10321456122400,
+            "reply": 10321456122600,
+            "callback_enter": 10321456122700,
+            "callback_fact": 10321456123300,
+            "callback_seen": 10321456123500
+          },
+          "durations_ns": {
+            "command_to_sdk": 406800,
+            "sdk_call": 200,
+            "callback_to_strategy": 800,
+            "attempt_to_intent": 406700,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 600,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 4,
+          "command_seq": 8680,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329055561000,
+            "attempt": 10329055561000,
+            "intent": 10329056047900,
+            "sdk_enter": 10329056048000,
+            "sdk_exit": 10329056048000,
+            "reply": 10329056048500,
+            "callback_enter": 10329056048700,
+            "callback_fact": 10329056049200,
+            "callback_seen": 10329056049400
+          },
+          "durations_ns": {
+            "command_to_sdk": 487000,
+            "sdk_call": 0,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 486900,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        }
+      ]
+    },
+    "sdk_call": {
+      "metrics": {
+        "count": 30000,
+        "p50_us": 0.1,
+        "p99_us": 0.6,
+        "p999_us": 1.0,
+        "max_us": 21.3
+      },
+      "p999_rank_one_based": 29970,
+      "p999_sample": {
+        "run": "r2000-n1-trace1",
+        "producer": 3,
+        "command_seq": 9383,
+        "prior_unfinished_at_attempt": 0,
+        "timestamps_ns": {
+          "scheduled": 10321816715400,
+          "attempt": 10321816715400,
+          "intent": 10321816717000,
+          "sdk_enter": 10321816717600,
+          "sdk_exit": 10321816718600,
+          "reply": 10321816719100,
+          "callback_enter": 10321816719300,
+          "callback_fact": 10321816720200,
+          "callback_seen": 10321816720700
+        },
+        "durations_ns": {
+          "command_to_sdk": 2200,
+          "sdk_call": 1000,
+          "callback_to_strategy": 1400,
+          "attempt_to_intent": 1600,
+          "intent_to_sdk": 600,
+          "callback_to_fact": 900,
+          "fact_to_strategy": 500,
+          "scheduling_lateness": 0
+        }
+      },
+      "max_sample": {
+        "run": "r2000-n1-trace1",
+        "producer": 3,
+        "command_seq": 3687,
+        "prior_unfinished_at_attempt": 0,
+        "timestamps_ns": {
+          "scheduled": 10318968715400,
+          "attempt": 10318968715400,
+          "intent": 10318968715900,
+          "sdk_enter": 10318968715900,
+          "sdk_exit": 10318968737200,
+          "reply": 10318968737500,
+          "callback_enter": 10318968737600,
+          "callback_fact": 10318968738000,
+          "callback_seen": 10318968738200
+        },
+        "durations_ns": {
+          "command_to_sdk": 500,
+          "sdk_call": 21300,
+          "callback_to_strategy": 600,
+          "attempt_to_intent": 500,
+          "intent_to_sdk": 0,
+          "callback_to_fact": 400,
+          "fact_to_strategy": 200,
+          "scheduling_lateness": 0
+        }
+      },
+      "tail_at_or_above_p999_count": 31,
+      "strictly_above_p999_count": 25,
+      "over_10us_count": 1,
+      "over_100us_count": 0,
+      "over_1ms_count": 0,
+      "dominant_segment_counts": {},
+      "tail_segment_share": {},
+      "tail_prior_unfinished_count": 0,
+      "tail_samples": [
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 3,
+          "command_seq": 9383,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10321816715400,
+            "attempt": 10321816715400,
+            "intent": 10321816717000,
+            "sdk_enter": 10321816717600,
+            "sdk_exit": 10321816718600,
+            "reply": 10321816719100,
+            "callback_enter": 10321816719300,
+            "callback_fact": 10321816720200,
+            "callback_seen": 10321816720700
+          },
+          "durations_ns": {
+            "command_to_sdk": 2200,
+            "sdk_call": 1000,
+            "callback_to_strategy": 1400,
+            "attempt_to_intent": 1600,
+            "intent_to_sdk": 600,
+            "callback_to_fact": 900,
+            "fact_to_strategy": 500,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 4,
+          "command_seq": 6520,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10327975561000,
+            "attempt": 10327975561000,
+            "intent": 10327975563500,
+            "sdk_enter": 10327975564100,
+            "sdk_exit": 10327975565100,
+            "reply": 10327975566300,
+            "callback_enter": 10327975566500,
+            "callback_fact": 10327975568700,
+            "callback_seen": 10327975569100
+          },
+          "durations_ns": {
+            "command_to_sdk": 3100,
+            "sdk_call": 1000,
+            "callback_to_strategy": 2600,
+            "attempt_to_intent": 2500,
+            "intent_to_sdk": 600,
+            "callback_to_fact": 2200,
+            "fact_to_strategy": 400,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 1,
+          "command_seq": 7493,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10328462061000,
+            "attempt": 10328462061000,
+            "intent": 10328462062100,
+            "sdk_enter": 10328462062600,
+            "sdk_exit": 10328462063600,
+            "reply": 10328462063900,
+            "callback_enter": 10328462064000,
+            "callback_fact": 10328462064600,
+            "callback_seen": 10328462065100
+          },
+          "durations_ns": {
+            "command_to_sdk": 1600,
+            "sdk_call": 1000,
+            "callback_to_strategy": 1100,
+            "attempt_to_intent": 1100,
+            "intent_to_sdk": 500,
+            "callback_to_fact": 600,
+            "fact_to_strategy": 500,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 7546,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10328488561000,
+            "attempt": 10328488563600,
+            "intent": 10328488570700,
+            "sdk_enter": 10328488571100,
+            "sdk_exit": 10328488572100,
+            "reply": 10328488572800,
+            "callback_enter": 10328488573000,
+            "callback_fact": 10328488574200,
+            "callback_seen": 10328488574500
+          },
+          "durations_ns": {
+            "command_to_sdk": 7500,
+            "sdk_call": 1000,
+            "callback_to_strategy": 1500,
+            "attempt_to_intent": 7100,
+            "intent_to_sdk": 400,
+            "callback_to_fact": 1200,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 2600
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 10214,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329822561000,
+            "attempt": 10329822561000,
+            "intent": 10329822562200,
+            "sdk_enter": 10329822562400,
+            "sdk_exit": 10329822563400,
+            "reply": 10329822564200,
+            "callback_enter": 10329822564300,
+            "callback_fact": 10329822565000,
+            "callback_seen": 10329822565700
+          },
+          "durations_ns": {
+            "command_to_sdk": 1400,
+            "sdk_call": 1000,
+            "callback_to_strategy": 1400,
+            "attempt_to_intent": 1200,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 700,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 1,
+          "command_seq": 1069,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10346678715200,
+            "attempt": 10346678715200,
+            "intent": 10346678716200,
+            "sdk_enter": 10346678716200,
+            "sdk_exit": 10346678717200,
+            "reply": 10346678717600,
+            "callback_enter": 10346678717900,
+            "callback_fact": 10346678718300,
+            "callback_seen": 10346678721600
+          },
+          "durations_ns": {
+            "command_to_sdk": 1000,
+            "sdk_call": 1000,
+            "callback_to_strategy": 3700,
+            "attempt_to_intent": 1000,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 3300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 1,
+          "command_seq": 257,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10317253715400,
+            "attempt": 10317253715400,
+            "intent": 10317253716600,
+            "sdk_enter": 10317253720000,
+            "sdk_exit": 10317253721100,
+            "reply": 10317253721500,
+            "callback_enter": 10317253721700,
+            "callback_fact": 10317253722400,
+            "callback_seen": 10317253723600
+          },
+          "durations_ns": {
+            "command_to_sdk": 4600,
+            "sdk_call": 1100,
+            "callback_to_strategy": 1900,
+            "attempt_to_intent": 1200,
+            "intent_to_sdk": 3400,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 1200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 1,
+          "command_seq": 3241,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10326336061000,
+            "attempt": 10326336061000,
+            "intent": 10326336085800,
+            "sdk_enter": 10326336086300,
+            "sdk_exit": 10326336087400,
+            "reply": 10326336088000,
+            "callback_enter": 10326336088200,
+            "callback_fact": 10326336089500,
+            "callback_seen": 10326336089900
+          },
+          "durations_ns": {
+            "command_to_sdk": 25300,
+            "sdk_call": 1100,
+            "callback_to_strategy": 1700,
+            "attempt_to_intent": 24800,
+            "intent_to_sdk": 500,
+            "callback_to_fact": 1300,
+            "fact_to_strategy": 400,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 2,
+          "command_seq": 7074,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10349681215200,
+            "attempt": 10349681215200,
+            "intent": 10349681216400,
+            "sdk_enter": 10349681216600,
+            "sdk_exit": 10349681217700,
+            "reply": 10349681218100,
+            "callback_enter": 10349681218300,
+            "callback_fact": 10349681219300,
+            "callback_seen": 10349681219400
+          },
+          "durations_ns": {
+            "command_to_sdk": 1400,
+            "sdk_call": 1100,
+            "callback_to_strategy": 1100,
+            "attempt_to_intent": 1200,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 1000,
+            "fact_to_strategy": 100,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 7380,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10349834215200,
+            "attempt": 10349834215200,
+            "intent": 10349834215900,
+            "sdk_enter": 10349834216100,
+            "sdk_exit": 10349834217200,
+            "reply": 10349834217500,
+            "callback_enter": 10349834217800,
+            "callback_fact": 10349834230100,
+            "callback_seen": 10349834230400
+          },
+          "durations_ns": {
+            "command_to_sdk": 900,
+            "sdk_call": 1100,
+            "callback_to_strategy": 12600,
+            "attempt_to_intent": 700,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 12300,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 7692,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10349990215200,
+            "attempt": 10349990215200,
+            "intent": 10349990215700,
+            "sdk_enter": 10349990215800,
+            "sdk_exit": 10349990216900,
+            "reply": 10349990217300,
+            "callback_enter": 10349990217600,
+            "callback_fact": 10349990218000,
+            "callback_seen": 10349990218200
+          },
+          "durations_ns": {
+            "command_to_sdk": 600,
+            "sdk_call": 1100,
+            "callback_to_strategy": 600,
+            "attempt_to_intent": 500,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 3,
+          "command_seq": 8023,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10350155715200,
+            "attempt": 10350155725000,
+            "intent": 10350155726400,
+            "sdk_enter": 10350155727100,
+            "sdk_exit": 10350155728200,
+            "reply": 10350155728500,
+            "callback_enter": 10350155728700,
+            "callback_fact": 10350155729400,
+            "callback_seen": 10350155730000
+          },
+          "durations_ns": {
+            "command_to_sdk": 2100,
+            "sdk_call": 1100,
+            "callback_to_strategy": 1300,
+            "attempt_to_intent": 1400,
+            "intent_to_sdk": 700,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 600,
+            "scheduling_lateness": 9800
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 1,
+          "command_seq": 7953,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10321101715400,
+            "attempt": 10321101715400,
+            "intent": 10321101716800,
+            "sdk_enter": 10321101717100,
+            "sdk_exit": 10321101718300,
+            "reply": 10321101718800,
+            "callback_enter": 10321101718900,
+            "callback_fact": 10321101719700,
+            "callback_seen": 10321101720300
+          },
+          "durations_ns": {
+            "command_to_sdk": 1700,
+            "sdk_call": 1200,
+            "callback_to_strategy": 1400,
+            "attempt_to_intent": 1400,
+            "intent_to_sdk": 300,
+            "callback_to_fact": 800,
+            "fact_to_strategy": 600,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 2308,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10347298215200,
+            "attempt": 10347298215200,
+            "intent": 10347298222400,
+            "sdk_enter": 10347298226900,
+            "sdk_exit": 10347298228100,
+            "reply": 10347298230900,
+            "callback_enter": 10347298231000,
+            "callback_fact": 10347298234300,
+            "callback_seen": 10347298234500
+          },
+          "durations_ns": {
+            "command_to_sdk": 11700,
+            "sdk_call": 1200,
+            "callback_to_strategy": 3500,
+            "attempt_to_intent": 7200,
+            "intent_to_sdk": 4500,
+            "callback_to_fact": 3300,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 2,
+          "command_seq": 9878,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10322064215400,
+            "attempt": 10322064215400,
+            "intent": 10322064258800,
+            "sdk_enter": 10322064259300,
+            "sdk_exit": 10322064260600,
+            "reply": 10322064261800,
+            "callback_enter": 10322064262200,
+            "callback_fact": 10322064263500,
+            "callback_seen": 10322064264100
+          },
+          "durations_ns": {
+            "command_to_sdk": 43900,
+            "sdk_call": 1300,
+            "callback_to_strategy": 1900,
+            "attempt_to_intent": 43400,
+            "intent_to_sdk": 500,
+            "callback_to_fact": 1300,
+            "fact_to_strategy": 600,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 2400,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10347344215200,
+            "attempt": 10347344215200,
+            "intent": 10347344228200,
+            "sdk_enter": 10347344228900,
+            "sdk_exit": 10347344230200,
+            "reply": 10347344231600,
+            "callback_enter": 10347344232000,
+            "callback_fact": 10347344234200,
+            "callback_seen": 10347344234900
+          },
+          "durations_ns": {
+            "command_to_sdk": 13700,
+            "sdk_call": 1300,
+            "callback_to_strategy": 2900,
+            "attempt_to_intent": 13000,
+            "intent_to_sdk": 700,
+            "callback_to_fact": 2200,
+            "fact_to_strategy": 700,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 1575,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10325503061000,
+            "attempt": 10325503061000,
+            "intent": 10325503064600,
+            "sdk_enter": 10325503064900,
+            "sdk_exit": 10325503066300,
+            "reply": 10325503066900,
+            "callback_enter": 10325503067000,
+            "callback_fact": 10325503067500,
+            "callback_seen": 10325503067900
+          },
+          "durations_ns": {
+            "command_to_sdk": 3900,
+            "sdk_call": 1400,
+            "callback_to_strategy": 900,
+            "attempt_to_intent": 3600,
+            "intent_to_sdk": 300,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 400,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 3395,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10326413061000,
+            "attempt": 10326413061000,
+            "intent": 10326413063100,
+            "sdk_enter": 10326413063200,
+            "sdk_exit": 10326413064600,
+            "reply": 10326413065100,
+            "callback_enter": 10326413065300,
+            "callback_fact": 10326413065800,
+            "callback_seen": 10326413066000
+          },
+          "durations_ns": {
+            "command_to_sdk": 2200,
+            "sdk_call": 1400,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 2100,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 2,
+          "command_seq": 6558,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10349423215200,
+            "attempt": 10349423215600,
+            "intent": 10349423217100,
+            "sdk_enter": 10349423217100,
+            "sdk_exit": 10349423218600,
+            "reply": 10349423220100,
+            "callback_enter": 10349423220300,
+            "callback_fact": 10349423221100,
+            "callback_seen": 10349423222100
+          },
+          "durations_ns": {
+            "command_to_sdk": 1500,
+            "sdk_call": 1500,
+            "callback_to_strategy": 1800,
+            "attempt_to_intent": 1500,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 800,
+            "fact_to_strategy": 1000,
+            "scheduling_lateness": 400
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 3826,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10326628561000,
+            "attempt": 10326628561000,
+            "intent": 10326628561900,
+            "sdk_enter": 10326628562000,
+            "sdk_exit": 10326628563700,
+            "reply": 10326628564300,
+            "callback_enter": 10326628564500,
+            "callback_fact": 10326628565000,
+            "callback_seen": 10326628565200
+          },
+          "durations_ns": {
+            "command_to_sdk": 1000,
+            "sdk_call": 1700,
+            "callback_to_strategy": 700,
+            "attempt_to_intent": 900,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 500,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 10011,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329721061000,
+            "attempt": 10329721063600,
+            "intent": 10329721066600,
+            "sdk_enter": 10329721067400,
+            "sdk_exit": 10329721069300,
+            "reply": 10329721070600,
+            "callback_enter": 10329721071000,
+            "callback_fact": 10329721073200,
+            "callback_seen": 10329721073700
+          },
+          "durations_ns": {
+            "command_to_sdk": 3800,
+            "sdk_call": 1900,
+            "callback_to_strategy": 2700,
+            "attempt_to_intent": 3000,
+            "intent_to_sdk": 800,
+            "callback_to_fact": 2200,
+            "fact_to_strategy": 500,
+            "scheduling_lateness": 2600
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 2,
+          "command_seq": 10186,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10322218215400,
+            "attempt": 10322218215400,
+            "intent": 10322218233400,
+            "sdk_enter": 10322218234500,
+            "sdk_exit": 10322218236600,
+            "reply": 10322218238400,
+            "callback_enter": 10322218238500,
+            "callback_fact": 10322218239300,
+            "callback_seen": 10322218239500
+          },
+          "durations_ns": {
+            "command_to_sdk": 19100,
+            "sdk_call": 2100,
+            "callback_to_strategy": 1000,
+            "attempt_to_intent": 18000,
+            "intent_to_sdk": 1100,
+            "callback_to_fact": 800,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 4,
+          "command_seq": 8752,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329091561000,
+            "attempt": 10329091561000,
+            "intent": 10329091564800,
+            "sdk_enter": 10329091566100,
+            "sdk_exit": 10329091568200,
+            "reply": 10329091570500,
+            "callback_enter": 10329091570900,
+            "callback_fact": 10329091591400,
+            "callback_seen": 10329091592700
+          },
+          "durations_ns": {
+            "command_to_sdk": 5100,
+            "sdk_call": 2100,
+            "callback_to_strategy": 21800,
+            "attempt_to_intent": 3800,
+            "intent_to_sdk": 1300,
+            "callback_to_fact": 20500,
+            "fact_to_strategy": 1300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 7812,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10350050215200,
+            "attempt": 10350050215200,
+            "intent": 10350050229000,
+            "sdk_enter": 10350050230400,
+            "sdk_exit": 10350050232700,
+            "reply": 10350050234900,
+            "callback_enter": 10350050235300,
+            "callback_fact": 10350050237800,
+            "callback_seen": 10350050238700
+          },
+          "durations_ns": {
+            "command_to_sdk": 15200,
+            "sdk_call": 2300,
+            "callback_to_strategy": 3400,
+            "attempt_to_intent": 13800,
+            "intent_to_sdk": 1400,
+            "callback_to_fact": 2500,
+            "fact_to_strategy": 900,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 1,
+          "command_seq": 9901,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329666061000,
+            "attempt": 10329666061000,
+            "intent": 10329666061600,
+            "sdk_enter": 10329666061600,
+            "sdk_exit": 10329666065000,
+            "reply": 10329666065300,
+            "callback_enter": 10329666065400,
+            "callback_fact": 10329666065800,
+            "callback_seen": 10329666065900
+          },
+          "durations_ns": {
+            "command_to_sdk": 600,
+            "sdk_call": 3400,
+            "callback_to_strategy": 500,
+            "attempt_to_intent": 600,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 100,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 1,
+          "command_seq": 2865,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10347576715200,
+            "attempt": 10347576715200,
+            "intent": 10347576716000,
+            "sdk_enter": 10347576716100,
+            "sdk_exit": 10347576720300,
+            "reply": 10347576736800,
+            "callback_enter": 10347576737000,
+            "callback_fact": 10347576737400,
+            "callback_seen": 10347576737500
+          },
+          "durations_ns": {
+            "command_to_sdk": 900,
+            "sdk_call": 4200,
+            "callback_to_strategy": 500,
+            "attempt_to_intent": 800,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 100,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 6103,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10327767061000,
+            "attempt": 10327767061000,
+            "intent": 10327767064300,
+            "sdk_enter": 10327767064600,
+            "sdk_exit": 10327767069000,
+            "reply": 10327767070500,
+            "callback_enter": 10327767070600,
+            "callback_fact": 10327767071900,
+            "callback_seen": 10327767076200
+          },
+          "durations_ns": {
+            "command_to_sdk": 3600,
+            "sdk_call": 4400,
+            "callback_to_strategy": 5600,
+            "attempt_to_intent": 3300,
+            "intent_to_sdk": 300,
+            "callback_to_fact": 1300,
+            "fact_to_strategy": 4300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 7424,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10349856215200,
+            "attempt": 10349856215200,
+            "intent": 10349856216000,
+            "sdk_enter": 10349856216200,
+            "sdk_exit": 10349856220800,
+            "reply": 10349856221300,
+            "callback_enter": 10349856221400,
+            "callback_fact": 10349856221800,
+            "callback_seen": 10349856222200
+          },
+          "durations_ns": {
+            "command_to_sdk": 1000,
+            "sdk_call": 4600,
+            "callback_to_strategy": 800,
+            "attempt_to_intent": 800,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 400,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 1,
+          "command_seq": 9093,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10350690715200,
+            "attempt": 10350690715200,
+            "intent": 10350690715800,
+            "sdk_enter": 10350690715800,
+            "sdk_exit": 10350690720600,
+            "reply": 10350690720900,
+            "callback_enter": 10350690721000,
+            "callback_fact": 10350690721300,
+            "callback_seen": 10350690721500
+          },
+          "durations_ns": {
+            "command_to_sdk": 600,
+            "sdk_call": 4800,
+            "callback_to_strategy": 500,
+            "attempt_to_intent": 600,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 300,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 9895,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329663061000,
+            "attempt": 10329663061000,
+            "intent": 10329663061600,
+            "sdk_enter": 10329663061800,
+            "sdk_exit": 10329663069000,
+            "reply": 10329663069400,
+            "callback_enter": 10329663069500,
+            "callback_fact": 10329663069800,
+            "callback_seen": 10329663070000
+          },
+          "durations_ns": {
+            "command_to_sdk": 800,
+            "sdk_call": 7200,
+            "callback_to_strategy": 500,
+            "attempt_to_intent": 600,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 300,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 3,
+          "command_seq": 3687,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10318968715400,
+            "attempt": 10318968715400,
+            "intent": 10318968715900,
+            "sdk_enter": 10318968715900,
+            "sdk_exit": 10318968737200,
+            "reply": 10318968737500,
+            "callback_enter": 10318968737600,
+            "callback_fact": 10318968738000,
+            "callback_seen": 10318968738200
+          },
+          "durations_ns": {
+            "command_to_sdk": 500,
+            "sdk_call": 21300,
+            "callback_to_strategy": 600,
+            "attempt_to_intent": 500,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        }
+      ]
+    },
+    "callback_to_strategy": {
+      "metrics": {
+        "count": 30000,
+        "p50_us": 0.6,
+        "p99_us": 2.6,
+        "p999_us": 8.2,
+        "max_us": 190.4
+      },
+      "p999_rank_one_based": 29970,
+      "p999_sample": {
+        "run": "r2000-n1-trace1",
+        "producer": 3,
+        "command_seq": 1651,
+        "prior_unfinished_at_attempt": 0,
+        "timestamps_ns": {
+          "scheduled": 10317950715400,
+          "attempt": 10317950715400,
+          "intent": 10317950715800,
+          "sdk_enter": 10317950716000,
+          "sdk_exit": 10317950716100,
+          "reply": 10317950716400,
+          "callback_enter": 10317950716500,
+          "callback_fact": 10317950724400,
+          "callback_seen": 10317950724700
+        },
+        "durations_ns": {
+          "command_to_sdk": 600,
+          "sdk_call": 100,
+          "callback_to_strategy": 8200,
+          "attempt_to_intent": 400,
+          "intent_to_sdk": 200,
+          "callback_to_fact": 7900,
+          "fact_to_strategy": 300,
+          "scheduling_lateness": 0
+        }
+      },
+      "max_sample": {
+        "run": "r2000-n3-trace1",
+        "producer": 2,
+        "command_seq": 822,
+        "prior_unfinished_at_attempt": 0,
+        "timestamps_ns": {
+          "scheduled": 10346555215200,
+          "attempt": 10346555215200,
+          "intent": 10346555215900,
+          "sdk_enter": 10346555216000,
+          "sdk_exit": 10346555216100,
+          "reply": 10346555216400,
+          "callback_enter": 10346555216700,
+          "callback_fact": 10346555336400,
+          "callback_seen": 10346555407100
+        },
+        "durations_ns": {
+          "command_to_sdk": 800,
+          "sdk_call": 100,
+          "callback_to_strategy": 190400,
+          "attempt_to_intent": 700,
+          "intent_to_sdk": 100,
+          "callback_to_fact": 119700,
+          "fact_to_strategy": 70700,
+          "scheduling_lateness": 0
+        }
+      },
+      "tail_at_or_above_p999_count": 31,
+      "strictly_above_p999_count": 30,
+      "over_10us_count": 23,
+      "over_100us_count": 3,
+      "over_1ms_count": 0,
+      "dominant_segment_counts": {
+        "callback_to_fact": 20,
+        "fact_to_strategy": 11
+      },
+      "tail_segment_share": {
+        "callback_to_fact": 0.5763685514755575,
+        "fact_to_strategy": 0.42363144852444246
+      },
+      "tail_prior_unfinished_count": 0,
+      "tail_samples": [
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 3,
+          "command_seq": 1651,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10317950715400,
+            "attempt": 10317950715400,
+            "intent": 10317950715800,
+            "sdk_enter": 10317950716000,
+            "sdk_exit": 10317950716100,
+            "reply": 10317950716400,
+            "callback_enter": 10317950716500,
+            "callback_fact": 10317950724400,
+            "callback_seen": 10317950724700
+          },
+          "durations_ns": {
+            "command_to_sdk": 600,
+            "sdk_call": 100,
+            "callback_to_strategy": 8200,
+            "attempt_to_intent": 400,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 7900,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 1,
+          "command_seq": 2081,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10318165715400,
+            "attempt": 10318165715400,
+            "intent": 10318165715900,
+            "sdk_enter": 10318165715900,
+            "sdk_exit": 10318165715900,
+            "reply": 10318165716300,
+            "callback_enter": 10318165716500,
+            "callback_fact": 10318165716800,
+            "callback_seen": 10318165725100
+          },
+          "durations_ns": {
+            "command_to_sdk": 500,
+            "sdk_call": 0,
+            "callback_to_strategy": 8600,
+            "attempt_to_intent": 500,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 300,
+            "fact_to_strategy": 8300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 4,
+          "command_seq": 7392,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10328411561000,
+            "attempt": 10328411561000,
+            "intent": 10328411561500,
+            "sdk_enter": 10328411561500,
+            "sdk_exit": 10328411561600,
+            "reply": 10328411688100,
+            "callback_enter": 10328411688300,
+            "callback_fact": 10328411696900,
+            "callback_seen": 10328411697200
+          },
+          "durations_ns": {
+            "command_to_sdk": 500,
+            "sdk_call": 100,
+            "callback_to_strategy": 8900,
+            "attempt_to_intent": 500,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 8600,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 4,
+          "command_seq": 1032,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10317641215400,
+            "attempt": 10317641215400,
+            "intent": 10317641218500,
+            "sdk_enter": 10317641218900,
+            "sdk_exit": 10317641219200,
+            "reply": 10317641219600,
+            "callback_enter": 10317641219800,
+            "callback_fact": 10317641220500,
+            "callback_seen": 10317641228800
+          },
+          "durations_ns": {
+            "command_to_sdk": 3500,
+            "sdk_call": 300,
+            "callback_to_strategy": 9000,
+            "attempt_to_intent": 3100,
+            "intent_to_sdk": 400,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 8300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 1,
+          "command_seq": 6769,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10328100061000,
+            "attempt": 10328100061000,
+            "intent": 10328100061600,
+            "sdk_enter": 10328100061800,
+            "sdk_exit": 10328100062000,
+            "reply": 10328100062400,
+            "callback_enter": 10328100062500,
+            "callback_fact": 10328100070300,
+            "callback_seen": 10328100072000
+          },
+          "durations_ns": {
+            "command_to_sdk": 800,
+            "sdk_call": 200,
+            "callback_to_strategy": 9500,
+            "attempt_to_intent": 600,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 7800,
+            "fact_to_strategy": 1700,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 1115,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10325273061000,
+            "attempt": 10325273061000,
+            "intent": 10325273061700,
+            "sdk_enter": 10325273061800,
+            "sdk_exit": 10325273061800,
+            "reply": 10325273063000,
+            "callback_enter": 10325273063200,
+            "callback_fact": 10325273072600,
+            "callback_seen": 10325273072800
+          },
+          "durations_ns": {
+            "command_to_sdk": 800,
+            "sdk_call": 0,
+            "callback_to_strategy": 9600,
+            "attempt_to_intent": 700,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 9400,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 646,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10325038561000,
+            "attempt": 10325038561000,
+            "intent": 10325038561500,
+            "sdk_enter": 10325038561500,
+            "sdk_exit": 10325038561700,
+            "reply": 10325038561900,
+            "callback_enter": 10325038562000,
+            "callback_fact": 10325038562400,
+            "callback_seen": 10325038571700
+          },
+          "durations_ns": {
+            "command_to_sdk": 500,
+            "sdk_call": 200,
+            "callback_to_strategy": 9700,
+            "attempt_to_intent": 500,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 9300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 3,
+          "command_seq": 4743,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10348515715200,
+            "attempt": 10348515717300,
+            "intent": 10348515718100,
+            "sdk_enter": 10348515718200,
+            "sdk_exit": 10348515718400,
+            "reply": 10348515718800,
+            "callback_enter": 10348515719100,
+            "callback_fact": 10348515728300,
+            "callback_seen": 10348515728800
+          },
+          "durations_ns": {
+            "command_to_sdk": 900,
+            "sdk_call": 200,
+            "callback_to_strategy": 9700,
+            "attempt_to_intent": 800,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 9200,
+            "fact_to_strategy": 500,
+            "scheduling_lateness": 2100
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 1,
+          "command_seq": 841,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10325136061000,
+            "attempt": 10325136061000,
+            "intent": 10325136061600,
+            "sdk_enter": 10325136061700,
+            "sdk_exit": 10325136061800,
+            "reply": 10325136062200,
+            "callback_enter": 10325136062300,
+            "callback_fact": 10325136062700,
+            "callback_seen": 10325136072600
+          },
+          "durations_ns": {
+            "command_to_sdk": 700,
+            "sdk_call": 100,
+            "callback_to_strategy": 10300,
+            "attempt_to_intent": 600,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 9900,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 1,
+          "command_seq": 6501,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10327966061000,
+            "attempt": 10327966061000,
+            "intent": 10327966061700,
+            "sdk_enter": 10327966061700,
+            "sdk_exit": 10327966061700,
+            "reply": 10327966062200,
+            "callback_enter": 10327966062300,
+            "callback_fact": 10327966072400,
+            "callback_seen": 10327966072600
+          },
+          "durations_ns": {
+            "command_to_sdk": 700,
+            "sdk_call": 0,
+            "callback_to_strategy": 10300,
+            "attempt_to_intent": 700,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 10100,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 4,
+          "command_seq": 652,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10317451215400,
+            "attempt": 10317451215400,
+            "intent": 10317451216100,
+            "sdk_enter": 10317451216200,
+            "sdk_exit": 10317451216200,
+            "reply": 10317451216600,
+            "callback_enter": 10317451216700,
+            "callback_fact": 10317451226900,
+            "callback_seen": 10317451227200
+          },
+          "durations_ns": {
+            "command_to_sdk": 800,
+            "sdk_call": 0,
+            "callback_to_strategy": 10500,
+            "attempt_to_intent": 700,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 10200,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 3,
+          "command_seq": 8551,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10321400715400,
+            "attempt": 10321400715400,
+            "intent": 10321400716200,
+            "sdk_enter": 10321400716300,
+            "sdk_exit": 10321400716400,
+            "reply": 10321400717700,
+            "callback_enter": 10321400718300,
+            "callback_fact": 10321400726500,
+            "callback_seen": 10321400728900
+          },
+          "durations_ns": {
+            "command_to_sdk": 900,
+            "sdk_call": 100,
+            "callback_to_strategy": 10600,
+            "attempt_to_intent": 800,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 8200,
+            "fact_to_strategy": 2400,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 310,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10324870561000,
+            "attempt": 10324870561000,
+            "intent": 10324870564000,
+            "sdk_enter": 10324870566800,
+            "sdk_exit": 10324870567300,
+            "reply": 10324870569800,
+            "callback_enter": 10324870570100,
+            "callback_fact": 10324870574600,
+            "callback_seen": 10324870581300
+          },
+          "durations_ns": {
+            "command_to_sdk": 5800,
+            "sdk_call": 500,
+            "callback_to_strategy": 11200,
+            "attempt_to_intent": 3000,
+            "intent_to_sdk": 2800,
+            "callback_to_fact": 4500,
+            "fact_to_strategy": 6700,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 1,
+          "command_seq": 2393,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10347340715200,
+            "attempt": 10347340715200,
+            "intent": 10347340716000,
+            "sdk_enter": 10347340716100,
+            "sdk_exit": 10347340716100,
+            "reply": 10347340716500,
+            "callback_enter": 10347340716600,
+            "callback_fact": 10347340716900,
+            "callback_seen": 10347340728200
+          },
+          "durations_ns": {
+            "command_to_sdk": 900,
+            "sdk_call": 0,
+            "callback_to_strategy": 11600,
+            "attempt_to_intent": 800,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 300,
+            "fact_to_strategy": 11300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 3,
+          "command_seq": 3391,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10347839715200,
+            "attempt": 10347839715200,
+            "intent": 10347839716100,
+            "sdk_enter": 10347839716200,
+            "sdk_exit": 10347839716400,
+            "reply": 10347839716700,
+            "callback_enter": 10347839716900,
+            "callback_fact": 10347839717500,
+            "callback_seen": 10347839728900
+          },
+          "durations_ns": {
+            "command_to_sdk": 1000,
+            "sdk_call": 200,
+            "callback_to_strategy": 12000,
+            "attempt_to_intent": 900,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 600,
+            "fact_to_strategy": 11400,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 4,
+          "command_seq": 7380,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10349834215200,
+            "attempt": 10349834215200,
+            "intent": 10349834215900,
+            "sdk_enter": 10349834216100,
+            "sdk_exit": 10349834217200,
+            "reply": 10349834217500,
+            "callback_enter": 10349834217800,
+            "callback_fact": 10349834230100,
+            "callback_seen": 10349834230400
+          },
+          "durations_ns": {
+            "command_to_sdk": 900,
+            "sdk_call": 1100,
+            "callback_to_strategy": 12600,
+            "attempt_to_intent": 700,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 12300,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 2919,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10326175061000,
+            "attempt": 10326175061000,
+            "intent": 10326175061700,
+            "sdk_enter": 10326175061700,
+            "sdk_exit": 10326175061800,
+            "reply": 10326175062200,
+            "callback_enter": 10326175062200,
+            "callback_fact": 10326175075300,
+            "callback_seen": 10326175075500
+          },
+          "durations_ns": {
+            "command_to_sdk": 700,
+            "sdk_call": 100,
+            "callback_to_strategy": 13300,
+            "attempt_to_intent": 700,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 13100,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 1,
+          "command_seq": 10049,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329740061000,
+            "attempt": 10329740061000,
+            "intent": 10329740061600,
+            "sdk_enter": 10329740061700,
+            "sdk_exit": 10329740061800,
+            "reply": 10329740062100,
+            "callback_enter": 10329740062500,
+            "callback_fact": 10329740076000,
+            "callback_seen": 10329740076200
+          },
+          "durations_ns": {
+            "command_to_sdk": 700,
+            "sdk_call": 100,
+            "callback_to_strategy": 13700,
+            "attempt_to_intent": 600,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 13500,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 3,
+          "command_seq": 3203,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10318726715400,
+            "attempt": 10318726726400,
+            "intent": 10318726726900,
+            "sdk_enter": 10318726727000,
+            "sdk_exit": 10318726727200,
+            "reply": 10318726727600,
+            "callback_enter": 10318726727700,
+            "callback_fact": 10318726743000,
+            "callback_seen": 10318726743300
+          },
+          "durations_ns": {
+            "command_to_sdk": 600,
+            "sdk_call": 200,
+            "callback_to_strategy": 15600,
+            "attempt_to_intent": 500,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 15300,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 11000
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 1,
+          "command_seq": 3201,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10318725715400,
+            "attempt": 10318725715400,
+            "intent": 10318725725900,
+            "sdk_enter": 10318725728300,
+            "sdk_exit": 10318725728400,
+            "reply": 10318725728700,
+            "callback_enter": 10318725728800,
+            "callback_fact": 10318725744400,
+            "callback_seen": 10318725744600
+          },
+          "durations_ns": {
+            "command_to_sdk": 12900,
+            "sdk_call": 100,
+            "callback_to_strategy": 15800,
+            "attempt_to_intent": 10500,
+            "intent_to_sdk": 2400,
+            "callback_to_fact": 15600,
+            "fact_to_strategy": 200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 1,
+          "command_seq": 6985,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10328208061000,
+            "attempt": 10328208061000,
+            "intent": 10328208061500,
+            "sdk_enter": 10328208061700,
+            "sdk_exit": 10328208061800,
+            "reply": 10328208062100,
+            "callback_enter": 10328208062200,
+            "callback_fact": 10328208077900,
+            "callback_seen": 10328208078200
+          },
+          "durations_ns": {
+            "command_to_sdk": 700,
+            "sdk_call": 100,
+            "callback_to_strategy": 16000,
+            "attempt_to_intent": 500,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 15700,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 4,
+          "command_seq": 1200,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10317725215400,
+            "attempt": 10317725215400,
+            "intent": 10317725216100,
+            "sdk_enter": 10317725216100,
+            "sdk_exit": 10317725216200,
+            "reply": 10317725216700,
+            "callback_enter": 10317725217000,
+            "callback_fact": 10317725232300,
+            "callback_seen": 10317725233500
+          },
+          "durations_ns": {
+            "command_to_sdk": 700,
+            "sdk_call": 100,
+            "callback_to_strategy": 16500,
+            "attempt_to_intent": 700,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 15300,
+            "fact_to_strategy": 1200,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 5615,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10327523061000,
+            "attempt": 10327523061000,
+            "intent": 10327523061900,
+            "sdk_enter": 10327523062100,
+            "sdk_exit": 10327523062400,
+            "reply": 10327523062800,
+            "callback_enter": 10327523062900,
+            "callback_fact": 10327523063600,
+            "callback_seen": 10327523084600
+          },
+          "durations_ns": {
+            "command_to_sdk": 1100,
+            "sdk_call": 300,
+            "callback_to_strategy": 21700,
+            "attempt_to_intent": 900,
+            "intent_to_sdk": 200,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 21000,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 4,
+          "command_seq": 8752,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329091561000,
+            "attempt": 10329091561000,
+            "intent": 10329091564800,
+            "sdk_enter": 10329091566100,
+            "sdk_exit": 10329091568200,
+            "reply": 10329091570500,
+            "callback_enter": 10329091570900,
+            "callback_fact": 10329091591400,
+            "callback_seen": 10329091592700
+          },
+          "durations_ns": {
+            "command_to_sdk": 5100,
+            "sdk_call": 2100,
+            "callback_to_strategy": 21800,
+            "attempt_to_intent": 3800,
+            "intent_to_sdk": 1300,
+            "callback_to_fact": 20500,
+            "fact_to_strategy": 1300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 3,
+          "command_seq": 5467,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10319858715400,
+            "attempt": 10319858715400,
+            "intent": 10319858723500,
+            "sdk_enter": 10319858723600,
+            "sdk_exit": 10319858723800,
+            "reply": 10319858724200,
+            "callback_enter": 10319858724400,
+            "callback_fact": 10319858725100,
+            "callback_seen": 10319858747500
+          },
+          "durations_ns": {
+            "command_to_sdk": 8200,
+            "sdk_call": 200,
+            "callback_to_strategy": 23100,
+            "attempt_to_intent": 8100,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 700,
+            "fact_to_strategy": 22400,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 1,
+          "command_seq": 4761,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10319505715400,
+            "attempt": 10319505719400,
+            "intent": 10319505720200,
+            "sdk_enter": 10319505720300,
+            "sdk_exit": 10319505720700,
+            "reply": 10319505721100,
+            "callback_enter": 10319505721200,
+            "callback_fact": 10319505734500,
+            "callback_seen": 10319505744400
+          },
+          "durations_ns": {
+            "command_to_sdk": 900,
+            "sdk_call": 400,
+            "callback_to_strategy": 23200,
+            "attempt_to_intent": 800,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 13300,
+            "fact_to_strategy": 9900,
+            "scheduling_lateness": 4000
+          }
+        },
+        {
+          "run": "r2000-n1-trace1",
+          "producer": 4,
+          "command_seq": 388,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10317319215400,
+            "attempt": 10317319215400,
+            "intent": 10317319216000,
+            "sdk_enter": 10317319216000,
+            "sdk_exit": 10317319216100,
+            "reply": 10317319216400,
+            "callback_enter": 10317319216400,
+            "callback_fact": 10317319216800,
+            "callback_seen": 10317319239700
+          },
+          "durations_ns": {
+            "command_to_sdk": 600,
+            "sdk_call": 100,
+            "callback_to_strategy": 23300,
+            "attempt_to_intent": 600,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 400,
+            "fact_to_strategy": 22900,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 2,
+          "command_seq": 3262,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10326346561000,
+            "attempt": 10326346561000,
+            "intent": 10326346561600,
+            "sdk_enter": 10326346561600,
+            "sdk_exit": 10326346561700,
+            "reply": 10326346562900,
+            "callback_enter": 10326346563000,
+            "callback_fact": 10326346586100,
+            "callback_seen": 10326346586400
+          },
+          "durations_ns": {
+            "command_to_sdk": 600,
+            "sdk_call": 100,
+            "callback_to_strategy": 23400,
+            "attempt_to_intent": 600,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 23100,
+            "fact_to_strategy": 300,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n2-trace1",
+          "producer": 3,
+          "command_seq": 9767,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10329599061000,
+            "attempt": 10329599074300,
+            "intent": 10329599075300,
+            "sdk_enter": 10329599075400,
+            "sdk_exit": 10329599075400,
+            "reply": 10329599096500,
+            "callback_enter": 10329599096700,
+            "callback_fact": 10329599223100,
+            "callback_seen": 10329599227800
+          },
+          "durations_ns": {
+            "command_to_sdk": 1100,
+            "sdk_call": 0,
+            "callback_to_strategy": 131100,
+            "attempt_to_intent": 1000,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 126400,
+            "fact_to_strategy": 4700,
+            "scheduling_lateness": 13300
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 1,
+          "command_seq": 2369,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10347328715200,
+            "attempt": 10347328715200,
+            "intent": 10347328717500,
+            "sdk_enter": 10347328717500,
+            "sdk_exit": 10347328717600,
+            "reply": 10347328717800,
+            "callback_enter": 10347328717900,
+            "callback_fact": 10347328745400,
+            "callback_seen": 10347328894500
+          },
+          "durations_ns": {
+            "command_to_sdk": 2300,
+            "sdk_call": 100,
+            "callback_to_strategy": 176600,
+            "attempt_to_intent": 2300,
+            "intent_to_sdk": 0,
+            "callback_to_fact": 27500,
+            "fact_to_strategy": 149100,
+            "scheduling_lateness": 0
+          }
+        },
+        {
+          "run": "r2000-n3-trace1",
+          "producer": 2,
+          "command_seq": 822,
+          "prior_unfinished_at_attempt": 0,
+          "timestamps_ns": {
+            "scheduled": 10346555215200,
+            "attempt": 10346555215200,
+            "intent": 10346555215900,
+            "sdk_enter": 10346555216000,
+            "sdk_exit": 10346555216100,
+            "reply": 10346555216400,
+            "callback_enter": 10346555216700,
+            "callback_fact": 10346555336400,
+            "callback_seen": 10346555407100
+          },
+          "durations_ns": {
+            "command_to_sdk": 800,
+            "sdk_call": 100,
+            "callback_to_strategy": 190400,
+            "attempt_to_intent": 700,
+            "intent_to_sdk": 100,
+            "callback_to_fact": 119700,
+            "fact_to_strategy": 70700,
+            "scheduling_lateness": 0
+          }
+        }
+      ]
+    }
+  }
+}
