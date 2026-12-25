@@ -135,10 +135,12 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
         e.kind != (cancel_request ? Kind::cancel : Kind::new_order)) {
         refuse(e, lane, "INVALID_IDENTITY"); return true;
     }
-    if (auto* existing = find(e.producer, e.command_seq, false)) {
-        if (!same_request(existing->command, e)) {
+    // Single writer, no deletions. Keep the probe result but claim a free slot only after validation.
+    auto* record = find(e.producer, e.command_seq, true);
+    if (record && record->occupied) {
+        if (!same_request(record->command, e)) {
             h_.fault.value.fetch_or(integrity, release); refuse(e, lane, "ID_CONFLICT");
-        } else m_.ring(replies + lane).push(existing->reply);
+        } else m_.ring(replies + lane).push(record->reply);
         return true;
     }
     if (e.command_seq <= high_seq_[lane]) { refuse(e, lane, "HISTORY_UNKNOWN"); return true; }
@@ -151,7 +153,6 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
     if (now >= e.deadline_ns) { refuse(e, lane, "DEADLINE_EXPIRED"); return true; }
     if (now >= lease_) { refuse(e, lane, "AUTH_EXPIRED"); return true; }
     if (!cancel_request && congested(now)) { refuse(e, lane, "DURABILITY_BUDGET"); return true; }
-    auto* record = find(e.producer, e.command_seq, true);
     if (!record) { refuse(e, lane, "IDENTITY_CAPACITY"); return true; }
     Record* target = nullptr;
     std::uint64_t amount = 0;
@@ -221,8 +222,8 @@ bool Owner::callback() noexcept {
     if (valid) {
         auto& seq = callback_seq_[raw.sdk_source];
         if (raw.sdk_seq == seq) {
-            // Compare canonical bytes, not padding; duplicate latest callback must be identical.
-            if (encode(raw) != encode(callback_last_[raw.sdk_source])) h_.fault.value.fetch_or(integrity, release);
+            // Compare the complete payload without serializing two frames on the EMS thread.
+            if (raw != callback_last_[raw.sdk_source]) h_.fault.value.fetch_or(integrity, release);
             return true;
         }
         if (raw.sdk_seq < seq) {

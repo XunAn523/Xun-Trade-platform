@@ -41,6 +41,7 @@ int main() {
     }
     order.command_seq = 1;
     Event callback = order; callback.kind = Kind::callback; callback.native_id = sdk.send(order).native_id;
+    callback.reason.fill('R');
     callback.sdk_seq = 1; callback.cumulative = 1; callback.executed_value = 10; callback.status = 3;
     check(m.ring(callbacks).push_multi(callback)); owner.step(monotonic_ns());
     check(m.ring(callbacks).push_multi(callback)); owner.step(monotonic_ns());
@@ -68,7 +69,41 @@ int main() {
     check(out.front() && out.front()->kind == Kind::refused);
     check(std::string(out.front()->reason.data()) == "DEADLINE_EXPIRED"); out.pop();
     check(m.header().sdk_calls.value.load() == 101);
+    check(m.ring(commands).push(order) && owner.step(0));
+    check(out.front() && std::string(out.front()->reason.data()) == "HISTORY_UNKNOWN"); out.pop();
+    check(!m.header().fault.value.load());
+    callback.reason.back() = '!';
+    check(m.ring(callbacks).push_multi(callback) && owner.step(0));
+    check(m.header().fault.value.load() == integrity && !out.front());
+    check(m.header().spent.value.load() == 10 && m.header().published.value.load() == 204);
     order.command_seq = 1;
+
+    // Occupied slots must remain replayable even when no insertion slot exists.
+    Settings small = c; small.max_orders = 8;
+    Mapping full("full_" + std::to_string(monotonic_ns()), true, small, false);
+    Owner full_owner(full, sdk, 456);
+    check(full.ring(controls).push(grant) && full_owner.step(0));
+    auto submit = [&](Event event) {
+        check(full.ring(commands).push(event) && full_owner.step(0));
+        auto replies_out = full.ring(replies);
+        check(replies_out.front() != nullptr);
+        Event reply = *replies_out.front(); replies_out.pop();
+        return reply;
+    };
+    Event request = order;
+    for (unsigned i = 1; i <= small.max_orders; ++i) {
+        request.command_seq = i;
+        check(submit(request).kind == Kind::sdk_accepted);
+    }
+    ++request.command_seq;
+    check(std::string(submit(request).reason.data()) == "IDENTITY_CAPACITY");
+    check(std::string(submit(request).reason.data()) == "HISTORY_UNKNOWN");
+    ++request.command_seq; request.deadline_ns = 1;
+    check(std::string(submit(request).reason.data()) == "DEADLINE_EXPIRED");
+    check(submit(order).kind == Kind::sdk_accepted);
+    request = order; ++request.price;
+    check(std::string(submit(request).reason.data()) == "ID_CONFLICT");
+    check(full.header().fault.value.load() == integrity && full.header().sdk_calls.value.load() == 8);
     // The live loop must not accept an expired grant when no time was injected.
     Mapping expired("expired_" + std::to_string(monotonic_ns()), true, c, false);
     Owner expired_owner(expired, sdk, 321);

@@ -32,6 +32,8 @@ struct Event {
     std::int64_t executed_value{}, fees{};
     std::array<char, 64> trade_id{};
     std::int64_t vendor_code{};
+    // All protocol fields (including fixed-array tails), never object padding.
+    bool operator==(const Event&) const noexcept = default;
 };
 static_assert(std::is_trivially_copyable_v<Event>);
 inline std::uint32_t crc32(const Frame& b) noexcept {
