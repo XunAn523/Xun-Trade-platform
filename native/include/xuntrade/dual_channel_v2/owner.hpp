@@ -1,5 +1,6 @@
 #pragma once
 #include "transport.hpp"
+#include <span>
 
 namespace xuntrade::v2 {
 struct SdkResult {
@@ -29,6 +30,9 @@ struct Record {
     std::uint32_t terminal_status{};
     bool occupied{}, terminal{};
 };
+struct HeadSample {
+    std::uint64_t observed{}, depth{}, producer{};
+};
 class Owner {
     Mapping& m_;
     Header& h_;
@@ -47,11 +51,14 @@ class Owner {
     bool control(std::uint64_t now) noexcept;
     bool callback() noexcept;
     bool congested(std::uint64_t now) noexcept;
+    template<bool observe> bool scan(std::uint64_t now, std::span<HeadSample>) noexcept;
 public:
     Owner(Mapping&, Sdk&, std::uint64_t token);
     ~Owner();
     // Zero selects a live clock, sampled only when necessary. Nonzero supplies a test time floor.
     bool step(std::uint64_t now) noexcept;
     void run() noexcept;
+    // Offline driver uses globally distinct, one-based command sequence numbers.
+    void run_observed(std::span<HeadSample>) noexcept;
 };
 }

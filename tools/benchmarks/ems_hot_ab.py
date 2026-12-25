@@ -23,7 +23,9 @@ def summarize(values: list[float]) -> dict[str, float]:
     }
 
 
-def compare(before: Path, after: Path, out: Path, rounds: int, mode: str) -> dict:
+def compare(
+    before: Path, after: Path, out: Path, rounds: int, mode: str, diagnose_after: bool = False
+) -> dict:
     pooled = {name: defaultdict(list) for name in ("before", "after")}
     runs = {"before": [], "after": []}
     builds = [("before", before), ("after", after)]
@@ -31,13 +33,22 @@ def compare(before: Path, after: Path, out: Path, rounds: int, mode: str) -> dic
         for name, exe in builds[:: 1 if i % 2 == 0 else -1]:
             path = out / f"{mode}-{i + 1}-{name}.csv"
             with path.open("wb") as stream:
-                subprocess.run([exe.resolve(), mode], stdout=stream, check=True, timeout=35)
+                flags = ["--diagnose"] if name == "after" and diagnose_after else []
+                subprocess.run([exe.resolve(), *flags, mode], stdout=stream, check=True, timeout=35)
             with path.open(encoding="ascii", newline="") as stream:
                 rows = list(csv.DictReader(stream))
             if len(rows) != 10_000:
                 raise ValueError(f"{path}: expected 10000 complete samples")
             metrics = {}
             for key in rows[0]:
+                if key.endswith("_ns") or key in {
+                    "sequence",
+                    "producer",
+                    "ahead",
+                    "depth",
+                    "previous_callback",
+                }:
+                    continue  # IDs, counts and absolute clock values are not latency distributions.
                 values = [float(row[key]) for row in rows]
                 if key == "idle_mean":
                     values = values[:1]  # One timed batch of a million empty scans per run.
@@ -53,6 +64,71 @@ def compare(before: Path, after: Path, out: Path, rounds: int, mode: str) -> dic
     }
 
 
+def analyze_handoff(paths: list[Path]) -> dict:
+    """Use per-order phases and lane depths, never sums of independent percentiles."""
+    samples = []
+    for path in paths:
+        with path.open(encoding="ascii", newline="") as stream:
+            rows = [{k: int(v) for k, v in row.items()} for row in csv.DictReader(stream)]
+        if len(rows) != 10_000:
+            raise ValueError(f"{path}: incomplete run")
+        for index, r in enumerate(rows):
+            if (
+                r["sequence"] != index + 257
+                or r["producer"] != index % 4 + 1
+                or sum(
+                    r[k]
+                    for k in (
+                        "prepare",
+                        "release_window",
+                        "handoff_min",
+                        "observed_to_owner",
+                        "owner_to_sdk",
+                    )
+                )
+                != r["command"]
+                or not r["attempt_ns"] <= r["pre_release_ns"] <= r["post_release_ns"]
+                or not r["pre_release_ns"] <= r["observed_ns"]
+                or not 0 < r["previous_callback_ns"] <= r["observed_ns"]
+                or not r["depth"]
+            ):
+                raise ValueError(f"{path}: bad handoff row {index + 1}")
+            samples.append((path.name, r))
+    if not samples:
+        raise ValueError("no diagnostic samples")
+    p999 = summarize([r["command"] for _, r in samples])["p999"]
+
+    def group(rows):
+        total = sum(r["command"] for r in rows)
+        return {
+            "orders": len(rows),
+            "ahead_at_push": sum(r["ahead"] > 0 for r in rows),
+            "depth_over_one": sum(r["depth"] > 1 for r in rows),
+            "max_ahead": max(r["ahead"] for r in rows),
+            "max_depth": max(r["depth"] for r in rows),
+            "previous_callback_since_attempt": sum(
+                r["previous_callback_ns"] >= r["attempt_ns"] for r in rows
+            ),
+            "observed_before_return_clock": sum(
+                r["observed_ns"] < r["post_release_ns"] for r in rows
+            ),
+            "handoff_majority": sum(2 * r["handoff_min"] > r["command"] for r in rows),
+            "handoff_min_share_pct": round(100 * sum(r["handoff_min"] for r in rows) / total, 3)
+            if total
+            else None,
+            "by_lane": [sum(r["producer"] == lane for r in rows) for lane in range(1, 5)],
+        }
+
+    worst_file, worst = max(samples, key=lambda item: item[1]["command"])
+    return {
+        "all": group([r for _, r in samples]),
+        "p999_ns": p999,
+        "tail": group([r for _, r in samples if r["command"] >= p999]),
+        "max_file": worst_file,
+        "max_sample": {k: v for k, v in worst.items() if not k.endswith("_ns")},
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
@@ -60,7 +136,12 @@ def main() -> None:
     parser.add_argument("out", type=Path)
     parser.add_argument("--rounds", type=int, default=4)
     parser.add_argument("--modes", nargs="+", default=["micro", "2000", "100000"])
+    parser.add_argument(
+        "--diagnose-after", action="store_true", help="probe release and head on the second build"
+    )
     args = parser.parse_args()
+    if args.diagnose_after and "micro" in args.modes:
+        parser.error("diagnostics require numeric traffic rates")
     if args.rounds < 1:
         parser.error("rounds must be positive")
     if any(mode != "micro" and not mode.isdecimal() for mode in args.modes):
@@ -69,7 +150,9 @@ def main() -> None:
     result = {}
     for mode in args.modes:
         arg = "--micro" if mode == "micro" else mode
-        pair = compare(args.before, args.after, args.out, args.rounds, arg)
+        pair = compare(args.before, args.after, args.out, args.rounds, arg, args.diagnose_after)
+        if args.diagnose_after:
+            pair["after"]["handoff"] = analyze_handoff(sorted(args.out.glob(f"{mode}-*-after.csv")))
         result[mode] = pair
         print(mode, "mean p50 p99 p999 max >10us >100us (ns)", flush=True)
         # Older executables lack timestamps for the additional diagnostic phases.

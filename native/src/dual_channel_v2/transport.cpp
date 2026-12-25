@@ -47,12 +47,21 @@ std::uint64_t Ring::size() const noexcept {
     auto head = h_->head.value.load(acquire);
     return head - tail;
 }
-bool Ring::push(const Event& e) noexcept {
+template<bool observe>
+bool Ring::push_impl(const Event& e, PublishSample* sample) noexcept {
     auto head = h_->head.value.load(relaxed);
-    if (head - h_->tail.value.load(acquire) >= h_->capacity) return false;
+    auto ahead = head - h_->tail.value.load(acquire);
+    if (ahead >= h_->capacity) return false;
     slots_[head & (h_->capacity - 1)].event = e;
+    std::uint64_t start{};
+    if constexpr (observe) start = monotonic_ns();
     h_->head.value.store(head + 1, release);
+    if constexpr (observe) *sample = {start, monotonic_ns(), ahead};
     return true;
+}
+bool Ring::push(const Event& e) noexcept { return push_impl<false>(e, nullptr); }
+bool Ring::push_observed(const Event& e, PublishSample& sample) noexcept {
+    return push_impl<true>(e, &sample);
 }
 void Ring::pop() noexcept { h_->tail.value.store(h_->tail.value.load(relaxed) + 1, release); }
 const Event* Ring::last() const noexcept {

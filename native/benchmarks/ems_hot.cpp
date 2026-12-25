@@ -1,5 +1,6 @@
 #include "xuntrade/dual_channel_v2/benchmark.hpp"
 #include "xuntrade/dual_channel_v2/owner.hpp"
+#include <algorithm>
 #include <charconv>
 #include <iostream>
 #include <stdexcept>
@@ -80,7 +81,7 @@ void micro(unsigned warm, unsigned count) {
     }
 }
 
-void traffic(unsigned rate, unsigned warm, unsigned count) {
+void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false) {
     Settings cfg;
     // Keep every fact, including warm-up, without simulating any durability progress.
     cfg.capacity = count < 100 ? 512 : 32768;
@@ -91,9 +92,14 @@ void traffic(unsigned rate, unsigned warm, unsigned count) {
     Owner owner(m, sdk, 1);
     authorize(m, owner);
     auto& h = m.header();
+    // Single-writer buffers on different threads. Read only after the worker joins.
+    std::vector<PublishSample> published(diagnose ? warm + count : 0);
+    std::vector<HeadSample> heads(diagnose ? warm + count : 0);
     auto drive = [&](unsigned n, unsigned hz, unsigned offset) {
+        std::span<PublishSample> probes;
+        if (diagnose) probes = std::span(published).subspan(offset, n);
         auto r = benchmark(m, 2, n, hz, offset + 1, offset, producers, 1000000000, 3000000000ULL,
-                           BenchDrain::hot_only);
+                           BenchDrain::hot_only, probes);
         require(!r.errors && r.callback_sequence == offset + n, "driver error or rejected command");
         for (const auto& s : r.samples)
             require(s.pushed && s.reply_kind == static_cast<unsigned>(Kind::sdk_accepted) &&
@@ -102,7 +108,10 @@ void traffic(unsigned rate, unsigned warm, unsigned count) {
     };
     BenchResult result;
     {
-        std::thread worker([&] { owner.run(); });
+        std::thread worker([&] {
+            if (diagnose) owner.run_observed(heads);
+            else owner.run();
+        });
         struct Join {
             Header& h; std::thread& worker;
             ~Join() { h.stop.value.fetch_or(1, release); worker.join(); }
@@ -114,6 +123,9 @@ void traffic(unsigned rate, unsigned warm, unsigned count) {
     // Reconstruct phases after join from existing timestamps. No added clock on either live thread.
     struct Stages { Ns owner_seen{}, intent{}, enter{}, exit{}, callback_publish{}; };
     std::vector<Stages> stages(count);
+    struct Previous { Ns sequence{}, timestamp{}; };
+    std::vector<Previous> prior(diagnose ? count : 0);
+    Previous last{};
     auto facts_in = m.ring(facts);
     for (Ns seq = 1; seq <= 1 + 3 * (count + warm); ++seq) {
         const auto* fact = facts_in.front();
@@ -122,6 +134,10 @@ void traffic(unsigned rate, unsigned warm, unsigned count) {
             require(fact->command_seq <= count + warm, "intent identity");
             stages[fact->command_seq - warm - 1].owner_seen = fact->timestamp_ns;
         }
+        if (diagnose && fact->kind == Kind::intent && fact->command_seq > warm)
+            prior[fact->command_seq - warm - 1] = last;
+        if (diagnose && fact->kind == Kind::callback)
+            last = {fact->command_seq, fact->timestamp_ns};
         facts_in.pop();
     }
     auto trace = m.trace(0);
@@ -139,7 +155,12 @@ void traffic(unsigned rate, unsigned warm, unsigned count) {
         if (t.stage == fact_publish && t.value == static_cast<unsigned>(Kind::callback)) s.callback_publish = t.timestamp;
     }
     std::cout << "command,sdk,callback,to_intent,intent_to_sdk,driver_late,"
-                 "to_owner,owner_to_sdk,callback_to_fact,fact_to_strategy\n";
+                 "to_owner,owner_to_sdk,callback_to_fact,fact_to_strategy";
+    if (diagnose)
+        std::cout << ",sequence,producer,attempt_ns,pre_release_ns,post_release_ns,observed_ns,"
+                     "ahead,depth,previous_callback,previous_callback_ns,prepare,release_window,"
+                     "handoff_min,observed_to_owner";
+    std::cout << '\n';
     for (unsigned i = 0; i < count; ++i) {
         auto& s = result.samples[i];
         auto& t = stages[i];
@@ -150,21 +171,40 @@ void traffic(unsigned rate, unsigned warm, unsigned count) {
         std::cout << t.enter - s.attempt << ',' << t.exit - t.enter << ',' << s.callback_seen - s.callback_enter
                   << ',' << t.intent - s.attempt << ',' << t.enter - t.intent << ',' << s.attempt - s.scheduled
                   << ',' << t.owner_seen - s.attempt << ',' << t.enter - t.owner_seen
-                  << ',' << t.callback_publish - s.callback_enter << ',' << s.callback_seen - t.callback_publish << '\n';
+                  << ',' << t.callback_publish - s.callback_enter << ',' << s.callback_seen - t.callback_publish;
+        if (diagnose) {
+            const auto& p = published[s.sequence - 1];
+            const auto& q = heads[s.sequence - 1];
+            const auto& prev = prior[i];
+            require(q.producer == s.producer && q.depth && q.depth <= cfg.capacity &&
+                    p.ahead < cfg.capacity && s.attempt <= p.before_release &&
+                    p.before_release <= p.after_release && p.before_release <= q.observed &&
+                    q.observed <= t.owner_seen && prev.timestamp <= q.observed && prev.sequence,
+                    "invalid handoff observation");
+            // The consumer can see a released slot before the producer reads the clock again.
+            auto bound = std::min(p.after_release, q.observed);
+            std::cout << ',' << s.sequence << ',' << s.producer << ',' << s.attempt << ',' << p.before_release
+                      << ',' << p.after_release << ',' << q.observed << ',' << p.ahead << ',' << q.depth
+                      << ',' << prev.sequence << ',' << prev.timestamp << ',' << p.before_release - s.attempt
+                      << ',' << bound - p.before_release << ',' << q.observed - bound
+                      << ',' << t.owner_seen - q.observed;
+        }
+        std::cout << '\n';
     }
 }
 }
 
 int main(int argc, char** argv) try {
-    require(argc == 2, "usage: xuntrade_ems_hot_bench --smoke | --micro | RATE (1000..1000000)");
-    std::string_view arg(argv[1]);
-    if (arg == "--smoke") { micro(8, 32); traffic(2000, 8, 32); }
-    else if (arg == "--micro") micro(256, 10000);
+    bool diagnose = argc == 3 && std::string_view(argv[1]) == "--diagnose";
+    require(argc == 2 || diagnose, "usage: xuntrade_ems_hot_bench --smoke | --micro | [--diagnose] RATE");
+    std::string_view arg(argv[argc - 1]);
+    if (!diagnose && arg == "--smoke") { micro(8, 32); traffic(2000, 8, 32); traffic(2000, 8, 32, true); }
+    else if (!diagnose && arg == "--micro") micro(256, 10000);
     else {
         unsigned rate{};
         auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
         require(ec == std::errc{} && end == arg.data() + arg.size() && rate >= 1000 && rate <= 1000000, "rate");
-        traffic(rate, 256, 10000);
+        traffic(rate, 256, 10000, diagnose);
     }
     return 0;
 } catch (const std::exception& e) {

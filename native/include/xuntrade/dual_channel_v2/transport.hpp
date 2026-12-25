@@ -77,15 +77,21 @@ struct alignas(64) Header {
     RingHeader rings[ring_count];
     TraceHeader traces[4];
 };
+// Optional process-local SPSC probe. It never changes the shared-memory ABI.
+struct PublishSample {
+    std::uint64_t before_release{}, after_release{}, ahead{};
+};
 class Ring {
     RingHeader* h_;
     Slot* slots_;
+    template<bool observe> bool push_impl(const Event&, PublishSample*) noexcept;
 public:
     Ring(void* base, RingHeader& h) noexcept : h_(&h), slots_(reinterpret_cast<Slot*>(
         static_cast<std::byte*>(base) + h.slots_offset)) {}
     std::uint64_t size() const noexcept;
     std::uint64_t free() const noexcept { return h_->capacity - size(); }
     bool push(const Event&) noexcept;
+    bool push_observed(const Event&, PublishSample&) noexcept;
     const Event* front() const noexcept {
         auto tail = h_->tail.value.load(relaxed);
         if (tail == h_->head.value.load(acquire)) return nullptr;

@@ -270,7 +270,8 @@ bool Owner::callback() noexcept {
         h_.reply_gap.value.fetch_add(1, relaxed); // Rebuildable strategy notification; facts remain authoritative.
     return true;
 }
-bool Owner::step(std::uint64_t now) noexcept {
+template<bool observe>
+bool Owner::scan(std::uint64_t now, std::span<HeadSample> samples) noexcept {
     bool did = false;
     for (unsigned i = 0; i < 16; ++i) if (callback()) did = true; else break;
     for (unsigned i = 0; i < 4; ++i) if (control(now)) did = true; else break;
@@ -279,11 +280,21 @@ bool Owner::step(std::uint64_t now) noexcept {
         for (unsigned i = 0; i < producers; ++i) {
             auto q = m_.ring(base + i);
             if (const auto* front = q.front()) {
+                if constexpr (observe) {
+                    auto observed = monotonic_ns();
+                    auto seq = front->command_seq;
+                    if (base == commands && seq && seq <= samples.size() && !samples[seq - 1].observed)
+                        samples[seq - 1] = {observed, q.size(), front->producer};
+                }
                 if (command(i, base == cancels, now, q, *front)) did = true;
             }
         }
     }
     return did;
+}
+bool Owner::step(std::uint64_t now) noexcept { return scan<false>(now, {}); }
+void Owner::run_observed(std::span<HeadSample> samples) noexcept {
+    while (!(h_.stop.value.load(acquire) & 1)) scan<true>(0, samples);
 }
 void Owner::run() noexcept {
     while (!(h_.stop.value.load(acquire) & 1)) step(0);

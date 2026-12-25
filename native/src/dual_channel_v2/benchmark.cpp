@@ -8,10 +8,10 @@ namespace xuntrade::v2 {
 BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned rate,
                       std::uint64_t first, std::uint64_t callback_sequence,
                       unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns,
-                      BenchDrain drain) {
+                      BenchDrain drain, std::span<PublishSample> probes) {
     if (!count || count > 1000000 || !rate || rate > 1000000 || !first || first > 10000000 ||
         !lanes || lanes > producers || deadline_ns > 3600000000000ULL ||
-        !drain_ns || drain_ns > 120000000000ULL || !token)
+        (!probes.empty() && probes.size() != count) || !drain_ns || drain_ns > 120000000000ULL || !token)
         throw std::invalid_argument("invalid bounded offline benchmark settings");
     struct Claims {
         Mapping& m; std::uint64_t token; unsigned claimed{};
@@ -81,7 +81,8 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
             command.producer = s.producer; command.command_seq = s.sequence;
             command.deadline_ns = s.scheduled + deadline_ns;
             s.attempt = monotonic_ns();
-            s.pushed = m.ring(static_cast<unsigned>(s.producer - 1)).push(command);
+            auto lane = m.ring(static_cast<unsigned>(s.producer - 1));
+            s.pushed = probes.empty() ? lane.push(command) : lane.push_observed(command, probes[offered]);
             if (s.pushed) ++pending;
             ++offered;
         }
