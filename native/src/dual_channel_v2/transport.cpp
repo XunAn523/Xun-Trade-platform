@@ -54,11 +54,6 @@ bool Ring::push(const Event& e) noexcept {
     h_->head.value.store(head + 1, release);
     return true;
 }
-const Event* Ring::front() const noexcept {
-    auto tail = h_->tail.value.load(relaxed);
-    if (tail == h_->head.value.load(acquire)) return nullptr;
-    return &slots_[tail & (h_->capacity - 1)].event;
-}
 void Ring::pop() noexcept { h_->tail.value.store(h_->tail.value.load(relaxed) + 1, release); }
 const Event* Ring::last() const noexcept {
     auto head = h_->head.value.load(acquire);
@@ -191,10 +186,6 @@ Mapping::~Mapping() {
     if (fd_ >= 0) close(fd_);
     if (creator_) shm_unlink(name_.c_str());
 #endif
-}
-Ring Mapping::ring(unsigned id) {
-    if (id >= ring_count) throw std::invalid_argument("invalid ring id");
-    return Ring(base_, header().rings[id]);
 }
 void Mapping::claim(unsigned role, std::uint64_t token) {
     if (role >= 24 || !token) throw std::invalid_argument("invalid owner token");

@@ -3,6 +3,7 @@
 #define BOOST_ATOMIC_NO_LIB
 #include <boost/atomic/ipc_atomic.hpp>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 namespace xuntrade::v2 {
@@ -85,7 +86,11 @@ public:
     std::uint64_t size() const noexcept;
     std::uint64_t free() const noexcept { return h_->capacity - size(); }
     bool push(const Event&) noexcept;
-    const Event* front() const noexcept;
+    const Event* front() const noexcept {
+        auto tail = h_->tail.value.load(relaxed);
+        if (tail == h_->head.value.load(acquire)) return nullptr;
+        return &slots_[tail & (h_->capacity - 1)].event;
+    }
     void pop() noexcept;
     // MPSC: bounded attempts only before reservation; publication after claim cannot fail.
     bool push_multi(const Event&, unsigned attempts = 8) noexcept;
@@ -112,7 +117,10 @@ public:
     Mapping(const Mapping&) = delete;
     Mapping& operator=(const Mapping&) = delete;
     Header& header() noexcept { return *static_cast<Header*>(base_); }
-    Ring ring(unsigned id);
+    Ring ring(unsigned id) {
+        if (id >= ring_count) throw std::invalid_argument("invalid ring id");
+        return Ring(base_, header().rings[id]);
+    }
     Trace trace(unsigned lane) noexcept { return Trace(base_, header().traces[lane]); }
     bool locked() const noexcept { return locked_; }
     std::uintptr_t address() const noexcept { return reinterpret_cast<std::uintptr_t>(base_); }

@@ -55,13 +55,33 @@ int main() {
     check(m.header().durable.value.load() == 0); // No writer/capture exists.
     check(m.header().held.value.load() == 990); check(m.header().spent.value.load() == 10);
     check(m.header().published.value.load() == 204);
+    // A full reply lane must leave the command queued. A future floor still rejects it.
+    check(m.ring(replies).front() != nullptr); m.ring(replies).pop();
+    check(!owner.step(0));
+    auto out = m.ring(replies);
+    for (unsigned i = 0; i < c.capacity; ++i) check(out.push(order));
+    order.command_seq = 102;
+    check(m.ring(commands).push(order));
+    check(!owner.step(0) && m.ring(commands).size() == 1);
+    while (out.front()) out.pop();
+    check(owner.step(grant.lease_ns));
+    check(out.front() && out.front()->kind == Kind::refused);
+    check(std::string(out.front()->reason.data()) == "DEADLINE_EXPIRED"); out.pop();
+    check(m.header().sdk_calls.value.load() == 101);
+    order.command_seq = 1;
+    // The live loop must not accept an expired grant when no time was injected.
+    Mapping expired("expired_" + std::to_string(monotonic_ns()), true, c, false);
+    Owner expired_owner(expired, sdk, 321);
+    auto stale = grant; stale.lease_ns = 1;
+    check(expired.ring(controls).push(stale) && expired_owner.step(0));
+    check(expired.header().fault.value.load() == integrity && !expired.header().published.value.load());
     Mapping slow_map("slow_" + std::to_string(monotonic_ns()), true, c, false);
     SlowSdk slow_sdk; Owner slow_owner(slow_map, slow_sdk, 456);
     check(slow_map.ring(controls).push(grant));
     check(slow_map.ring(commands).push(order));
     order.producer = 2; order.deadline_ns = monotonic_ns() + 1000000;
     check(slow_map.ring(commands + 1).push(order));
-    slow_owner.step(monotonic_ns());
+    slow_owner.step(0);
     check(slow_map.header().sdk_calls.value.load() == 1);
     check(slow_map.ring(replies + 1).front()->kind == Kind::refused);
 }

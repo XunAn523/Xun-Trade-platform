@@ -43,13 +43,14 @@ class Owner {
     bool matches(const Event&) const noexcept;
     void publish(Event&) noexcept;
     void refuse(Event, unsigned lane, const char*) noexcept;
-    bool command(unsigned lane, bool cancel, std::uint64_t now) noexcept;
+    bool command(unsigned lane, bool cancel, std::uint64_t now, Ring input, const Event& front) noexcept;
     bool control(std::uint64_t now) noexcept;
     bool callback() noexcept;
     bool congested(std::uint64_t now) noexcept;
 public:
     Owner(Mapping&, Sdk&, std::uint64_t token);
     ~Owner();
+    // Zero selects a live clock, sampled only when necessary. Nonzero supplies a test time floor.
     bool step(std::uint64_t now) noexcept;
     void run() noexcept;
 };

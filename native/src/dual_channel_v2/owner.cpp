@@ -105,6 +105,7 @@ bool Owner::congested(std::uint64_t now) noexcept {
 bool Owner::control(std::uint64_t now) noexcept {
     auto q = m_.ring(controls); auto* p = q.front(); if (!p) return false;
     if (!m_.ring(facts).free()) return false;
+    if (!now) now = monotonic_ns();
     auto e = *p; q.pop(); e.timestamp_ns = now;
     if (!matches(e)) { h_.fault.value.fetch_or(integrity, release); return true; }
     if (e.kind == Kind::fence) {
@@ -121,11 +122,12 @@ bool Owner::control(std::uint64_t now) noexcept {
     grant_seq_ = e.grant_seq; grant_id_ = e.grant_id; quota_ = static_cast<std::uint64_t>(e.quota); lease_ = e.lease_ns;
     e.kind = Kind::control; e.hold = static_cast<std::int64_t>(held_); publish(e); return true;
 }
-bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now) noexcept {
+bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
+                    Ring q, const Event& front) noexcept {
+    if (!m_.ring(replies + lane).free()) return false;
+    // Earlier lanes can block in the SDK. Never reuse their time for this deadline.
     now = std::max(now, monotonic_ns());
-    auto q = m_.ring((cancel_request ? cancels : commands) + lane);
-    auto* p = q.front(); if (!p || !m_.ring(replies + lane).free()) return false;
-    auto e = *p;
+    auto e = front;
     // Capacity permits, not uncommitted sequence holes. Owner alone publishes facts.
     q.pop(); e.timestamp_ns = now;
     if (!matches(e) || e.producer != lane + 1 || !e.command_seq ||
@@ -271,11 +273,18 @@ bool Owner::step(std::uint64_t now) noexcept {
     bool did = false;
     for (unsigned i = 0; i < 16; ++i) if (callback()) did = true; else break;
     for (unsigned i = 0; i < 4; ++i) if (control(now)) did = true; else break;
-    for (unsigned i = 0; i < producers; ++i) if (command(i, true, now)) did = true;
-    for (unsigned i = 0; i < producers; ++i) if (command(i, false, now)) did = true;
+    // Keep empty SPSC lanes out of the command handler. The owner alone advances each tail.
+    for (auto base : {cancels, commands}) {
+        for (unsigned i = 0; i < producers; ++i) {
+            auto q = m_.ring(base + i);
+            if (const auto* front = q.front()) {
+                if (command(i, base == cancels, now, q, *front)) did = true;
+            }
+        }
+    }
     return did;
 }
 void Owner::run() noexcept {
-    while (!(h_.stop.value.load(acquire) & 1)) step(monotonic_ns());
+    while (!(h_.stop.value.load(acquire) & 1)) step(0);
 }
 }
