@@ -153,13 +153,22 @@ def main() -> None:
         help="enable one additional order per backlogged lane on the second build",
     )
     args = parser.parse_args()
-    if (args.diagnose_after or args.catch_up_after) and "micro" in args.modes:
-        parser.error("traffic flags require numeric rates")
+    if args.diagnose_after and "micro" in args.modes:
+        parser.error("diagnostics require numeric rates")
     if args.rounds < 1:
         parser.error("rounds must be positive")
     if any(mode != "micro" and not mode.isdecimal() for mode in args.modes):
         parser.error("use micro or integer rates")
     args.out.mkdir(parents=True, exist_ok=False)
+    setup = {
+        "rounds": args.rounds,
+        "modes": args.modes,
+        "diagnose_after": args.diagnose_after,
+        "catch_up_after": args.catch_up_after,
+        "before": args.before.name,
+        "after": args.after.name,
+    }
+    (args.out / "setup.json").write_text(json.dumps(setup, indent=2), encoding="utf-8")
     result = {}
     for mode in args.modes:
         arg = "--micro" if mode == "micro" else mode

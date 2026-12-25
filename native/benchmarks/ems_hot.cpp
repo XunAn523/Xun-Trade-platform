@@ -29,7 +29,7 @@ void verify(Header& h, unsigned total) {
 }
 
 // Isolate one whole four-lane sweep. Ring input, output checks and draining are outside each timer.
-void micro(unsigned warm, unsigned count) {
+void micro(unsigned warm, unsigned count, ScanPolicy policy) {
     Settings cfg;
     cfg.retained_capacity = count < 100 ? 1024 : 65536;
     cfg.max_orders = count < 100 ? 512 : 32768;
@@ -48,7 +48,7 @@ void micro(unsigned warm, unsigned count) {
         auto out = m.ring(replies + lane);
         auto step = [&] {
             auto start = monotonic_ns();
-            bool did = owner.step(0);
+            bool did = owner.step(0, policy);
             auto elapsed = monotonic_ns() - start;
             require(did, "empty step");
             return elapsed;
@@ -72,7 +72,7 @@ void micro(unsigned warm, unsigned count) {
     verify(m.header(), warm + count);
     const unsigned loops = count * 100;
     const auto begin = monotonic_ns();
-    for (unsigned i = 0; i < loops; ++i) owner.step(0);
+    for (unsigned i = 0; i < loops; ++i) owner.step(0, policy);
     auto elapsed = monotonic_ns() - begin;
     std::cout << "new_step,callback_step,duplicate_step,idle_mean\n";
     for (unsigned i = warm; i < samples.size(); ++i) {
@@ -197,7 +197,7 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
 int main(int argc, char** argv) try {
     bool diagnose = false;
     auto policy = ScanPolicy::single;
-    require(argc >= 2 && argc <= 4, "usage: xuntrade_ems_hot_bench --smoke | --micro | [--catch-up] [--diagnose] RATE");
+    require(argc >= 2 && argc <= 4, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] RATE");
     for (int i = 1; i < argc - 1; ++i) {
         std::string_view flag(argv[i]);
         if (flag == "--diagnose" && !diagnose) diagnose = true;
@@ -206,12 +206,13 @@ int main(int argc, char** argv) try {
     }
     std::string_view arg(argv[argc - 1]);
     if (argc == 2 && arg == "--smoke") {
-        micro(8, 32);
+        micro(8, 32, ScanPolicy::single);
+        micro(8, 32, ScanPolicy::catch_up);
         traffic(2000, 8, 32);
         traffic(2000, 8, 32, true);
         traffic(2000, 8, 32, true, ScanPolicy::catch_up);
     }
-    else if (argc == 2 && arg == "--micro") micro(256, 10000);
+    else if (!diagnose && arg == "--micro") micro(256, 10000, policy);
     else {
         unsigned rate{};
         auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
