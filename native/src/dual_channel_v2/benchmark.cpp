@@ -7,7 +7,8 @@
 namespace xuntrade::v2 {
 BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned rate,
                       std::uint64_t first, std::uint64_t callback_sequence,
-                      unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns) {
+                      unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns,
+                      BenchDrain drain) {
     if (!count || count > 1000000 || !rate || rate > 1000000 || !first || first > 10000000 ||
         !lanes || lanes > producers || deadline_ns > 3600000000000ULL ||
         !drain_ns || drain_ns > 120000000000ULL || !token)
@@ -87,6 +88,10 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
         if (offered == count && !pending && !callbacks_pending) break;
     }
     result.hot_end = monotonic_ns();
+    if (drain == BenchDrain::hot_only) {
+        result.end = result.hot_end;
+        return result; // No cold workers. Do not report settlement.
+    }
     // Cold drain is outside the traffic interval, but fact latency includes this time.
     while (monotonic_ns() < limit && !(h.stop.value.load(acquire) & 16)) {
         auto published = h.published.value.load(acquire);

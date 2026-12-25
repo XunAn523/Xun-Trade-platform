@@ -1,0 +1,161 @@
+#include "xuntrade/dual_channel_v2/benchmark.hpp"
+#include "xuntrade/dual_channel_v2/owner.hpp"
+#include <charconv>
+#include <iostream>
+#include <stdexcept>
+#include <string_view>
+#include <thread>
+
+namespace {
+using namespace xuntrade::v2;
+using Ns = std::uint64_t;
+void require(bool ok, const char* what) {
+    if (!ok) throw std::runtime_error(what);
+}
+void authorize(Mapping& m, Owner& owner) {
+    Event grant{};
+    grant.kind = Kind::grant;
+    grant.account = grant.generation = grant.epoch = grant.grant_id = grant.grant_seq = 1;
+    grant.quota = 100000000;
+    grant.lease_ns = monotonic_ns() + 60000000000ULL;
+    require(m.ring(controls).push(grant) && owner.step(monotonic_ns()), "grant");
+}
+void verify(Header& h, unsigned total) {
+    require(!h.fault.value.load() && !h.congested.value.load() && !h.reply_gap.value.load(), "fault or gap");
+    require(h.sdk_calls.value.load() == total && h.published.value.load() == 1 + 3 * total, "calls or facts");
+    require(h.held.value.load() == 0 && h.spent.value.load() == 100 * total, "accounting");
+    require(!h.captured.value.load() && !h.durable.value.load() && !h.oms_applied.value.load(), "cold worker");
+}
+
+// Isolate one whole four-lane sweep. Ring input, output checks and draining are outside each timer.
+void micro(unsigned warm, unsigned count) {
+    Settings cfg;
+    cfg.retained_capacity = count < 100 ? 1024 : 65536;
+    cfg.max_orders = count < 100 ? 512 : 32768;
+    Mapping m("micro_" + std::to_string(monotonic_ns()), true, cfg, false);
+    OfflineSdk sdk;
+    Owner owner(m, sdk, 1);
+    authorize(m, owner);
+    Event order{};
+    order.account = order.generation = order.epoch = order.side = order.quantity = 1;
+    order.price = 100; order.symbol[0] = 'X'; order.kind = Kind::new_order;
+    order.deadline_ns = monotonic_ns() + 60000000000ULL;
+    std::vector<std::array<Ns, 3>> samples(warm + count);
+    for (unsigned i = 0; i < samples.size(); ++i) {
+        unsigned lane = i % producers;
+        order.producer = lane + 1; order.command_seq = i + 1;
+        auto out = m.ring(replies + lane);
+        auto step = [&] {
+            auto start = monotonic_ns();
+            bool did = owner.step(0);
+            auto elapsed = monotonic_ns() - start;
+            require(did, "empty step");
+            return elapsed;
+        };
+        require(m.ring(commands + lane).push(order), "input full");
+        samples[i][0] = step();
+        require(out.front() && out.front()->kind == Kind::sdk_accepted, "order refused");
+        Event cb = *out.front(); out.pop();
+        cb.kind = Kind::callback; cb.sdk_seq = i + 1; cb.status = 3;
+        cb.cumulative = 1; cb.executed_value = 100;
+        require(m.ring(callbacks).push_multi(cb), "callback full");
+        samples[i][1] = step();
+        require(out.front() && out.front()->kind == Kind::callback, "callback missing");
+        out.pop();
+        require(m.ring(callbacks).push_multi(cb), "duplicate full");
+        samples[i][2] = step();
+        require(!out.front(), "duplicate delivery");
+        auto q = m.ring(facts);
+        while (q.front()) q.pop();
+    }
+    verify(m.header(), warm + count);
+    const unsigned loops = count * 100;
+    const auto begin = monotonic_ns();
+    for (unsigned i = 0; i < loops; ++i) owner.step(0);
+    auto elapsed = monotonic_ns() - begin;
+    std::cout << "new_step,callback_step,duplicate_step,idle_mean\n";
+    for (unsigned i = warm; i < samples.size(); ++i) {
+        auto& row = samples[i];
+        std::cout << row[0] << ',' << row[1] << ',' << row[2] << ',' << double(elapsed) / loops << '\n';
+    }
+}
+
+void traffic(unsigned rate, unsigned warm, unsigned count) {
+    Settings cfg;
+    // Keep every fact, including warm-up, without simulating any durability progress.
+    cfg.capacity = count < 100 ? 512 : 32768;
+    cfg.max_orders = cfg.capacity;
+    cfg.retained_capacity = cfg.trace_capacity = 2 * cfg.capacity;
+    Mapping m("hot_" + std::to_string(monotonic_ns()), true, cfg, false);
+    OfflineSdk sdk;
+    Owner owner(m, sdk, 1);
+    authorize(m, owner);
+    auto& h = m.header();
+    auto drive = [&](unsigned n, unsigned hz, unsigned offset) {
+        auto r = benchmark(m, 2, n, hz, offset + 1, offset, producers, 1000000000, 3000000000ULL,
+                           BenchDrain::hot_only);
+        require(!r.errors && r.callback_sequence == offset + n, "driver error or rejected command");
+        for (const auto& s : r.samples)
+            require(s.pushed && s.reply_kind == static_cast<unsigned>(Kind::sdk_accepted) &&
+                    s.callback_pushed && s.callback_seen >= s.callback_enter && s.callback_enter, "lost reply");
+        return r;
+    };
+    BenchResult result;
+    {
+        std::thread worker([&] { owner.run(); });
+        struct Join {
+            Header& h; std::thread& worker;
+            ~Join() { h.stop.value.fetch_or(1, release); worker.join(); }
+        } join{h, worker};
+        drive(warm, 50000, 0);
+        result = drive(count, rate, warm);
+    }
+    verify(h, count + warm);
+    auto facts_in = m.ring(facts);
+    for (Ns seq = 1; seq <= 1 + 3 * (count + warm); ++seq) {
+        require(facts_in.front() && facts_in.front()->event_seq == seq, "fact gap");
+        facts_in.pop();
+    }
+    struct Stages { Ns intent{}, enter{}, exit{}; };
+    std::vector<Stages> stages(count);
+    auto trace = m.trace(0);
+    auto& th = h.traces[0];
+    require(!th.dropped.value.load() && th.written.value.load() == 1 + 5 * (count + warm), "trace loss");
+    for (Ns i = 0; i < th.written.value.load(); ++i) {
+        const auto& t = trace.at(i);
+        auto id = t.stage == fact_publish ? t.correlation : t.key;
+        if (id <= warm) continue;
+        require(id <= count + warm && result.samples[id - warm - 1].producer == t.producer, "trace identity");
+        auto& s = stages[id - warm - 1];
+        if (t.stage == sdk_enter) s.enter = t.timestamp;
+        if (t.stage == sdk_exit) s.exit = t.timestamp;
+        if (t.stage == fact_publish && t.value == static_cast<unsigned>(Kind::intent)) s.intent = t.timestamp;
+    }
+    std::cout << "command,sdk,callback,to_intent,intent_to_sdk,driver_late\n";
+    for (unsigned i = 0; i < count; ++i) {
+        auto& s = result.samples[i];
+        auto& t = stages[i];
+        require(s.scheduled <= s.attempt && s.attempt <= t.intent && t.intent <= t.enter &&
+                t.enter <= t.exit && t.exit <= s.reply, "invalid stage order");
+        std::cout << t.enter - s.attempt << ',' << t.exit - t.enter << ',' << s.callback_seen - s.callback_enter
+                  << ',' << t.intent - s.attempt << ',' << t.enter - t.intent << ',' << s.attempt - s.scheduled << '\n';
+    }
+}
+}
+
+int main(int argc, char** argv) try {
+    require(argc == 2, "usage: xuntrade_ems_hot_bench --smoke | --micro | RATE (1000..1000000)");
+    std::string_view arg(argv[1]);
+    if (arg == "--smoke") { micro(8, 32); traffic(2000, 8, 32); }
+    else if (arg == "--micro") micro(256, 10000);
+    else {
+        unsigned rate{};
+        auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
+        require(ec == std::errc{} && end == arg.data() + arg.size() && rate >= 1000 && rate <= 1000000, "rate");
+        traffic(rate, 256, 10000);
+    }
+    return 0;
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}

@@ -3,6 +3,7 @@
 #include <vector>
 
 namespace xuntrade::v2 {
+enum class BenchDrain { full, hot_only };
 struct BenchSample {
     std::uint64_t sequence{}, producer{}, scheduled{}, attempt{}, reply{}, callback_enter{}, callback_seen{};
     std::uint64_t reply_kind{}, callback_pushed{};
@@ -18,5 +19,6 @@ struct BenchResult {
 // Samples are preallocated; the hot loop has no Python API, file I/O, allocations or sleeps.
 BenchResult benchmark(Mapping&, std::uint64_t token, unsigned count, unsigned rate,
                       std::uint64_t first_sequence, std::uint64_t callback_sequence,
-                      unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns);
+                      unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns,
+                      BenchDrain drain = BenchDrain::full);
 }
