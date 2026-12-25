@@ -24,7 +24,13 @@ def summarize(values: list[float]) -> dict[str, float]:
 
 
 def compare(
-    before: Path, after: Path, out: Path, rounds: int, mode: str, diagnose_after: bool = False
+    before: Path,
+    after: Path,
+    out: Path,
+    rounds: int,
+    mode: str,
+    diagnose_after: bool = False,
+    catch_up_after: bool = False,
 ) -> dict:
     pooled = {name: defaultdict(list) for name in ("before", "after")}
     runs = {"before": [], "after": []}
@@ -34,6 +40,8 @@ def compare(
             path = out / f"{mode}-{i + 1}-{name}.csv"
             with path.open("wb") as stream:
                 flags = ["--diagnose"] if name == "after" and diagnose_after else []
+                if name == "after" and catch_up_after:
+                    flags.append("--catch-up")
                 subprocess.run([exe.resolve(), *flags, mode], stdout=stream, check=True, timeout=35)
             with path.open(encoding="ascii", newline="") as stream:
                 rows = list(csv.DictReader(stream))
@@ -139,9 +147,14 @@ def main() -> None:
     parser.add_argument(
         "--diagnose-after", action="store_true", help="probe release and head on the second build"
     )
+    parser.add_argument(
+        "--catch-up-after",
+        action="store_true",
+        help="enable one additional order per backlogged lane on the second build",
+    )
     args = parser.parse_args()
-    if args.diagnose_after and "micro" in args.modes:
-        parser.error("diagnostics require numeric traffic rates")
+    if (args.diagnose_after or args.catch_up_after) and "micro" in args.modes:
+        parser.error("traffic flags require numeric rates")
     if args.rounds < 1:
         parser.error("rounds must be positive")
     if any(mode != "micro" and not mode.isdecimal() for mode in args.modes):
@@ -150,7 +163,15 @@ def main() -> None:
     result = {}
     for mode in args.modes:
         arg = "--micro" if mode == "micro" else mode
-        pair = compare(args.before, args.after, args.out, args.rounds, arg, args.diagnose_after)
+        pair = compare(
+            args.before,
+            args.after,
+            args.out,
+            args.rounds,
+            arg,
+            args.diagnose_after,
+            args.catch_up_after,
+        )
         if args.diagnose_after:
             pair["after"]["handoff"] = analyze_handoff(sorted(args.out.glob(f"{mode}-*-after.csv")))
         result[mode] = pair

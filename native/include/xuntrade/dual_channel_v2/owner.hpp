@@ -30,6 +30,7 @@ struct Record {
     std::uint32_t terminal_status{};
     bool occupied{}, terminal{};
 };
+enum class ScanPolicy { single, catch_up };
 struct HeadSample {
     std::uint64_t observed{}, depth{}, producer{};
 };
@@ -48,17 +49,21 @@ class Owner {
     void publish(Event&) noexcept;
     void refuse(Event, unsigned lane, const char*) noexcept;
     bool command(unsigned lane, bool cancel, std::uint64_t now, Ring input, const Event& front) noexcept;
-    bool control(std::uint64_t now) noexcept;
-    bool callback() noexcept;
+    bool control(std::uint64_t now, Ring q, const Event& front) noexcept;
+    bool callback(Ring q, const Event& front) noexcept;
+    bool priority_pending() noexcept;
     bool congested(std::uint64_t now) noexcept;
-    template<bool observe> bool scan(std::uint64_t now, std::span<HeadSample>) noexcept;
+    template<bool observe, bool catch_up>
+    bool scan(std::uint64_t now, std::span<HeadSample>) noexcept;
+    template<bool observe>
+    void loop(ScanPolicy, std::span<HeadSample>) noexcept;
 public:
     Owner(Mapping&, Sdk&, std::uint64_t token);
     ~Owner();
     // Zero selects a live clock, sampled only when necessary. Nonzero supplies a test time floor.
-    bool step(std::uint64_t now) noexcept;
-    void run() noexcept;
+    bool step(std::uint64_t now, ScanPolicy policy = ScanPolicy::single) noexcept;
+    void run(ScanPolicy policy = ScanPolicy::single) noexcept;
     // Offline driver uses globally distinct, one-based command sequence numbers.
-    void run_observed(std::span<HeadSample>) noexcept;
+    void run_observed(std::span<HeadSample>, ScanPolicy policy = ScanPolicy::single) noexcept;
 };
 }

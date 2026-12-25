@@ -94,11 +94,6 @@ bool Ring::push_multi(const Event& e, unsigned attempts) noexcept {
     if (!reserve_multi(ticket, attempts)) return false;
     publish_multi(ticket, e); return true;
 }
-const Event* Ring::front_multi() const noexcept {
-    auto tail = h_->tail.value.load(relaxed);
-    auto& s = slots_[tail & (h_->capacity - 1)];
-    return s.sequence.value.load(acquire) == tail + 1 ? &s.event : nullptr;
-}
 void Ring::pop_multi() noexcept {
     auto tail = h_->tail.value.load(relaxed);
     slots_[tail & (h_->capacity - 1)].sequence.value.store(tail + h_->capacity, release);

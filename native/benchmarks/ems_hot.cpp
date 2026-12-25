@@ -81,7 +81,7 @@ void micro(unsigned warm, unsigned count) {
     }
 }
 
-void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false) {
+void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false, ScanPolicy policy = ScanPolicy::single) {
     Settings cfg;
     // Keep every fact, including warm-up, without simulating any durability progress.
     cfg.capacity = count < 100 ? 512 : 32768;
@@ -109,8 +109,8 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
     BenchResult result;
     {
         std::thread worker([&] {
-            if (diagnose) owner.run_observed(heads);
-            else owner.run();
+            if (diagnose) owner.run_observed(heads, policy);
+            else owner.run(policy);
         });
         struct Join {
             Header& h; std::thread& worker;
@@ -195,16 +195,28 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
 }
 
 int main(int argc, char** argv) try {
-    bool diagnose = argc == 3 && std::string_view(argv[1]) == "--diagnose";
-    require(argc == 2 || diagnose, "usage: xuntrade_ems_hot_bench --smoke | --micro | [--diagnose] RATE");
+    bool diagnose = false;
+    auto policy = ScanPolicy::single;
+    require(argc >= 2 && argc <= 4, "usage: xuntrade_ems_hot_bench --smoke | --micro | [--catch-up] [--diagnose] RATE");
+    for (int i = 1; i < argc - 1; ++i) {
+        std::string_view flag(argv[i]);
+        if (flag == "--diagnose" && !diagnose) diagnose = true;
+        else if (flag == "--catch-up" && policy == ScanPolicy::single) policy = ScanPolicy::catch_up;
+        else throw std::invalid_argument("invalid or duplicate flag");
+    }
     std::string_view arg(argv[argc - 1]);
-    if (!diagnose && arg == "--smoke") { micro(8, 32); traffic(2000, 8, 32); traffic(2000, 8, 32, true); }
-    else if (!diagnose && arg == "--micro") micro(256, 10000);
+    if (argc == 2 && arg == "--smoke") {
+        micro(8, 32);
+        traffic(2000, 8, 32);
+        traffic(2000, 8, 32, true);
+        traffic(2000, 8, 32, true, ScanPolicy::catch_up);
+    }
+    else if (argc == 2 && arg == "--micro") micro(256, 10000);
     else {
         unsigned rate{};
         auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
         require(ec == std::errc{} && end == arg.data() + arg.size() && rate >= 1000 && rate <= 1000000, "rate");
-        traffic(rate, 256, 10000, diagnose);
+        traffic(rate, 256, 10000, diagnose, policy);
     }
     return 0;
 } catch (const std::exception& e) {

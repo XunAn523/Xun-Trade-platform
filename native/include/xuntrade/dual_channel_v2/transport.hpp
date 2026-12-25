@@ -92,9 +92,11 @@ public:
     std::uint64_t free() const noexcept { return h_->capacity - size(); }
     bool push(const Event&) noexcept;
     bool push_observed(const Event&, PublishSample&) noexcept;
-    const Event* front() const noexcept {
+    const Event* front(std::uint64_t* available = nullptr) const noexcept {
         auto tail = h_->tail.value.load(relaxed);
-        if (tail == h_->head.value.load(acquire)) return nullptr;
+        auto head = h_->head.value.load(acquire);
+        if (available) *available = head - tail;
+        if (tail == head) return nullptr;
         return &slots_[tail & (h_->capacity - 1)].event;
     }
     void pop() noexcept;
@@ -102,7 +104,11 @@ public:
     bool push_multi(const Event&, unsigned attempts = 8) noexcept;
     bool reserve_multi(std::uint64_t& ticket, unsigned attempts) noexcept;
     void publish_multi(std::uint64_t ticket, const Event&) noexcept;
-    const Event* front_multi() const noexcept;
+    const Event* front_multi() const noexcept {
+        auto tail = h_->tail.value.load(relaxed);
+        auto& s = slots_[tail & (h_->capacity - 1)];
+        return s.sequence.value.load(acquire) == tail + 1 ? &s.event : nullptr;
+    }
     void pop_multi() noexcept;
     const Event* last() const noexcept;
     const Event* at(std::uint64_t offset) const noexcept;

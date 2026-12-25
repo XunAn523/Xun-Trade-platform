@@ -1,5 +1,6 @@
 #include "xuntrade/dual_channel_v2/owner.hpp"
 #include <algorithm>
+#include <bit>
 #include <charconv>
 #include <limits>
 #include <stdexcept>
@@ -102,11 +103,10 @@ bool Owner::congested(std::uint64_t now) noexcept {
     else if (pending * 100 <= std::uint64_t(h_.settings.retained_capacity) * h_.settings.low) value = false;
     h_.congested.value.store(value, release); return value;
 }
-bool Owner::control(std::uint64_t now) noexcept {
-    auto q = m_.ring(controls); auto* p = q.front(); if (!p) return false;
+bool Owner::control(std::uint64_t now, Ring q, const Event& front) noexcept {
     if (!m_.ring(facts).free()) return false;
     if (!now) now = monotonic_ns();
-    auto e = *p; q.pop(); e.timestamp_ns = now;
+    auto e = front; q.pop(); e.timestamp_ns = now;
     if (!matches(e)) { h_.fault.value.fetch_or(integrity, release); return true; }
     if (e.kind == Kind::fence) {
         killed_ = true; e.kind = Kind::control; reason(e, "FENCED"); publish(e); return true;
@@ -206,10 +206,9 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
     publish(e); record->reply = e; m_.ring(replies + lane).push(e);
     return true;
 }
-bool Owner::callback() noexcept {
-    auto q = m_.ring(callbacks); auto* p = q.front_multi();
-    if (!p || !m_.ring(facts).free()) return false;
-    auto raw = *p; q.pop_multi();
+bool Owner::callback(Ring q, const Event& front) noexcept {
+    if (!m_.ring(facts).free()) return false;
+    auto raw = front; q.pop_multi();
     auto* r = find(raw.producer, raw.command_seq, false);
     bool valid = matches(raw) && raw.kind == Kind::callback && raw.sdk_source < callback_seq_.size() &&
         raw.sdk_seq && r && r->command.kind == Kind::new_order && raw.native_id == r->reply.native_id &&
@@ -270,33 +269,80 @@ bool Owner::callback() noexcept {
         h_.reply_gap.value.fetch_add(1, relaxed); // Rebuildable strategy notification; facts remain authoritative.
     return true;
 }
-template<bool observe>
+bool Owner::priority_pending() noexcept {
+    if ((h_.stop.value.load(acquire) & 1) || m_.ring(callbacks).front_multi() ||
+        m_.ring(controls).front()) return true;
+    for (unsigned i = 0; i < producers; ++i)
+        if (m_.ring(cancels + i).front()) return true;
+    return false;
+}
+
+template<bool observe, bool catch_up>
 bool Owner::scan(std::uint64_t now, std::span<HeadSample> samples) noexcept {
     bool did = false;
-    for (unsigned i = 0; i < 16; ++i) if (callback()) did = true; else break;
-    for (unsigned i = 0; i < 4; ++i) if (control(now)) did = true; else break;
-    // Keep empty SPSC lanes out of the command handler. The owner alone advances each tail.
-    for (auto base : {cancels, commands}) {
-        for (unsigned i = 0; i < producers; ++i) {
-            auto q = m_.ring(base + i);
-            if (const auto* front = q.front()) {
-                if constexpr (observe) {
-                    auto observed = monotonic_ns();
-                    auto seq = front->command_seq;
-                    if (base == commands && seq && seq <= samples.size() && !samples[seq - 1].observed)
-                        samples[seq - 1] = {observed, q.size(), front->producer};
-                }
-                if (command(i, base == cancels, now, q, *front)) did = true;
-            }
+    // Stay out of the large handlers on an empty scan. Only this owner advances their tails.
+    auto reports = m_.ring(callbacks);
+    for (unsigned i = 0; i < 16; ++i) {
+        auto* front = reports.front_multi();
+        if (!front || !callback(reports, *front)) break;
+        did = true;
+    }
+    auto admin = m_.ring(controls);
+    for (unsigned i = 0; i < 4; ++i) {
+        auto* front = admin.front();
+        if (!front || !control(now, admin, *front)) break;
+        did = true;
+    }
+    for (unsigned i = 0; i < producers; ++i) {
+        auto q = m_.ring(cancels + i);
+        if (auto* front = q.front(); front && command(i, true, now, q, *front)) did = true;
+    }
+    unsigned backlog = 0;
+    auto take = [&](unsigned lane, bool first) {
+        auto q = m_.ring(commands + lane);
+        std::uint64_t depth{};
+        const auto* front = q.front(&depth);
+        if (!front) return;
+        if constexpr (observe) {
+            auto observed = monotonic_ns();
+            auto seq = front->command_seq;
+            if (seq && seq <= samples.size() && !samples[seq - 1].observed)
+                samples[seq - 1] = {observed, depth, front->producer};
+        }
+        if (!command(lane, false, now, q, *front)) return;
+        did = true;
+        if constexpr (catch_up) {
+            if (first && depth > 1) backlog |= 1u << lane;
+        }
+    };
+    for (unsigned i = 0; i < producers; ++i) take(i, true);
+    if constexpr (catch_up) {
+        // One extra per backlogged lane only after all lanes had a turn. Never bypass the gates.
+        while (backlog) {
+            if (priority_pending()) break;
+            auto lane = std::countr_zero(backlog);
+            backlog &= backlog - 1;
+            take(static_cast<unsigned>(lane), false);
         }
     }
     return did;
 }
-bool Owner::step(std::uint64_t now) noexcept { return scan<false>(now, {}); }
-void Owner::run_observed(std::span<HeadSample> samples) noexcept {
-    while (!(h_.stop.value.load(acquire) & 1)) scan<true>(0, samples);
+
+bool Owner::step(std::uint64_t now, ScanPolicy policy) noexcept {
+    return policy == ScanPolicy::catch_up ? scan<false, true>(now, {}) : scan<false, false>(now, {});
 }
-void Owner::run() noexcept {
-    while (!(h_.stop.value.load(acquire) & 1)) step(0);
+
+template<bool observe>
+void Owner::loop(ScanPolicy policy, std::span<HeadSample> samples) noexcept {
+    // Dispatch once per worker. The regular loop has neither probes nor a policy test.
+    if (policy == ScanPolicy::catch_up) {
+        while (!(h_.stop.value.load(acquire) & 1)) scan<observe, true>(0, samples);
+    } else {
+        while (!(h_.stop.value.load(acquire) & 1)) scan<observe, false>(0, samples);
+    }
 }
+void Owner::run_observed(std::span<HeadSample> samples, ScanPolicy policy) noexcept {
+    loop<true>(policy, samples);
+}
+void Owner::run(ScanPolicy policy) noexcept { loop<false>(policy, {}); }
 }
