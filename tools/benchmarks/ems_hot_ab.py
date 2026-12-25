@@ -72,9 +72,11 @@ def main() -> None:
         pair = compare(args.before, args.after, args.out, args.rounds, arg)
         result[mode] = pair
         print(mode, "mean p50 p99 p999 max >10us >100us (ns)", flush=True)
-        for key in pair["before"]["pooled"]:
+        # Older executables lack timestamps for the additional diagnostic phases.
+        for key in dict.fromkeys(k for d in pair.values() for k in d["pooled"]):
             for name, data in pair.items():
-                print(name, key, *data["pooled"][key].values(), flush=True)
+                if key in data["pooled"]:
+                    print(name, key, *data["pooled"][key].values(), flush=True)
         (args.out / "summary.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
 
 

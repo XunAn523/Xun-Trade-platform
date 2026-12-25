@@ -111,13 +111,19 @@ void traffic(unsigned rate, unsigned warm, unsigned count) {
         result = drive(count, rate, warm);
     }
     verify(h, count + warm);
+    // Reconstruct phases after join from existing timestamps. No added clock on either live thread.
+    struct Stages { Ns owner_seen{}, intent{}, enter{}, exit{}, callback_publish{}; };
+    std::vector<Stages> stages(count);
     auto facts_in = m.ring(facts);
     for (Ns seq = 1; seq <= 1 + 3 * (count + warm); ++seq) {
-        require(facts_in.front() && facts_in.front()->event_seq == seq, "fact gap");
+        const auto* fact = facts_in.front();
+        require(fact && fact->event_seq == seq, "fact gap");
+        if (fact->kind == Kind::intent && fact->command_seq > warm) {
+            require(fact->command_seq <= count + warm, "intent identity");
+            stages[fact->command_seq - warm - 1].owner_seen = fact->timestamp_ns;
+        }
         facts_in.pop();
     }
-    struct Stages { Ns intent{}, enter{}, exit{}; };
-    std::vector<Stages> stages(count);
     auto trace = m.trace(0);
     auto& th = h.traces[0];
     require(!th.dropped.value.load() && th.written.value.load() == 1 + 5 * (count + warm), "trace loss");
@@ -130,15 +136,21 @@ void traffic(unsigned rate, unsigned warm, unsigned count) {
         if (t.stage == sdk_enter) s.enter = t.timestamp;
         if (t.stage == sdk_exit) s.exit = t.timestamp;
         if (t.stage == fact_publish && t.value == static_cast<unsigned>(Kind::intent)) s.intent = t.timestamp;
+        if (t.stage == fact_publish && t.value == static_cast<unsigned>(Kind::callback)) s.callback_publish = t.timestamp;
     }
-    std::cout << "command,sdk,callback,to_intent,intent_to_sdk,driver_late\n";
+    std::cout << "command,sdk,callback,to_intent,intent_to_sdk,driver_late,"
+                 "to_owner,owner_to_sdk,callback_to_fact,fact_to_strategy\n";
     for (unsigned i = 0; i < count; ++i) {
         auto& s = result.samples[i];
         auto& t = stages[i];
-        require(s.scheduled <= s.attempt && s.attempt <= t.intent && t.intent <= t.enter &&
-                t.enter <= t.exit && t.exit <= s.reply, "invalid stage order");
+        require(s.scheduled <= s.attempt && s.attempt <= t.owner_seen && t.owner_seen <= t.intent &&
+                t.intent <= t.enter && t.enter <= t.exit && t.exit <= s.reply &&
+                s.reply <= s.callback_enter && s.callback_enter <= t.callback_publish &&
+                t.callback_publish <= s.callback_seen, "invalid stage order");
         std::cout << t.enter - s.attempt << ',' << t.exit - t.enter << ',' << s.callback_seen - s.callback_enter
-                  << ',' << t.intent - s.attempt << ',' << t.enter - t.intent << ',' << s.attempt - s.scheduled << '\n';
+                  << ',' << t.intent - s.attempt << ',' << t.enter - t.intent << ',' << s.attempt - s.scheduled
+                  << ',' << t.owner_seen - s.attempt << ',' << t.enter - t.owner_seen
+                  << ',' << t.callback_publish - s.callback_enter << ',' << s.callback_seen - t.callback_publish << '\n';
     }
 }
 }
