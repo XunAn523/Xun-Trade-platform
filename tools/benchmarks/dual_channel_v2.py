@@ -212,12 +212,13 @@ def power2(n):
 
 
 def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
-              trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False, runtime_factory=OfflineRuntime):
+              trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False, runtime_factory=OfflineRuntime,
+              ems_catch_up=False):
     directory.mkdir(parents=True, exist_ok=False)
     total = orders + warmup
     cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=1024,
                  retained_capacity=power2(total * 6 + 64), max_orders=power2(total * 2),
-                 emergency_slots=64, lock_pages=lock_pages,
+                 emergency_slots=64, lock_pages=lock_pages, ems_catch_up=ems_catch_up,
                  wal_max_segments=math.ceil((total * 3 + 1) / 8192),
                  trace_capacity=power2(total * 8 + 64) if trace else 0)
     runtime = runtime_factory(directory / "wal", cfg, native_ingress=True)
@@ -355,6 +356,7 @@ def main():
     parser.add_argument("--warmup", type=int, default=256)
     parser.add_argument("--rates", type=int, nargs="+", default=[500, 2000])
     parser.add_argument("--rounds", type=int, default=3)
+    parser.add_argument("--ems-catch-up", action="store_true", help="allow a second order on backlogged lanes")
     parser.add_argument("--allow-dirty", action="store_true", help="diagnostic only")
     args = parser.parse_args()
     source = revision()
@@ -375,7 +377,7 @@ def main():
                 name = f"r{rate}-n{repeat + 1}-trace{int(enabled)}"
                 print(f"starting {name}", flush=True)
                 trial, samples = run_trial(args.output / name, orders=args.orders, warmup=args.warmup,
-                                           rate=rate, trace=enabled)
+                                           rate=rate, trace=enabled, ems_catch_up=args.ems_catch_up)
                 trial["name"] = name
                 trial["raw_file"] = f"{name}/raw.json.gz"
                 report["runs"].append(trial)

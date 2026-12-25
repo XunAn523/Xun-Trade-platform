@@ -11,9 +11,13 @@ def main() -> int:
     from tools.benchmarks.dual_channel_v2 import run_trial
 
     with TemporaryDirectory(prefix="XunTrade-demo-") as folder:
-        result, _ = run_trial(Path(folder) / "offline", orders=128, warmup=16, rate=2000)
+        result, _ = run_trial(
+            Path(folder) / "offline", orders=128, warmup=16, rate=2000, ems_catch_up=True
+        )
+        if not result["config"]["ems_catch_up"]:
+            raise RuntimeError("EMS catch-up configuration missing")
         counts = result["counts"]
-        print("OFFLINE SDK | accepted", counts.get("sdk_accepted"),
+        print("OFFLINE SDK | EMS catch-up enabled | accepted", counts.get("sdk_accepted"),
               "| callbacks", counts.get("callback_visible"),
               "| verified WAL records incl. warmup and grant", result.get("wal_verified_frames"))
         if (not result["measurement_valid"] or counts.get("callback_visible") != 128

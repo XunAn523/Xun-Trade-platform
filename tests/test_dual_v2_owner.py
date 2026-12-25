@@ -9,6 +9,30 @@ from xuanling_tradecore.dual_channel_v2.transport import Transport
 from xuntrade_omsems import _dual_v2
 
 
+@pytest.mark.parametrize(("enabled", "expected"), [(False, 1), (True, 2)])
+def test_ems_catch_up_is_bounded_and_explicit(enabled, expected):
+    cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=64,
+                 retained_capacity=256, emergency_slots=4, max_orders=64,
+                 lock_pages=False, ems_catch_up=enabled)
+    t = Transport(uuid4().hex, cfg, create=True)
+    with pytest.raises(TypeError):
+        _dual_v2.offline_owner(t.handle, 999, 11, 1)
+    with pytest.raises(ValueError):
+        replace(cfg, ems_catch_up=1)
+    handle = _dual_v2.offline_owner(t.handle, 999, 11, cfg.ems_catch_up)
+    assert t.push(12, Event(Kind.GRANT, 1, 1, 1, grant_seq=1, grant_id=1,
+                            quota=10000, lease_ns=time.monotonic_ns() + 60_000_000_000))
+    for seq in range(1, 4):
+        assert t.push(0, new(seq))
+    assert _dual_v2.owner_step(handle)
+    assert [t.take(8).command_seq for _ in range(expected)] == list(range(1, expected + 1))
+    assert t.take(8) is None
+    while _dual_v2.owner_step(handle):
+        pass
+    assert [t.take(8).command_seq for _ in range(3 - expected)] == list(range(expected + 1, 4))
+    assert t.take(8) is None
+
+
 @pytest.fixture
 def owner():
     cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=64,

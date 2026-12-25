@@ -111,20 +111,23 @@ PyObject* unclaim(PyObject*, PyObject* args) {
 struct OwnerHandle {
     PyObject* mapping_ref;
     OfflineSdk sdk;
+    ScanPolicy policy;
     std::unique_ptr<Owner> owner;
-    OwnerHandle(PyObject* obj, Mapping& m, std::uint64_t token, Kind kind)
-        : mapping_ref(obj), sdk(kind), owner(std::make_unique<Owner>(m, sdk, token)) { Py_INCREF(obj); }
+    OwnerHandle(PyObject* obj, Mapping& m, std::uint64_t token, Kind kind, ScanPolicy policy_)
+        : mapping_ref(obj), sdk(kind), policy(policy_), owner(std::make_unique<Owner>(m, sdk, token)) { Py_INCREF(obj); }
     ~OwnerHandle() { owner.reset(); Py_DECREF(mapping_ref); }
 };
 constexpr const char* owner_name = "xuntrade.dual_channel_v2.OfflineOwner";
 void destroy_owner(PyObject* obj) { delete static_cast<OwnerHandle*>(PyCapsule_GetPointer(obj, owner_name)); }
 PyObject* create_owner(PyObject*, PyObject* args) {
     PyObject* obj; unsigned long long token; unsigned outcome;
-    if (!PyArg_ParseTuple(args, "OKI", &obj, &token, &outcome)) return nullptr;
+    PyObject* catch_up = Py_False;
+    if (!PyArg_ParseTuple(args, "OKI|O!", &obj, &token, &outcome, &PyBool_Type, &catch_up)) return nullptr;
     auto* m = mapping(obj); if (!m) return nullptr;
     if (outcome < 11 || outcome > 13) { PyErr_SetString(PyExc_ValueError, "invalid offline SDK outcome"); return nullptr; }
     try {
-        auto owner = std::make_unique<OwnerHandle>(obj, *m, token, static_cast<Kind>(outcome));
+        auto policy = catch_up == Py_True ? ScanPolicy::catch_up : ScanPolicy::single;
+        auto owner = std::make_unique<OwnerHandle>(obj, *m, token, static_cast<Kind>(outcome), policy);
         auto* result = PyCapsule_New(owner.get(), owner_name, destroy_owner);
         if (result) owner.release(); return result;
     } catch (...) { translate(); return nullptr; }
@@ -132,13 +135,13 @@ PyObject* create_owner(PyObject*, PyObject* args) {
 PyObject* step_owner(PyObject*, PyObject* obj) {
     auto* owner = static_cast<OwnerHandle*>(PyCapsule_GetPointer(obj, owner_name));
     if (!owner) return nullptr;
-    return PyBool_FromLong(owner->owner->step(monotonic_ns()));
+    return PyBool_FromLong(owner->owner->step(monotonic_ns(), owner->policy));
 }
 PyObject* run_owner(PyObject*, PyObject* obj) {
     auto* owner = static_cast<OwnerHandle*>(PyCapsule_GetPointer(obj, owner_name));
     if (!owner) return nullptr;
     Py_BEGIN_ALLOW_THREADS
-    owner->owner->run();
+    owner->owner->run(owner->policy);
     Py_END_ALLOW_THREADS
     Py_RETURN_NONE;
 }

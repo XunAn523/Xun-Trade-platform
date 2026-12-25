@@ -34,15 +34,18 @@ class Config:
     wal_segment_frames: int = 8192
     wal_max_segments: int = 64
     trace_capacity: int = 0
+    ems_catch_up: bool = False  # One more order per already backlogged lane, after a full pass.
 
     def __post_init__(self):
         for field in fields(self):
-            if field.name not in ("enabled", "lock_pages", "durability", "trace_capacity"):
+            if field.name not in ("enabled", "lock_pages", "durability", "trace_capacity", "ems_catch_up"):
                 value = getattr(self, field.name)
                 if type(value) is not int or not 0 < value < 2**63:
                     raise ValueError(f"invalid integer budget: {field.name}")
         if type(self.enabled) is not bool or type(self.lock_pages) is not bool:
             raise ValueError("enable/lock_pages must be bool")
+        if type(self.ems_catch_up) is not bool:
+            raise ValueError("ems_catch_up must be bool")
         if self.enabled and self.durability != "async_ram_v2":
             raise ValueError("explicit async_ram_v2 acknowledgement required")
         for name in ("account", "generation", "epoch", "max_undurable_ns"):
