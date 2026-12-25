@@ -70,6 +70,7 @@ flowchart LR
 `SDK_ACCEPTED`、券商状态和 `durable_seq` 分开，内存接收不代表掉电可恢复。
 
 运行与逐步验收见[双通道 D00–D04](docs/DUAL_CHANNEL_D00_D04_ACCEPTANCE.md)。
+纯内存下单和回报耗时、逐步修改及长尾分段见[EMS 热路径优化与验收](docs/EMS_HOT_PATH_OPTIMIZATION.md)。
 原生发压、五段延时与资源统计见[双通道离线延时测量](docs/DUAL_CHANNEL_OFFLINE_LATENCY.md)。
 最新快照隔离、消费等待与 flush 追踪见[OMS 冷通道优化](docs/OMS_COLD_PATH_OPTIMIZATION.md)。
 Windows 本机的[离线启动、双盘实测与优化顺序](docs/benchmarks/windows-13900kf-2026-12-25.md)包含五进程试跑入口和验收记录。
