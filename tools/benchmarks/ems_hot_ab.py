@@ -55,6 +55,9 @@ def compare(
                     "ahead",
                     "depth",
                     "previous_callback",
+                    "handlers",
+                    "previous_cpu",
+                    "cpu",
                 }:
                     continue  # IDs, counts and absolute clock values are not latency distributions.
                 values = [float(row[key]) for row in rows]

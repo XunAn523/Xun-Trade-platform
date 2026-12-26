@@ -159,7 +159,7 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
     if (diagnose)
         std::cout << ",sequence,producer,attempt_ns,pre_release_ns,post_release_ns,observed_ns,"
                      "ahead,depth,previous_callback,previous_callback_ns,prepare,release_window,"
-                     "handoff_min,observed_to_owner";
+                     "handoff_min,observed_to_owner,previous_poll_ns,handlers,previous_cpu,cpu";
     std::cout << '\n';
     for (unsigned i = 0; i < count; ++i) {
         auto& s = result.samples[i];
@@ -179,7 +179,7 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
             require(q.producer == s.producer && q.depth && q.depth <= cfg.capacity &&
                     p.ahead < cfg.capacity && s.attempt <= p.before_release &&
                     p.before_release <= p.after_release && p.before_release <= q.observed &&
-                    q.observed <= t.owner_seen && prev.timestamp <= q.observed && prev.sequence,
+                    q.previous_poll <= q.observed && q.observed <= t.owner_seen && prev.timestamp <= q.observed && prev.sequence,
                     "invalid handoff observation");
             // The consumer can see a released slot before the producer reads the clock again.
             auto bound = std::min(p.after_release, q.observed);
@@ -187,7 +187,8 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
                       << ',' << p.after_release << ',' << q.observed << ',' << p.ahead << ',' << q.depth
                       << ',' << prev.sequence << ',' << prev.timestamp << ',' << p.before_release - s.attempt
                       << ',' << bound - p.before_release << ',' << q.observed - bound
-                      << ',' << t.owner_seen - q.observed;
+                      << ',' << t.owner_seen - q.observed << ',' << q.previous_poll << ',' << q.handlers
+                      << ',' << q.previous_cpu << ',' << q.cpu;
         }
         std::cout << '\n';
     }

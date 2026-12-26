@@ -277,38 +277,69 @@ bool Owner::priority_pending() noexcept {
     return false;
 }
 
+// Diagnostics only. Each lane keeps the last poll, including polls of an empty queue.
+// The rolling counter includes the previous command if its handler ran after that poll.
+struct Owner::PollState {
+    struct Poll {
+        std::uint64_t timestamp{}, handlers{};
+        unsigned cpu{};
+    };
+    std::span<HeadSample> samples;
+    std::array<Poll, producers> last{};
+    std::uint64_t handlers{};
+
+    void record(unsigned lane, const Event* front, std::uint64_t depth) noexcept {
+        auto now = monotonic_ns();
+#ifdef _WIN32
+        unsigned cpu = GetCurrentProcessorNumber();
+#else
+        unsigned cpu = ~0u; // No CPU identifier available.
+#endif
+        auto& prior = last[lane];
+        if (front && front->command_seq && front->command_seq <= samples.size()) {
+            auto& dst = samples[front->command_seq - 1];
+            if (!dst.observed)
+                dst = {now, depth, front->producer, prior.timestamp, handlers - prior.handlers, prior.cpu, cpu};
+        }
+        prior = {now, handlers, cpu};
+    }
+};
+
 template<bool observe, bool catch_up>
-bool Owner::scan(std::uint64_t now, std::span<HeadSample> samples) noexcept {
+bool Owner::scan(std::uint64_t now, PollState* probe) noexcept {
     bool did = false;
     // Stay out of the large handlers on an empty scan. Only this owner advances their tails.
     auto reports = m_.ring(callbacks);
     for (unsigned i = 0; i < 16; ++i) {
         auto* front = reports.front_multi();
-        if (!front || !callback(reports, *front)) break;
+        if (!front) break;
+        if constexpr (observe) ++probe->handlers;
+        if (!callback(reports, *front)) break;
         did = true;
     }
     auto admin = m_.ring(controls);
     for (unsigned i = 0; i < 4; ++i) {
         auto* front = admin.front();
-        if (!front || !control(now, admin, *front)) break;
+        if (!front) break;
+        if constexpr (observe) ++probe->handlers;
+        if (!control(now, admin, *front)) break;
         did = true;
     }
     for (unsigned i = 0; i < producers; ++i) {
         auto q = m_.ring(cancels + i);
-        if (auto* front = q.front(); front && command(i, true, now, q, *front)) did = true;
+        if (auto* front = q.front()) {
+            if constexpr (observe) ++probe->handlers;
+            if (command(i, true, now, q, *front)) did = true;
+        }
     }
     unsigned backlog = 0;
     auto take = [&](unsigned lane, bool first) {
         auto q = m_.ring(commands + lane);
         std::uint64_t depth{};
         const auto* front = q.front(&depth);
+        if constexpr (observe) probe->record(lane, front, depth);
         if (!front) return;
-        if constexpr (observe) {
-            auto observed = monotonic_ns();
-            auto seq = front->command_seq;
-            if (seq && seq <= samples.size() && !samples[seq - 1].observed)
-                samples[seq - 1] = {observed, depth, front->producer};
-        }
+        if constexpr (observe) ++probe->handlers;
         if (!command(lane, false, now, q, *front)) return;
         did = true;
         if constexpr (catch_up) {
@@ -334,11 +365,12 @@ bool Owner::step(std::uint64_t now, ScanPolicy policy) noexcept {
 
 template<bool observe>
 void Owner::loop(ScanPolicy policy, std::span<HeadSample> samples) noexcept {
+    PollState state{samples};
     // Dispatch once per worker. The regular loop has neither probes nor a policy test.
     if (policy == ScanPolicy::catch_up) {
-        while (!(h_.stop.value.load(acquire) & 1)) scan<observe, true>(0, samples);
+        while (!(h_.stop.value.load(acquire) & 1)) scan<observe, true>(0, &state);
     } else {
-        while (!(h_.stop.value.load(acquire) & 1)) scan<observe, false>(0, samples);
+        while (!(h_.stop.value.load(acquire) & 1)) scan<observe, false>(0, &state);
     }
 }
 void Owner::run_observed(std::span<HeadSample> samples, ScanPolicy policy) noexcept {

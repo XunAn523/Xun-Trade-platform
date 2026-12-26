@@ -33,6 +33,8 @@ struct Record {
 enum class ScanPolicy { single, catch_up };
 struct HeadSample {
     std::uint64_t observed{}, depth{}, producer{};
+    std::uint64_t previous_poll{}, handlers{};
+    unsigned previous_cpu{}, cpu{};
 };
 class Owner {
     Mapping& m_;
@@ -53,8 +55,9 @@ class Owner {
     bool callback(Ring q, const Event& front) noexcept;
     bool priority_pending() noexcept;
     bool congested(std::uint64_t now) noexcept;
+    struct PollState;
     template<bool observe, bool catch_up>
-    bool scan(std::uint64_t now, std::span<HeadSample>) noexcept;
+    bool scan(std::uint64_t now, PollState*) noexcept;
     template<bool observe>
     void loop(ScanPolicy, std::span<HeadSample>) noexcept;
 public:
