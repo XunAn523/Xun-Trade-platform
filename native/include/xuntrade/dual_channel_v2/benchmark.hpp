@@ -14,6 +14,7 @@ struct BenchSample {
 struct BenchResult {
     std::vector<BenchSample> samples;
     std::uint64_t begin{}, hot_end{}, end{}, callback_sequence{}, errors{}, clock_step{};
+    std::uint64_t process_faults{UINT64_MAX}; // Windows process counter, hot window only.
     bool settled{};
 };
 // Offline fixture only. One native thread drives up to four SPSC lanes and one callback source.

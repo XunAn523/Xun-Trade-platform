@@ -6,6 +6,8 @@
 #ifdef _WIN32
 #define NOMINMAX
 #include <windows.h>
+#include <algorithm>
+#include <mutex>
 #else
 #include <fcntl.h>
 #include <sys/mman.h>
@@ -14,6 +16,65 @@
 #endif
 
 namespace xuntrade::v2 {
+namespace detail {
+#ifdef _WIN32
+namespace {
+// Changing a working-set budget is process-wide. Serialize setup only and
+// release the original budget after the last region, even for non-LIFO closes.
+struct PageBudget {
+    std::mutex setup;
+    SIZE_T minimum{}, maximum{}, bytes{};
+    bool expanded{};
+};
+PageBudget& budget() {
+    static PageBudget instance;
+    return instance;
+}
+constexpr SIZE_T margin = 1u << 20;
+}
+#endif
+bool lock_region(void* p, std::size_t n) {
+#ifdef _WIN32
+    auto& b = budget();
+    std::lock_guard guard(b.setup);
+    auto process = GetCurrentProcess();
+    SIZE_T low{}, high{};
+    if (!GetProcessWorkingSetSize(process, &low, &high)) return false;
+    if (!b.bytes) { b.minimum = low; b.maximum = high; }
+    // Keep room for two partial pages and the process's existing locked regions.
+    const SIZE_T reserve = n + margin;
+    if (reserve < n || reserve > SIZE_MAX - b.bytes) return false;
+    if (!VirtualLock(p, n)) {
+        if (GetLastError() != ERROR_WORKING_SET_QUOTA || low > SIZE_MAX - reserve ||
+            high > SIZE_MAX - reserve) return false;
+        if (!SetProcessWorkingSetSize(process, low + reserve, high + reserve)) return false;
+        if (!VirtualLock(p, n)) {
+            SetProcessWorkingSetSize(process, low, high);
+            return false;
+        }
+        b.expanded = true;
+    }
+    b.bytes += reserve;
+    return true;
+#else
+    return mlock(p, n) == 0;
+#endif
+}
+void unlock_region(void* p, std::size_t n) noexcept {
+#ifdef _WIN32
+    auto& b = budget();
+    std::lock_guard guard(b.setup);
+    VirtualUnlock(p, n);
+    b.bytes -= n + margin;
+    if (!b.bytes && b.expanded) {
+        SetProcessWorkingSetSize(GetCurrentProcess(), b.minimum, b.maximum);
+        b.expanded = false;
+    }
+#else
+    munlock(p, n);
+#endif
+}
+}
 constexpr std::uint64_t magic = 0x5854444352414d32ULL;
 bool power2(std::uint32_t n) { return n >= 8 && n <= 1048576 && !(n & (n - 1)); }
 std::size_t layout_bytes(const Settings& c) {
@@ -159,11 +220,7 @@ Mapping::Mapping(const std::string& name, bool create, const Settings& c, bool l
                 throw std::runtime_error("shared RAM ABI/config mismatch");
         }
         if (lock_pages) {
-#ifdef _WIN32
-            locked_ = VirtualLock(base_, bytes_) != 0;
-#else
-            locked_ = mlock(base_, bytes_) == 0;
-#endif
+            locked_ = detail::lock_region(base_, bytes_);
             if (!locked_) throw std::runtime_error("strict RAM locking failed; READY forbidden");
         }
         if (create) header().initialized.value.store(1, release);
@@ -180,12 +237,11 @@ Mapping::Mapping(const std::string& name, bool create, const Settings& c, bool l
     }
 }
 Mapping::~Mapping() {
+    if (locked_) detail::unlock_region(base_, bytes_);
 #ifdef _WIN32
-    if (locked_) VirtualUnlock(base_, bytes_);
     if (base_) UnmapViewOfFile(base_);
     if (handle_) CloseHandle(handle_);
 #else
-    if (locked_) munlock(base_, bytes_);
     if (base_) munmap(base_, bytes_);
     if (fd_ >= 0) close(fd_);
     if (creator_) shm_unlink(name_.c_str());

@@ -113,6 +113,11 @@ public:
     const Event* last() const noexcept;
     const Event* at(std::uint64_t offset) const noexcept;
 };
+// Process-local page pinning is a setup/teardown operation only.
+namespace detail {
+bool lock_region(void*, std::size_t);
+void unlock_region(void*, std::size_t) noexcept;
+}
 class Mapping {
     void* base_{};
     std::size_t bytes_{};

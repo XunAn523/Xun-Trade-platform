@@ -58,6 +58,8 @@ def compare(
                     "handlers",
                     "previous_cpu",
                     "cpu",
+                    "thread_cycles",
+                    "run_process_faults",
                 }:
                     continue  # IDs, counts and absolute clock values are not latency distributions.
                 values = [float(row[key]) for row in rows]

@@ -7,8 +7,6 @@
 #ifdef _WIN32
 #define NOMINMAX
 #include <windows.h>
-#else
-#include <sys/mman.h>
 #endif
 
 namespace xuntrade::v2 {
@@ -35,21 +33,13 @@ Owner::Owner(Mapping& m, Sdk& sdk, std::uint64_t token)
     if (h_.published.value.load(acquire) || h_.sdk_calls.value.load(acquire))
         throw std::runtime_error("owner restart requires reconciled state; no automatic SDK replay");
     if (m.locked()) {
-#ifdef _WIN32
-        table_locked_ = VirtualLock(table_.get(), sizeof(Record) * h_.settings.max_orders) != 0;
-#else
-        table_locked_ = mlock(table_.get(), sizeof(Record) * h_.settings.max_orders) == 0;
-#endif
+        table_locked_ = detail::lock_region(table_.get(), sizeof(Record) * h_.settings.max_orders);
         if (!table_locked_) throw std::runtime_error("strict EMS table locking failed");
     }
     try { m_.claim(0, token_); }
     catch (...) {
         if (table_locked_) {
-#ifdef _WIN32
-            VirtualUnlock(table_.get(), sizeof(Record) * h_.settings.max_orders);
-#else
-            munlock(table_.get(), sizeof(Record) * h_.settings.max_orders);
-#endif
+            detail::unlock_region(table_.get(), sizeof(Record) * h_.settings.max_orders);
         }
         throw;
     }
@@ -58,11 +48,7 @@ Owner::Owner(Mapping& m, Sdk& sdk, std::uint64_t token)
 Owner::~Owner() {
     h_.ready.value.fetch_and(~1ULL, release); m_.unclaim(0, token_);
     if (table_locked_) {
-#ifdef _WIN32
-        VirtualUnlock(table_.get(), sizeof(Record) * h_.settings.max_orders);
-#else
-        munlock(table_.get(), sizeof(Record) * h_.settings.max_orders);
-#endif
+        detail::unlock_region(table_.get(), sizeof(Record) * h_.settings.max_orders);
     }
 }
 Record* Owner::find(std::uint64_t producer, std::uint64_t seq, bool empty) noexcept {

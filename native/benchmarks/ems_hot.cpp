@@ -85,13 +85,13 @@ void micro(unsigned warm, unsigned count, ScanPolicy policy) {
 
 void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false, ScanPolicy policy = ScanPolicy::single,
              bool above_normal = false, bool driver_priority = false, bool highest = false,
-             bool performance_pool = false) {
+             bool performance_pool = false, bool lock_pages = false) {
     Settings cfg;
     // Keep every fact, including warm-up, without simulating any durability progress.
     cfg.capacity = count < 100 ? 512 : 32768;
     cfg.max_orders = cfg.capacity;
     cfg.retained_capacity = cfg.trace_capacity = 2 * cfg.capacity;
-    Mapping m("hot_" + std::to_string(monotonic_ns()), true, cfg, false);
+    Mapping m("hot_" + std::to_string(monotonic_ns()), true, cfg, lock_pages);
     OfflineSdk sdk;
     Owner owner(m, sdk, 1);
     authorize(m, owner);
@@ -171,6 +171,7 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
     std::cout << "command,sdk,callback,to_intent,intent_to_sdk,driver_late,"
                  "to_owner,owner_to_sdk,callback_to_fact,fact_to_strategy,"
                  "sdk_to_reply,reply_to_callback,scheduled_to_strategy";
+    if (result.process_faults != UINT64_MAX) std::cout << ",run_process_faults";
     if (diagnose)
         std::cout << ",sequence,producer,attempt_ns,pre_release_ns,post_release_ns,observed_ns,"
                      "ahead,depth,previous_callback,previous_callback_ns,prepare,release_window,"
@@ -190,6 +191,7 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
                   << ',' << t.callback_publish - s.callback_enter << ',' << s.callback_seen - t.callback_publish
                   << ',' << s.reply - t.exit << ',' << s.callback_enter - s.reply
                   << ',' << s.callback_seen - s.scheduled;
+        if (result.process_faults != UINT64_MAX) std::cout << ',' << result.process_faults;
         if (diagnose) {
             const auto& p = published[s.sequence - 1];
             const auto& q = heads[s.sequence - 1];
@@ -215,14 +217,15 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
 }
 
 int main(int argc, char** argv) try {
-    bool diagnose = false, above_normal = false, driver_priority = false, highest = false, pool = false;
+    bool diagnose = false, above_normal = false, driver_priority = false, highest = false, pool = false, lock_pages = false;
     auto policy = ScanPolicy::single;
-    require(argc >= 2 && argc <= 7, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] [--above-normal | --highest] [--driver-above-normal] [--performance-pool] RATE");
+    require(argc >= 2 && argc <= 8, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] [--above-normal | --highest] [--driver-above-normal] [--performance-pool] [--lock-pages] RATE");
     for (int i = 1; i < argc - 1; ++i) {
         std::string_view flag(argv[i]);
         if (flag == "--driver-above-normal" && !driver_priority) driver_priority = true;
         else if (flag == "--above-normal" && !above_normal && !highest) above_normal = true;
         else if (flag == "--highest" && !highest && !above_normal) highest = true;
+        else if (flag == "--lock-pages" && !lock_pages) lock_pages = true;
         else if (flag == "--performance-pool" && !pool) pool = true;
         else if (flag == "--diagnose" && !diagnose) diagnose = true;
         else if (flag == "--catch-up" && policy == ScanPolicy::single) policy = ScanPolicy::catch_up;
@@ -236,12 +239,12 @@ int main(int argc, char** argv) try {
         traffic(2000, 8, 32, true);
         traffic(2000, 8, 32, true, ScanPolicy::catch_up);
     }
-    else if (!diagnose && !pool && !above_normal && !highest && !driver_priority && arg == "--micro") micro(256, 10000, policy);
+    else if (!diagnose && !lock_pages && !pool && !above_normal && !highest && !driver_priority && arg == "--micro") micro(256, 10000, policy);
     else {
         unsigned rate{};
         auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
         require(ec == std::errc{} && end == arg.data() + arg.size() && rate >= 1000 && rate <= 1000000, "rate");
-        traffic(rate, 256, 10000, diagnose, policy, above_normal, driver_priority, highest, pool);
+        traffic(rate, 256, 10000, diagnose, policy, above_normal, driver_priority, highest, pool, lock_pages);
     }
     return 0;
 } catch (const std::exception& e) {

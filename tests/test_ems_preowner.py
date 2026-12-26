@@ -102,6 +102,19 @@ def test_elapsed_time_reconstruction_and_integrity(tmp_path, monkeypatch):
     trace = pre.analyze([path], pre.SLOW)
     assert trace["metrics"]["scheduled_to_strategy"]["max"] == 20700
     assert trace["latency_gate"]["status"] == "passed"
+    assert trace["process_faults"]["total"] is None
+    fields.append("run_process_faults")
+    rows[0].append(7)
+    rows[1].append(7)
+    write()
+    assert pre.analyze([path], pre.SLOW)["process_faults"]["total"] == 7
+    rows[0][-1] += 1
+    write()
+    with pytest.raises(ValueError, match="page fault count"):
+        pre.analyze([path], pre.SLOW)
+    fields.pop()
+    rows[0].pop()
+    rows[1].pop()
     rows[0][-1] += 1
     write()
     with pytest.raises(ValueError, match="inconsistent strategy phases"):

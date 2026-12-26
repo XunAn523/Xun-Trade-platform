@@ -58,6 +58,12 @@ def collect(args):
             build == "before" and args.baseline_above_normal
         ):
             flags.append("--above-normal")
+        if build == "after" and args.lock_pages:
+            flags.append("--lock-pages")
+        if build == "before" and args.baseline_highest:
+            flags.append("--highest")
+        if build == "before" and args.baseline_performance_pool:
+            flags.append("--performance-pool")
         if build == "after" and args.performance_pool:
             flags.append("--performance-pool")
         if build == "after" and args.highest:
@@ -75,6 +81,9 @@ def collect(args):
         "above_normal": args.above_normal,
         "highest": args.highest,
         "performance_pool": args.performance_pool,
+        "lock_pages": args.lock_pages,
+        "baseline_highest": args.baseline_highest,
+        "baseline_performance_pool": args.baseline_performance_pool,
         "baseline_above_normal": args.baseline_above_normal,
         "driver_above_normal": args.driver_above_normal,
         "catch_up": True,
@@ -209,8 +218,15 @@ def analyze(paths, rate):
     values = {k: [] for k in (*FIELDS, "callback_to_fact", "fact_to_strategy")}
     extra = ("sdk_to_reply", "reply_to_callback", "scheduled_to_strategy")
     per_field = {k: [] for k in ("to_owner", "driver_late", "callback", "scheduled_to_sdk")}
+    faults = []
     for index, path in enumerate(paths):
         rows = read_run(path, rate)
+        if "run_process_faults" in rows[0]:
+            # This is one process-wide delta for the entire trial, repeated on each CSV row.
+            count = rows[0]["run_process_faults"]
+            if count < 0 or any(r["run_process_faults"] != count for r in rows):
+                raise ValueError("inconsistent run page fault count")
+            faults.append(count)
         if index == 0 and "scheduled_to_strategy" in rows[0]:
             values.update({k: [] for k in extra})
             per_field["scheduled_to_strategy"] = []
@@ -239,6 +255,8 @@ def analyze(paths, rate):
         "samples": len(values["command"]),
         "command_tail_by_run": tail_by_run,
         "driver_streaks": late_streaks(values["driver_late"], rate),
+        "process_faults": {"measured_runs": len(faults), "total": sum(faults) if faults else None,
+                           "max_per_run": max(faults, default=None)},
         "latency_gate": latency_gate(values, paths),
         "command_p999_per_run_median": statistics.median(
             summarize(values["command"][i : i + COUNT])["p999"]
@@ -359,7 +377,11 @@ def main():
     policy.add_argument("--above-normal", action="store_true")
     policy.add_argument("--highest", action="store_true", help="Windows owner only, non-realtime")
     parser.add_argument("--performance-pool", action="store_true")
-    parser.add_argument("--baseline-above-normal", action="store_true")
+    baseline = parser.add_mutually_exclusive_group()
+    baseline.add_argument("--baseline-above-normal", action="store_true")
+    baseline.add_argument("--baseline-highest", action="store_true")
+    parser.add_argument("--baseline-performance-pool", action="store_true")
+    parser.add_argument("--lock-pages", action="store_true", help="Strictly pin the candidate hot working set")
     parser.add_argument("--driver-above-normal", action="store_true")
     parser.add_argument("--require-sub-ms", action="store_true",
                         help="Fail after saving the report if any candidate span reaches 1 ms")

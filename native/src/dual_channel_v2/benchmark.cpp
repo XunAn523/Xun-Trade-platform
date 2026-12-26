@@ -4,6 +4,9 @@
 #include <chrono>
 #include <stdexcept>
 #include <thread>
+#ifdef _WIN32
+#include <psapi.h>
+#endif
 
 namespace xuntrade::v2 {
 BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned rate,
@@ -21,6 +24,16 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
     for (; claims.claimed < lanes; ++claims.claimed) m.claim(4 + claims.claimed, token);
     BenchResult result;
     result.samples.resize(count); // Touch samples before starting the timed interval.
+    struct Samples {
+        void* ptr;
+        std::size_t bytes;
+        ~Samples() { if (ptr) detail::unlock_region(ptr, bytes); }
+    } pages{nullptr, count * sizeof(BenchSample)};
+    if (m.locked()) {
+        if (!detail::lock_region(result.samples.data(), pages.bytes))
+            throw std::runtime_error("strict benchmark sample locking failed");
+        pages.ptr = result.samples.data();
+    }
     result.callback_sequence = callback_sequence;
     result.clock_step = UINT64_MAX;
     auto previous = monotonic_ns();
@@ -80,6 +93,10 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
     std::uint64_t limit{};
     {
         ScopedThreadPriority priority(driver_above_normal);
+#ifdef _WIN32
+        PROCESS_MEMORY_COUNTERS prior{};
+        const bool observed = GetProcessMemoryInfo(GetCurrentProcess(), &prior, sizeof(prior)) != 0;
+#endif
         result.begin = monotonic_ns() + 1000000;
         limit = result.begin + result.samples.back().scheduled + drain_ns;
         unsigned first_lane = 0;
@@ -125,6 +142,11 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
             }
         }
         result.hot_end = monotonic_ns();
+#ifdef _WIN32
+        PROCESS_MEMORY_COUNTERS final_counts{};
+        if (observed && GetProcessMemoryInfo(GetCurrentProcess(), &final_counts, sizeof(final_counts)))
+            result.process_faults = static_cast<DWORD>(final_counts.PageFaultCount - prior.PageFaultCount);
+#endif
     }
     // A stray notification must still fail a run, even on a stopped or idle lane.
     for (unsigned lane = 0; lane < lanes; ++lane)

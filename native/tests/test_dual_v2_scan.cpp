@@ -254,6 +254,24 @@ void credit() {
 
 int main() {
 #ifdef _WIN32
+    SIZE_T low{}, high{}, low_after{}, high_after{};
+    require(GetProcessWorkingSetSize(GetCurrentProcess(), &low, &high) != 0, "read working set");
+    {
+        // Two independent regions may close out of order. A restricted Windows
+        // runner can decline the reservation, never pretend a region was pinned.
+        constexpr SIZE_T size = 2u << 20;
+        void* a = VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+        void* b = VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+        require(a && b, "allocate page test");
+        bool first = detail::lock_region(a, size);
+        bool second = detail::lock_region(b, size);
+        if (first) detail::unlock_region(a, size);
+        if (second) detail::unlock_region(b, size);
+        VirtualFree(a, 0, MEM_RELEASE);
+        VirtualFree(b, 0, MEM_RELEASE);
+    }
+    require(GetProcessWorkingSetSize(GetCurrentProcess(), &low_after, &high_after) &&
+            low_after == low && high_after == high, "restore working set");
     auto before = GetThreadPriority(GetCurrentThread());
     GROUP_AFFINITY original{};
     require(GetThreadGroupAffinity(GetCurrentThread(), &original) != 0, "original placement");
