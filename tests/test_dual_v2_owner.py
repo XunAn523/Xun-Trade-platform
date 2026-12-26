@@ -23,7 +23,7 @@ def test_ems_catch_up_is_bounded_and_explicit(enabled, expected):
         replace(cfg, ems_above_normal=1)
     with pytest.raises(TypeError):
         _dual_v2.offline_owner(t.handle, 999, 11, enabled, 1)
-    for name in ("ems_highest", "ems_performance_pool"):
+    for name in ("ems_highest", "ems_performance_pool", "ems_efficiency_pools"):
         with pytest.raises(ValueError):
             replace(cfg, **{name: 1})
     with pytest.raises(ValueError):
@@ -32,6 +32,10 @@ def test_ems_catch_up_is_bounded_and_explicit(enabled, expected):
         _dual_v2.offline_owner(t.handle, 999, 11, enabled, True, True)
     with pytest.raises(TypeError):
         _dual_v2.offline_owner(t.handle, 999, 11, enabled, False, False, 1)
+    with pytest.raises(ValueError):
+        replace(cfg, ems_performance_pool=True, ems_efficiency_pools=True)
+    with pytest.raises(ValueError, match="choose one EMS CPU pool"):
+        _dual_v2.offline_owner(t.handle, 999, 11, enabled, False, False, True, True)
     handle = _dual_v2.offline_owner(t.handle, 999, 11, cfg.ems_catch_up)
     assert t.push(12, Event(Kind.GRANT, 1, 1, 1, grant_seq=1, grant_id=1,
                             quota=10000, lease_ns=time.monotonic_ns() + 60_000_000_000))

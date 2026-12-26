@@ -51,7 +51,7 @@ def analyze(driver, traces, enabled):
     samples = {name: [] for name in (*METRICS, "command_to_reply", "scheduled_to_reply",
                                     "scheduling_lateness", "fact_to_capture", "sdk_to_reply",
                                     "reply_to_callback", "scheduled_to_strategy", "callback_to_fact",
-                                    "fact_to_strategy")}
+                                    "fact_to_strategy", "to_owner", "owner_to_sdk")}
     stages = {n: {} for n in range(1, 17)}
     for lane in traces:
         if lane["dropped"]:
@@ -122,7 +122,10 @@ def analyze(driver, traces, enabled):
         if reason == "NOT_EXECUTED_PRE_SDK":
             counts["pre_sdk_recheck_refused"] += 1  # Could be expiry, fence or stop; do not mislabel.
         if enabled and kind in (11, 12, 13):
-            enter = stages[1].get(key, (0,))[0]
+            enter, pickup = stages[1].get(key, (0, 0))[:2]
+            if pickup:  # Old traces stored zero in the value field.
+                latency("to_owner", attempt, pickup)
+                latency("owner_to_sdk", pickup, enter)
             exit_ns = stages[2].get(key, (0,))[0]
             latency("command_to_sdk", attempt, enter)
             latency("sdk_call", enter, exit_ns)
@@ -227,19 +230,23 @@ def power2(n):
     return max(8, 1 << (n - 1).bit_length())
 
 
-def hot_latency_gate(samples, offered):
+def hot_latency_gate(samples, offered, *, limit_ns=1_000_000):
     """Do not let a missing order or a delayed offer disappear from acceptance."""
     spans = samples["scheduled_to_strategy"]
-    violations = sum(t >= 1_000_000 for t in spans)
+    violations = sum(t >= limit_ns for t in spans)
     complete = offered > 0 and len(spans) == offered
     return {"passed": complete and not violations, "complete": complete,
-            "orders_at_or_above_1ms": violations, "max_ns": max(spans, default=None)}
+            "exclusive_limit_ns": limit_ns, "orders_at_or_above_limit": violations,
+            "orders_at_or_above_1ms": sum(t >= 1_000_000 for t in spans), "max_ns": max(spans, default=None)}
 
 
 def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
               trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False, runtime_factory=OfflineRuntime,
               ems_catch_up=False, ems_above_normal=False, driver_above_normal=False,
-              ems_highest=False, ems_performance_pool=False, driver_pool=False, driver_highest=False):
+              ems_highest=False, ems_performance_pool=False, driver_pool=False, driver_highest=False,
+              efficiency_pools=False):
+    if efficiency_pools and (ems_performance_pool or driver_pool):
+        raise ValueError("conflicting hot CPU pools")
     if driver_above_normal and driver_highest:
         raise ValueError("choose one driver thread priority")
     directory.mkdir(parents=True, exist_ok=False)
@@ -248,7 +255,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
                  retained_capacity=power2(total * 6 + 64), max_orders=power2(total * 2),
                  emergency_slots=64, lock_pages=lock_pages, ems_catch_up=ems_catch_up,
                  ems_above_normal=ems_above_normal, ems_highest=ems_highest,
-                 ems_performance_pool=ems_performance_pool,
+                 ems_performance_pool=ems_performance_pool, ems_efficiency_pools=efficiency_pools,
                  wal_max_segments=math.ceil((total * 3 + 1) / 8192),
                  trace_capacity=power2(total * 8 + 64) if trace else 0)
     runtime = runtime_factory(directory / "wal", cfg, native_ingress=True)
@@ -270,7 +277,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         if warmup:
             raw["warmup"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), warmup, rate, 1, 0,
                                               lanes, 5_000_000_000, int(drain_seconds * 1e9),
-                                              driver_above_normal, driver_pool, driver_highest)
+                                              driver_above_normal, driver_pool, driver_highest, efficiency_pools)
             if not raw["warmup"]["settled"]:
                 raise RuntimeError("warmup did not drain")
             cbseq = raw["warmup"]["callback_sequence"]
@@ -291,7 +298,8 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         monitor.start()
         raw["driver"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), orders, rate,
                                           warmup + 1, cbseq, lanes, int(deadline_ms * 1e6),
-                                          int(drain_seconds * 1e9), driver_above_normal, driver_pool, driver_highest)
+                                          int(drain_seconds * 1e9), driver_above_normal, driver_pool, driver_highest,
+                                          efficiency_pools)
         stop_monitor.set()
         monitor.join(5)
         raw["resource_samples"].append(resource_snapshot(processes))
@@ -310,6 +318,8 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     if "driver" not in raw:
         raw["driver"] = {"rows": [], "errors": 1, "settled": False}
     report, samples = analyze(raw["driver"], raw["traces"], trace)
+    if trace and len(samples["to_owner"]) != len(samples["command_to_sdk"]):
+        report["errors"].append("incomplete EMS pickup timeline")
     report["rate_offered_per_second"] = rate
     report["trace_enabled"] = trace
     report["driver_above_normal"] = driver_above_normal
@@ -366,6 +376,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     report["errors"] = sorted(set(report["errors"]))
     report["measurement_valid"] = not report["errors"]
     report["hot_latency_gate"] = hot_latency_gate(samples, orders)
+    report["gate_100us"] = hot_latency_gate(samples, orders, limit_ns=100_000)
     raw["report"] = report
     payload = gzip.compress(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0)
     (directory / "raw.json.gz").write_bytes(payload)
@@ -402,6 +413,8 @@ def main():
     priority = parser.add_mutually_exclusive_group()
     priority.add_argument("--ems-above-normal", action="store_true", help="Windows EMS thread above normal")
     priority.add_argument("--ems-highest", action="store_true", help="Windows EMS thread highest, non-realtime")
+    parser.add_argument("--efficiency-pools", action="store_true", help="Separate Windows efficiency-core groups")
+    parser.add_argument("--require-under-100us", action="store_true", help="Strictly below 100 us including schedule")
     parser.add_argument("--require-sub-ms", action="store_true",
                         help="Require every scheduled order to reach the strategy in under 1 ms")
     parser.add_argument("--lock-pages", action="store_true", help="Require pinned shared RAM, order table and samples")
@@ -431,7 +444,7 @@ def main():
                     ems_catch_up=args.ems_catch_up, lock_pages=args.lock_pages, ems_above_normal=args.ems_above_normal,
                     ems_highest=args.ems_highest, ems_performance_pool=args.ems_performance_pool,
                     driver_above_normal=args.driver_above_normal, driver_pool=args.driver_pool,
-                    driver_highest=args.driver_highest,
+                    driver_highest=args.driver_highest, efficiency_pools=args.efficiency_pools,
                 )
                 trial["name"] = name
                 trial["raw_file"] = f"{name}/raw.json.gz"
@@ -441,6 +454,9 @@ def main():
                 (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
                 print(json.dumps({"name": name, "valid": trial["measurement_valid"], "counts": trial["counts"],
                                   "errors": trial["errors"]}), flush=True)
+    if args.require_under_100us and (not report["runs"] or any(not r["gate_100us"]["passed"] for r in report["runs"])):
+        print("Hot latency check failed. See gate_100us for each run in report.json.")
+        return 1
     if args.require_sub_ms and any(not r["hot_latency_gate"]["passed"] for r in report["runs"]):
         print("Hot latency check failed. See hot_latency_gate for each run in report.json.")
         return 1

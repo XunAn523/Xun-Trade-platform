@@ -21,6 +21,16 @@ def test_driver_priority_conflict(tmp_path):
         run_trial(tmp_path / "invalid", driver_highest=True, driver_above_normal=True)
 
 
+def test_strict_hot_latency_includes_all_offers(tmp_path):
+    spans = {"scheduled_to_strategy": [99_999, 100_000]}
+    gate = hot_latency_gate(spans, 2, limit_ns=100_000)
+    assert not gate["passed"] and gate["orders_at_or_above_limit"] == 1
+    assert gate["orders_at_or_above_1ms"] == 0
+    assert not hot_latency_gate(spans, 3, limit_ns=100_000)["complete"]
+    with pytest.raises(ValueError, match="conflicting"):
+        run_trial(tmp_path / "bad", efficiency_pools=True, driver_pool=True)
+
+
 def test_hot_latency_gate_requires_all_planned_orders():
     assert hot_latency_gate({"scheduled_to_strategy": [999999]}, 1)["passed"]
     assert not hot_latency_gate({"scheduled_to_strategy": [1000000]}, 1)["passed"]
@@ -60,6 +70,14 @@ def test_batch_ack_expansion_and_invalid_measurements():
     assert not report["errors"]
     assert samples["fact_to_durable"] == [45, 38, 25]
     assert samples["command_to_sdk"] == [9]
+    assert samples["to_owner"] == []  # Legacy fixture.
+    with_pickup = copy.deepcopy(lanes)
+    with_pickup[0]["rows"][0][2] = 14
+    result, timed = analyze(driver, with_pickup, True)
+    assert not result["errors"]
+    assert timed["to_owner"] == [3] and timed["owner_to_sdk"] == [6]
+    with_pickup[0]["rows"][0][2] = 21
+    assert analyze(driver, with_pickup, True)[0]["errors"]
     assert samples["sdk_to_reply"] == [9]
     assert samples["reply_to_callback"] == [1]
     assert samples["callback_to_fact"] == [4]
@@ -91,7 +109,9 @@ def test_native_driver_actual_five_process_chain(tmp_path, trace, deadline):
                                 driver_highest=sys.platform == "win32" and trace,
                                 ems_highest=sys.platform == "win32" and trace,
                                 ems_performance_pool=bool(_dual_v2.owner_pool_mask()) and trace,
-                                driver_pool=bool(_dual_v2.owner_pool_mask()) and trace)
+                                driver_pool=bool(_dual_v2.owner_pool_mask()) and trace,
+                                efficiency_pools=all(_dual_v2.efficiency_pool_masks()) and not trace)
+    assert report["config"]["ems_efficiency_pools"] == (all(_dual_v2.efficiency_pool_masks()) and not trace)
     assert report["driver_pool"] == (bool(_dual_v2.owner_pool_mask()) and trace)
     assert report["config"]["ems_highest"] == (sys.platform == "win32" and trace)
     assert report["config"]["ems_performance_pool"] == (bool(_dual_v2.owner_pool_mask()) and trace)
@@ -106,6 +126,7 @@ def test_native_driver_actual_five_process_chain(tmp_path, trace, deadline):
         assert len(samples["scheduled_to_strategy"]) == len(samples["reply_to_callback"]) == 32
         if trace:
             for i in range(32):
+                assert samples["to_owner"][i] + samples["owner_to_sdk"][i] == samples["command_to_sdk"][i]
                 assert sum(samples[k][i] for k in (
                     "scheduling_lateness", "command_to_sdk", "sdk_call", "sdk_to_reply",
                     "reply_to_callback", "callback_to_fact", "fact_to_strategy",

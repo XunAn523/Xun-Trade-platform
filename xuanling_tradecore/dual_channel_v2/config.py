@@ -41,20 +41,23 @@ class Config:
     ems_above_normal: bool = False
     ems_highest: bool = False
     ems_performance_pool: bool = False
+    ems_efficiency_pools: bool = False
 
     def __post_init__(self):
         for field in fields(self):
             if field.name not in ("enabled", "lock_pages", "durability", "trace_capacity", "ems_catch_up",
-                                  "ems_above_normal", "ems_highest", "ems_performance_pool"):
+                                  "ems_above_normal", "ems_highest", "ems_performance_pool", "ems_efficiency_pools"):
                 value = getattr(self, field.name)
                 if type(value) is not int or not 0 < value < 2**63:
                     raise ValueError(f"invalid integer budget: {field.name}")
         if type(self.enabled) is not bool or type(self.lock_pages) is not bool:
             raise ValueError("enable/lock_pages must be bool")
-        for name in ("ems_above_normal", "ems_highest", "ems_performance_pool"):
+        for name in ("ems_above_normal", "ems_highest", "ems_performance_pool", "ems_efficiency_pools"):
             value = getattr(self, name)
             if type(value) is not bool or (value and sys.platform != "win32"):
                 raise ValueError(f"{name} requires bool and can only be enabled on Windows")
+        if self.ems_performance_pool and self.ems_efficiency_pools:
+            raise ValueError("choose one EMS CPU pool")
         if self.ems_above_normal and self.ems_highest:
             raise ValueError("choose one EMS thread priority")
         if type(self.ems_catch_up) is not bool:

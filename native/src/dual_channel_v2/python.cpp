@@ -113,7 +113,7 @@ struct OwnerHandle {
     PyObject* mapping_ref;
     OfflineSdk sdk;
     ScanPolicy policy;
-    bool above_normal{}, highest{}, performance_pool{};
+    bool above_normal{}, highest{}, performance_pool{}, efficiency_pools{};
     std::unique_ptr<Owner> owner;
     OwnerHandle(PyObject* obj, Mapping& m, std::uint64_t token, Kind kind, ScanPolicy policy_)
         : mapping_ref(obj), sdk(kind), policy(policy_), owner(std::make_unique<Owner>(m, sdk, token)) { Py_INCREF(obj); }
@@ -127,9 +127,14 @@ PyObject* create_owner(PyObject*, PyObject* args) {
     PyObject* above_normal = Py_False;
     PyObject* highest = Py_False;
     PyObject* pool = Py_False;
-    if (!PyArg_ParseTuple(args, "OKI|O!O!O!O!", &obj, &token, &outcome, &PyBool_Type, &catch_up,
+    PyObject* efficient = Py_False;
+    if (!PyArg_ParseTuple(args, "OKI|O!O!O!O!O!", &obj, &token, &outcome, &PyBool_Type, &catch_up,
                           &PyBool_Type, &above_normal, &PyBool_Type, &highest,
-                          &PyBool_Type, &pool)) return nullptr;
+                          &PyBool_Type, &pool, &PyBool_Type, &efficient)) return nullptr;
+    if (pool == Py_True && efficient == Py_True) {
+        PyErr_SetString(PyExc_ValueError, "choose one EMS CPU pool");
+        return nullptr;
+    }
     if (above_normal == Py_True && highest == Py_True) {
         PyErr_SetString(PyExc_ValueError, "choose one EMS thread priority");
         return nullptr;
@@ -142,6 +147,7 @@ PyObject* create_owner(PyObject*, PyObject* args) {
         owner->above_normal = above_normal == Py_True;
         owner->highest = highest == Py_True;
         owner->performance_pool = pool == Py_True;
+        owner->efficiency_pools = efficient == Py_True;
         auto* result = PyCapsule_New(owner.get(), owner_name, destroy_owner);
         if (result) owner.release(); return result;
     } catch (...) { translate(); return nullptr; }
@@ -155,6 +161,13 @@ struct AllowThreads {
     PyThreadState* state = PyEval_SaveThread();
     ~AllowThreads() { PyEval_RestoreThread(state); }
 };
+PyObject* efficient_masks(PyObject*, PyObject*) {
+    try {
+        return Py_BuildValue("(KK)",
+            static_cast<unsigned long long>(cpu_pool_mask(Placement::efficient_owner)),
+            static_cast<unsigned long long>(cpu_pool_mask(Placement::efficient_driver)));
+    } catch (...) { translate(); return nullptr; }
+}
 PyObject* pool_mask(PyObject*, PyObject*) {
     try { return PyLong_FromUnsignedLongLong(owner_pool_mask()); }
     catch (...) { translate(); return nullptr; }
@@ -164,7 +177,8 @@ PyObject* run_owner(PyObject*, PyObject* obj) {
     if (!owner) return nullptr;
     try {
         AllowThreads unlocked;
-        ScopedOwnerPool placement(owner->performance_pool);
+        ScopedOwnerPool placement(owner->performance_pool || owner->efficiency_pools,
+                                  owner->efficiency_pools ? Placement::efficient_owner : Placement::owner);
         OwnerPriority priority(owner->above_normal, owner->highest);
         owner->owner->run(owner->policy);
     } catch (...) { translate(); return nullptr; }
@@ -364,19 +378,21 @@ PyObject* run_benchmark(PyObject*, PyObject* args) {
     PyObject* priority = Py_False;
     PyObject* pool = Py_False;
     PyObject* highest = Py_False;
-    if (!PyArg_ParseTuple(args, "OKIIKKIKK|O!O!O!", &obj, &token, &count, &rate, &first, &cbseq,
+    PyObject* efficient = Py_False;
+    if (!PyArg_ParseTuple(args, "OKIIKKIKK|O!O!O!O!", &obj, &token, &count, &rate, &first, &cbseq,
                           &lanes, &deadline, &drain, &PyBool_Type, &priority, &PyBool_Type, &pool,
-                          &PyBool_Type, &highest)) return nullptr;
+                          &PyBool_Type, &highest, &PyBool_Type, &efficient)) return nullptr;
     const bool driver_above_normal = priority == Py_True;
     const bool driver_pool = pool == Py_True;
     const bool driver_highest = highest == Py_True;
+    const bool efficiency_pools = efficient == Py_True;
     auto* m = mapping(obj); if (!m) return nullptr;
     try {
         BenchResult result;
         {
             AllowThreads unlocked;
             result = benchmark(*m, token, count, rate, first, cbseq, lanes, deadline, drain,
-                               BenchDrain::full, {}, driver_above_normal, driver_pool, driver_highest);
+                               BenchDrain::full, {}, driver_above_normal, driver_pool, driver_highest, efficiency_pools);
         }
         auto* rows = PyList_New(static_cast<Py_ssize_t>(result.samples.size())); if (!rows) return nullptr;
         for (std::size_t n = 0; n < result.samples.size(); ++n) {
@@ -405,6 +421,7 @@ PyMethodDef methods[] = {
     {"push", push, METH_VARARGS, nullptr}, {"take", take, METH_VARARGS, nullptr},
     {"info", info, METH_O, nullptr}, {"claim", claim, METH_VARARGS, nullptr},
     {"unclaim", unclaim, METH_VARARGS, nullptr},
+    {"efficiency_pool_masks", efficient_masks, METH_NOARGS, nullptr},
     {"owner_pool_mask", pool_mask, METH_NOARGS, nullptr},
     {"offline_owner", create_owner, METH_VARARGS, nullptr}, {"owner_step", step_owner, METH_O, nullptr},
     {"owner_run", run_owner, METH_O, nullptr}, {"stop", stop, METH_VARARGS, nullptr},
