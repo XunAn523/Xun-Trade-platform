@@ -1186,5 +1186,2715 @@
       458752,
       4278255615
     ]
+  },
+  "p04_builds": {
+    "before": "4ea986bdeb103ea70f05810ac385d9a958a0e9ca572dd43fa137087e37ad4def",
+    "after": "a322dcb59e8aac5802d309589db26c55d9d080e9629c65b25735be3885dcbd44",
+    "installed": "419e82b90e61c1b27a8abc1180229d6049e11f23773c5e6a7d72b0cf4b05ff38"
+  },
+  "p04_pilot": {
+    "ee": {
+      "samples": 240000,
+      "metrics": {
+        "to_owner": {
+          "mean": 257.86,
+          "p50": 200,
+          "p99": 1000,
+          "p999": 13800,
+          "max": 78300,
+          "over_10us": 412,
+          "over_100us": 0
+        },
+        "owner_to_sdk": {
+          "mean": 238.33,
+          "p50": 200,
+          "p99": 500,
+          "p999": 900,
+          "max": 11600,
+          "over_10us": 3,
+          "over_100us": 0
+        },
+        "to_intent": {
+          "mean": 428.91,
+          "p50": 400,
+          "p99": 1200,
+          "p999": 14000,
+          "max": 78400,
+          "over_10us": 435,
+          "over_100us": 0
+        },
+        "intent_to_sdk": {
+          "mean": 67.29,
+          "p50": 100,
+          "p99": 100,
+          "p999": 300,
+          "max": 10300,
+          "over_10us": 1,
+          "over_100us": 0
+        },
+        "command": {
+          "mean": 496.19,
+          "p50": 400,
+          "p99": 1400,
+          "p999": 14000,
+          "max": 78500,
+          "over_10us": 445,
+          "over_100us": 0
+        },
+        "callback": {
+          "mean": 510.73,
+          "p50": 500,
+          "p99": 1000,
+          "p999": 3000,
+          "max": 40300,
+          "over_10us": 19,
+          "over_100us": 0
+        },
+        "driver_late": {
+          "mean": 27.48,
+          "p50": 0,
+          "p99": 100,
+          "p999": 7600,
+          "max": 41100,
+          "over_10us": 187,
+          "over_100us": 0
+        },
+        "sdk": {
+          "mean": 39.82,
+          "p50": 0,
+          "p99": 100,
+          "p999": 300,
+          "max": 10400,
+          "over_10us": 1,
+          "over_100us": 0
+        },
+        "scheduled_to_owner": {
+          "mean": 285.34,
+          "p50": 200,
+          "p99": 1300,
+          "p999": 22700,
+          "max": 87800,
+          "over_10us": 586,
+          "over_100us": 0
+        },
+        "scheduled_to_sdk": {
+          "mean": 523.67,
+          "p50": 400,
+          "p99": 1700,
+          "p999": 22900,
+          "max": 88100,
+          "over_10us": 620,
+          "over_100us": 0
+        },
+        "callback_to_fact": {
+          "mean": 298.42,
+          "p50": 300,
+          "p99": 700,
+          "p999": 2000,
+          "max": 30800,
+          "over_10us": 8,
+          "over_100us": 0
+        },
+        "fact_to_strategy": {
+          "mean": 212.32,
+          "p50": 200,
+          "p99": 400,
+          "p999": 1000,
+          "max": 40000,
+          "over_10us": 10,
+          "over_100us": 0
+        },
+        "sdk_to_reply": {
+          "mean": 282.75,
+          "p50": 300,
+          "p99": 500,
+          "p999": 1300,
+          "max": 42400,
+          "over_10us": 16,
+          "over_100us": 0
+        },
+        "reply_to_callback": {
+          "mean": 104.84,
+          "p50": 100,
+          "p99": 300,
+          "p999": 500,
+          "max": 11100,
+          "over_10us": 1,
+          "over_100us": 0
+        },
+        "scheduled_to_strategy": {
+          "mean": 1461.82,
+          "p50": 1300,
+          "p99": 3800,
+          "p999": 25100,
+          "max": 90000,
+          "over_10us": 815,
+          "over_100us": 0
+        }
+      },
+      "gate_100us": {
+        "status": "passed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 0,
+          "owner_to_sdk": 0,
+          "to_intent": 0,
+          "intent_to_sdk": 0,
+          "command": 0,
+          "callback": 0,
+          "driver_late": 0,
+          "sdk": 0,
+          "scheduled_to_owner": 0,
+          "scheduled_to_sdk": 0,
+          "callback_to_fact": 0,
+          "fact_to_strategy": 0,
+          "sdk_to_reply": 0,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 0
+        },
+        "orders_at_or_above_limit": 0,
+        "slowest": {
+          "file": "ee-017.csv",
+          "sequence": 1278,
+          "to_owner": 71200,
+          "owner_to_sdk": 300,
+          "to_intent": 71400,
+          "intent_to_sdk": 100,
+          "command": 71500,
+          "callback": 1400,
+          "driver_late": 16600,
+          "sdk": 100,
+          "scheduled_to_owner": 87800,
+          "scheduled_to_sdk": 88100,
+          "callback_to_fact": 1100,
+          "fact_to_strategy": 300,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "scheduled_to_strategy": 90000
+        }
+      },
+      "process_faults": {
+        "measured_runs": 24,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "offered_seconds": 0.48
+    },
+    "ep": {
+      "samples": 240000,
+      "metrics": {
+        "to_owner": {
+          "mean": 227.35,
+          "p50": 200,
+          "p99": 500,
+          "p999": 15000,
+          "max": 69300,
+          "over_10us": 343,
+          "over_100us": 0
+        },
+        "owner_to_sdk": {
+          "mean": 235.05,
+          "p50": 200,
+          "p99": 500,
+          "p999": 800,
+          "max": 13800,
+          "over_10us": 4,
+          "over_100us": 0
+        },
+        "to_intent": {
+          "mean": 396.76,
+          "p50": 300,
+          "p99": 800,
+          "p999": 15200,
+          "max": 69300,
+          "over_10us": 350,
+          "over_100us": 0
+        },
+        "intent_to_sdk": {
+          "mean": 65.64,
+          "p50": 100,
+          "p99": 100,
+          "p999": 300,
+          "max": 9600,
+          "over_10us": 0,
+          "over_100us": 0
+        },
+        "command": {
+          "mean": 462.4,
+          "p50": 400,
+          "p99": 900,
+          "p999": 15200,
+          "max": 69400,
+          "over_10us": 354,
+          "over_100us": 0
+        },
+        "callback": {
+          "mean": 466.1,
+          "p50": 500,
+          "p99": 800,
+          "p999": 1600,
+          "max": 36900,
+          "over_10us": 12,
+          "over_100us": 0
+        },
+        "driver_late": {
+          "mean": 43.44,
+          "p50": 0,
+          "p99": 100,
+          "p999": 8100,
+          "max": 143500,
+          "over_10us": 202,
+          "over_100us": 23
+        },
+        "sdk": {
+          "mean": 35.0,
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 11400,
+          "over_10us": 2,
+          "over_100us": 0
+        },
+        "scheduled_to_owner": {
+          "mean": 270.79,
+          "p50": 200,
+          "p99": 800,
+          "p999": 23200,
+          "max": 144500,
+          "over_10us": 530,
+          "over_100us": 35
+        },
+        "scheduled_to_sdk": {
+          "mean": 505.84,
+          "p50": 400,
+          "p99": 1200,
+          "p999": 23500,
+          "max": 144700,
+          "over_10us": 546,
+          "over_100us": 36
+        },
+        "callback_to_fact": {
+          "mean": 277.3,
+          "p50": 300,
+          "p99": 600,
+          "p999": 1000,
+          "max": 36700,
+          "over_10us": 9,
+          "over_100us": 0
+        },
+        "fact_to_strategy": {
+          "mean": 188.8,
+          "p50": 200,
+          "p99": 300,
+          "p999": 600,
+          "max": 10900,
+          "over_10us": 2,
+          "over_100us": 0
+        },
+        "sdk_to_reply": {
+          "mean": 259.86,
+          "p50": 200,
+          "p99": 500,
+          "p999": 1000,
+          "max": 144800,
+          "over_10us": 14,
+          "over_100us": 1
+        },
+        "reply_to_callback": {
+          "mean": 85.97,
+          "p50": 100,
+          "p99": 200,
+          "p999": 400,
+          "max": 35900,
+          "over_10us": 3,
+          "over_100us": 0
+        },
+        "scheduled_to_strategy": {
+          "mean": 1352.77,
+          "p50": 1200,
+          "p99": 2600,
+          "p999": 25300,
+          "max": 146500,
+          "over_10us": 654,
+          "over_100us": 38
+        }
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 0,
+          "owner_to_sdk": 0,
+          "to_intent": 0,
+          "intent_to_sdk": 0,
+          "command": 0,
+          "callback": 0,
+          "driver_late": 23,
+          "sdk": 0,
+          "scheduled_to_owner": 36,
+          "scheduled_to_sdk": 36,
+          "callback_to_fact": 0,
+          "fact_to_strategy": 0,
+          "sdk_to_reply": 1,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 38
+        },
+        "orders_at_or_above_limit": 38,
+        "slowest": {
+          "file": "ep-016.csv",
+          "sequence": 3416,
+          "to_owner": 200,
+          "owner_to_sdk": 300,
+          "to_intent": 400,
+          "intent_to_sdk": 100,
+          "command": 500,
+          "callback": 1100,
+          "driver_late": 0,
+          "sdk": 0,
+          "scheduled_to_owner": 200,
+          "scheduled_to_sdk": 500,
+          "callback_to_fact": 900,
+          "fact_to_strategy": 200,
+          "sdk_to_reply": 144800,
+          "reply_to_callback": 100,
+          "scheduled_to_strategy": 146500
+        }
+      },
+      "process_faults": {
+        "measured_runs": 24,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "offered_seconds": 0.48
+    },
+    "pp": {
+      "samples": 240000,
+      "metrics": {
+        "to_owner": {
+          "mean": 217.91,
+          "p50": 200,
+          "p99": 500,
+          "p999": 15200,
+          "max": 78500,
+          "over_10us": 356,
+          "over_100us": 0
+        },
+        "owner_to_sdk": {
+          "mean": 213.53,
+          "p50": 200,
+          "p99": 400,
+          "p999": 700,
+          "max": 56200,
+          "over_10us": 9,
+          "over_100us": 0
+        },
+        "to_intent": {
+          "mean": 383.02,
+          "p50": 300,
+          "p99": 900,
+          "p999": 15600,
+          "max": 78700,
+          "over_10us": 377,
+          "over_100us": 0
+        },
+        "intent_to_sdk": {
+          "mean": 48.42,
+          "p50": 0,
+          "p99": 100,
+          "p999": 300,
+          "max": 16800,
+          "over_10us": 2,
+          "over_100us": 0
+        },
+        "command": {
+          "mean": 431.44,
+          "p50": 400,
+          "p99": 900,
+          "p999": 15800,
+          "max": 78800,
+          "over_10us": 381,
+          "over_100us": 0
+        },
+        "callback": {
+          "mean": 391.33,
+          "p50": 400,
+          "p99": 700,
+          "p999": 1500,
+          "max": 43400,
+          "over_10us": 13,
+          "over_100us": 0
+        },
+        "driver_late": {
+          "mean": 30.0,
+          "p50": 0,
+          "p99": 0,
+          "p999": 6700,
+          "max": 82800,
+          "over_10us": 152,
+          "over_100us": 0
+        },
+        "sdk": {
+          "mean": 24.33,
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 6100,
+          "over_10us": 0,
+          "over_100us": 0
+        },
+        "scheduled_to_owner": {
+          "mean": 247.91,
+          "p50": 200,
+          "p99": 1100,
+          "p999": 22400,
+          "max": 83800,
+          "over_10us": 543,
+          "over_100us": 0
+        },
+        "scheduled_to_sdk": {
+          "mean": 461.44,
+          "p50": 400,
+          "p99": 1400,
+          "p999": 22800,
+          "max": 84100,
+          "over_10us": 571,
+          "over_100us": 0
+        },
+        "callback_to_fact": {
+          "mean": 242.25,
+          "p50": 200,
+          "p99": 500,
+          "p999": 1000,
+          "max": 43200,
+          "over_10us": 10,
+          "over_100us": 0
+        },
+        "fact_to_strategy": {
+          "mean": 149.09,
+          "p50": 100,
+          "p99": 300,
+          "p999": 500,
+          "max": 12000,
+          "over_10us": 2,
+          "over_100us": 0
+        },
+        "sdk_to_reply": {
+          "mean": 184.45,
+          "p50": 200,
+          "p99": 400,
+          "p999": 700,
+          "max": 80000,
+          "over_10us": 10,
+          "over_100us": 0
+        },
+        "reply_to_callback": {
+          "mean": 94.02,
+          "p50": 100,
+          "p99": 200,
+          "p999": 500,
+          "max": 49200,
+          "over_10us": 2,
+          "over_100us": 0
+        },
+        "scheduled_to_strategy": {
+          "mean": 1155.57,
+          "p50": 1000,
+          "p99": 2800,
+          "p999": 25000,
+          "max": 85400,
+          "over_10us": 670,
+          "over_100us": 0
+        }
+      },
+      "gate_100us": {
+        "status": "passed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 0,
+          "owner_to_sdk": 0,
+          "to_intent": 0,
+          "intent_to_sdk": 0,
+          "command": 0,
+          "callback": 0,
+          "driver_late": 0,
+          "sdk": 0,
+          "scheduled_to_owner": 0,
+          "scheduled_to_sdk": 0,
+          "callback_to_fact": 0,
+          "fact_to_strategy": 0,
+          "sdk_to_reply": 0,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 0
+        },
+        "orders_at_or_above_limit": 0,
+        "slowest": {
+          "file": "pp-015.csv",
+          "sequence": 1917,
+          "to_owner": 17700,
+          "owner_to_sdk": 200,
+          "to_intent": 17900,
+          "intent_to_sdk": 0,
+          "command": 17900,
+          "callback": 700,
+          "driver_late": 0,
+          "sdk": 100,
+          "scheduled_to_owner": 17700,
+          "scheduled_to_sdk": 17900,
+          "callback_to_fact": 400,
+          "fact_to_strategy": 300,
+          "sdk_to_reply": 66600,
+          "reply_to_callback": 100,
+          "scheduled_to_strategy": 85400
+        }
+      },
+      "process_faults": {
+        "measured_runs": 24,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "offered_seconds": 0.48
+    },
+    "pe": {
+      "samples": 240000,
+      "metrics": {
+        "to_owner": {
+          "mean": 243.63,
+          "p50": 200,
+          "p99": 600,
+          "p999": 10000,
+          "max": 121500,
+          "over_10us": 238,
+          "over_100us": 1
+        },
+        "owner_to_sdk": {
+          "mean": 202.43,
+          "p50": 200,
+          "p99": 400,
+          "p999": 1000,
+          "max": 30600,
+          "over_10us": 3,
+          "over_100us": 0
+        },
+        "to_intent": {
+          "mean": 399.73,
+          "p50": 300,
+          "p99": 1000,
+          "p999": 10300,
+          "max": 121900,
+          "over_10us": 248,
+          "over_100us": 1
+        },
+        "intent_to_sdk": {
+          "mean": 46.33,
+          "p50": 0,
+          "p99": 100,
+          "p999": 300,
+          "max": 7200,
+          "over_10us": 0,
+          "over_100us": 0
+        },
+        "command": {
+          "mean": 446.06,
+          "p50": 400,
+          "p99": 1100,
+          "p999": 10300,
+          "max": 122200,
+          "over_10us": 251,
+          "over_100us": 1
+        },
+        "callback": {
+          "mean": 427.43,
+          "p50": 400,
+          "p99": 800,
+          "p999": 2000,
+          "max": 127200,
+          "over_10us": 14,
+          "over_100us": 1
+        },
+        "driver_late": {
+          "mean": 40.01,
+          "p50": 0,
+          "p99": 100,
+          "p999": 8100,
+          "max": 121200,
+          "over_10us": 197,
+          "over_100us": 12
+        },
+        "sdk": {
+          "mean": 29.03,
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 10900,
+          "over_10us": 1,
+          "over_100us": 0
+        },
+        "scheduled_to_owner": {
+          "mean": 283.64,
+          "p50": 200,
+          "p99": 1000,
+          "p999": 19200,
+          "max": 121600,
+          "over_10us": 447,
+          "over_100us": 19
+        },
+        "scheduled_to_sdk": {
+          "mean": 486.07,
+          "p50": 400,
+          "p99": 1400,
+          "p999": 19600,
+          "max": 122200,
+          "over_10us": 459,
+          "over_100us": 19
+        },
+        "callback_to_fact": {
+          "mean": 256.73,
+          "p50": 200,
+          "p99": 500,
+          "p999": 1400,
+          "max": 91000,
+          "over_10us": 10,
+          "over_100us": 0
+        },
+        "fact_to_strategy": {
+          "mean": 170.7,
+          "p50": 200,
+          "p99": 300,
+          "p999": 900,
+          "max": 117500,
+          "over_10us": 5,
+          "over_100us": 1
+        },
+        "sdk_to_reply": {
+          "mean": 204.26,
+          "p50": 200,
+          "p99": 400,
+          "p999": 1200,
+          "max": 117200,
+          "over_10us": 17,
+          "over_100us": 2
+        },
+        "reply_to_callback": {
+          "mean": 104.7,
+          "p50": 100,
+          "p99": 300,
+          "p999": 500,
+          "max": 10400,
+          "over_10us": 1,
+          "over_100us": 0
+        },
+        "scheduled_to_strategy": {
+          "mean": 1251.49,
+          "p50": 1100,
+          "p99": 2500,
+          "p999": 22400,
+          "max": 128200,
+          "over_10us": 553,
+          "over_100us": 23
+        }
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 1,
+          "owner_to_sdk": 0,
+          "to_intent": 1,
+          "intent_to_sdk": 0,
+          "command": 1,
+          "callback": 1,
+          "driver_late": 13,
+          "sdk": 0,
+          "scheduled_to_owner": 19,
+          "scheduled_to_sdk": 19,
+          "callback_to_fact": 0,
+          "fact_to_strategy": 1,
+          "sdk_to_reply": 2,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 23
+        },
+        "orders_at_or_above_limit": 23,
+        "slowest": {
+          "file": "pe-007.csv",
+          "sequence": 6041,
+          "to_owner": 200,
+          "owner_to_sdk": 400,
+          "to_intent": 500,
+          "intent_to_sdk": 100,
+          "command": 600,
+          "callback": 127200,
+          "driver_late": 0,
+          "sdk": 0,
+          "scheduled_to_owner": 200,
+          "scheduled_to_sdk": 600,
+          "callback_to_fact": 9700,
+          "fact_to_strategy": 117500,
+          "sdk_to_reply": 200,
+          "reply_to_callback": 200,
+          "scheduled_to_strategy": 128200
+        }
+      },
+      "process_faults": {
+        "measured_runs": 24,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "offered_seconds": 0.48
+    }
+  },
+  "p04_pilot_masks": {
+    "ee": [
+      11534336,
+      458752
+    ],
+    "ep": [
+      11534336,
+      32768
+    ],
+    "pp": [
+      2048,
+      32768
+    ],
+    "pe": [
+      2048,
+      458752
+    ]
+  },
+  "p04_plan": {
+    "masks": [
+      327680,
+      3145728
+    ],
+    "layout": {
+      "halves": [
+        16711680,
+        4278190080
+      ],
+      "allowed": 4294967295,
+      "l2": [
+        3,
+        12,
+        48,
+        192,
+        768,
+        3072,
+        12288,
+        49152,
+        983040,
+        15728640,
+        251658240,
+        4026531840
+      ]
+    },
+    "source": "live+etw",
+    "hot_l2": [
+      983040,
+      15728640
+    ],
+    "metrics": {
+      "16": {
+        "busy_pct": 40.91,
+        "irq_per_s": 6438,
+        "dpc_per_s": 114,
+        "switches_per_s": 11870,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2406,
+        "dpc_p99_us": 59.3,
+        "dpc_max_us": 114.5,
+        "dpc_us_per_s": 1079.01,
+        "burst_max_us": 114.5,
+        "burst_ge50_per_s": 2.4692,
+        "burst_ge100_per_s": 0.1543,
+        "score": 191
+      },
+      "17": {
+        "busy_pct": 18.18,
+        "irq_per_s": 6050,
+        "dpc_per_s": 80,
+        "switches_per_s": 12480,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2615,
+        "dpc_p99_us": 57.2,
+        "dpc_max_us": 95.2,
+        "dpc_us_per_s": 1165.87,
+        "burst_max_us": 123.6,
+        "burst_ge50_per_s": 2.6235,
+        "burst_ge100_per_s": 0.2058,
+        "score": 177
+      },
+      "18": {
+        "busy_pct": 18.18,
+        "irq_per_s": 5921,
+        "dpc_per_s": 74,
+        "switches_per_s": 12543,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2396,
+        "dpc_p99_us": 54.7,
+        "dpc_max_us": 100.0,
+        "dpc_us_per_s": 972.01,
+        "burst_max_us": 128.9,
+        "burst_ge50_per_s": 1.749,
+        "burst_ge100_per_s": 0.1543,
+        "score": 95
+      },
+      "19": {
+        "busy_pct": 18.18,
+        "irq_per_s": 5673,
+        "dpc_per_s": 129,
+        "switches_per_s": 12730,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2623,
+        "dpc_p99_us": 56.3,
+        "dpc_max_us": 94.0,
+        "dpc_us_per_s": 1145.04,
+        "burst_max_us": 134.5,
+        "burst_ge50_per_s": 2.7264,
+        "burst_ge100_per_s": 0.2572,
+        "score": 202
+      },
+      "20": {
+        "busy_pct": 18.18,
+        "irq_per_s": 5719,
+        "dpc_per_s": 74,
+        "switches_per_s": 11702,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2189,
+        "dpc_p99_us": 56.8,
+        "dpc_max_us": 109.3,
+        "dpc_us_per_s": 821.85,
+        "burst_max_us": 110.6,
+        "burst_ge50_per_s": 1.4404,
+        "burst_ge100_per_s": 0.1543,
+        "score": 76
+      },
+      "21": {
+        "busy_pct": 18.18,
+        "irq_per_s": 5667,
+        "dpc_per_s": 103,
+        "switches_per_s": 12715,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2073,
+        "dpc_p99_us": 53.2,
+        "dpc_max_us": 105.7,
+        "dpc_us_per_s": 917.25,
+        "burst_max_us": 143.0,
+        "burst_ge50_per_s": 1.4404,
+        "burst_ge100_per_s": 0.1543,
+        "score": 107
+      },
+      "22": {
+        "busy_pct": 13.64,
+        "irq_per_s": 5501,
+        "dpc_per_s": 111,
+        "switches_per_s": 12018,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2365,
+        "dpc_p99_us": 60.3,
+        "dpc_max_us": 99.9,
+        "dpc_us_per_s": 997.97,
+        "burst_max_us": 124.3,
+        "burst_ge50_per_s": 2.212,
+        "burst_ge100_per_s": 0.1543,
+        "score": 127
+      },
+      "23": {
+        "busy_pct": 18.18,
+        "irq_per_s": 5447,
+        "dpc_per_s": 109,
+        "switches_per_s": 12130,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2429,
+        "dpc_p99_us": 41.5,
+        "dpc_max_us": 106.2,
+        "dpc_us_per_s": 891.6,
+        "burst_max_us": 124.2,
+        "burst_ge50_per_s": 1.2346,
+        "burst_ge100_per_s": 0.3087,
+        "score": 118
+      },
+      "24": {
+        "busy_pct": 13.64,
+        "irq_per_s": 5793,
+        "dpc_per_s": 146,
+        "switches_per_s": 12111,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2693,
+        "dpc_p99_us": 53.0,
+        "dpc_max_us": 92.4,
+        "dpc_us_per_s": 972.39,
+        "burst_max_us": 123.2,
+        "burst_ge50_per_s": 1.5947,
+        "burst_ge100_per_s": 0.3601,
+        "score": 132
+      },
+      "25": {
+        "busy_pct": 31.82,
+        "irq_per_s": 5916,
+        "dpc_per_s": 97,
+        "switches_per_s": 12993,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2700,
+        "dpc_p99_us": 56.7,
+        "dpc_max_us": 106.3,
+        "dpc_us_per_s": 1053.92,
+        "burst_max_us": 142.5,
+        "burst_ge50_per_s": 2.0577,
+        "burst_ge100_per_s": 0.2572,
+        "score": 208
+      },
+      "26": {
+        "busy_pct": 18.18,
+        "irq_per_s": 5390,
+        "dpc_per_s": 77,
+        "switches_per_s": 13195,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2832,
+        "dpc_p99_us": 56.8,
+        "dpc_max_us": 110.1,
+        "dpc_us_per_s": 1105.3,
+        "burst_max_us": 130.1,
+        "burst_ge50_per_s": 2.1091,
+        "burst_ge100_per_s": 0.4115,
+        "score": 217
+      },
+      "27": {
+        "busy_pct": 9.09,
+        "irq_per_s": 5070,
+        "dpc_per_s": 111,
+        "switches_per_s": 13435,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2827,
+        "dpc_p99_us": 60.8,
+        "dpc_max_us": 104.6,
+        "dpc_us_per_s": 1080.71,
+        "burst_max_us": 167.9,
+        "burst_ge50_per_s": 2.9322,
+        "burst_ge100_per_s": 0.4115,
+        "score": 260
+      },
+      "28": {
+        "busy_pct": 4.55,
+        "irq_per_s": 4387,
+        "dpc_per_s": 149,
+        "switches_per_s": 12837,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 3126,
+        "dpc_p99_us": 79.7,
+        "dpc_max_us": 134.6,
+        "dpc_us_per_s": 1511.22,
+        "burst_max_us": 201.3,
+        "burst_ge50_per_s": 7.7163,
+        "burst_ge100_per_s": 1.1317,
+        "score": 325
+      },
+      "29": {
+        "busy_pct": 13.64,
+        "irq_per_s": 5624,
+        "dpc_per_s": 134,
+        "switches_per_s": 13032,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2745,
+        "dpc_p99_us": 54.1,
+        "dpc_max_us": 118.8,
+        "dpc_us_per_s": 1010.81,
+        "burst_max_us": 155.4,
+        "burst_ge50_per_s": 1.9034,
+        "burst_ge100_per_s": 0.6173,
+        "score": 238
+      },
+      "30": {
+        "busy_pct": 22.73,
+        "irq_per_s": 5293,
+        "dpc_per_s": 114,
+        "switches_per_s": 12567,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2883,
+        "dpc_p99_us": 58.7,
+        "dpc_max_us": 107.9,
+        "dpc_us_per_s": 1060.68,
+        "burst_max_us": 132.9,
+        "burst_ge50_per_s": 2.4692,
+        "burst_ge100_per_s": 0.3087,
+        "score": 233
+      },
+      "31": {
+        "busy_pct": 27.27,
+        "irq_per_s": 5893,
+        "dpc_per_s": 94,
+        "switches_per_s": 13028,
+        "isr_count": 0,
+        "isr_p99_us": 0,
+        "isr_max_us": 0,
+        "isr_us_per_s": 0.0,
+        "dpc_count": 2719,
+        "dpc_p99_us": 60.4,
+        "dpc_max_us": 92.0,
+        "dpc_us_per_s": 1004.27,
+        "burst_max_us": 121.6,
+        "burst_ge50_per_s": 2.2634,
+        "burst_ge100_per_s": 0.1543,
+        "score": 141
+      }
+    },
+    "weights": {
+      "busy_pct": 2,
+      "irq_per_s": 1,
+      "dpc_per_s": 2,
+      "switches_per_s": 1,
+      "dpc_p99_us": 3,
+      "dpc_max_us": 3,
+      "dpc_us_per_s": 2,
+      "isr_p99_us": 1,
+      "isr_max_us": 2,
+      "isr_us_per_s": 1,
+      "burst_ge50_per_s": 3,
+      "burst_ge100_per_s": 5,
+      "burst_max_us": 3
+    },
+    "efficient_masks": [
+      11534336,
+      458752
+    ],
+    "policy": "paired-pools",
+    "note": "",
+    "profile_time": 1798288650.6689763,
+    "effective": [
+      327680,
+      3145728,
+      4278255615
+    ]
+  },
+  "p04_native": {
+    "before": {
+      "samples": 1200000,
+      "metrics": {
+        "to_owner": {
+          "mean": 238.78,
+          "p50": 200,
+          "p99": 300,
+          "p999": 9500,
+          "max": 118200,
+          "over_10us": 1137,
+          "over_100us": 31
+        },
+        "owner_to_sdk": {
+          "mean": 217.45,
+          "p50": 200,
+          "p99": 400,
+          "p999": 500,
+          "max": 12500,
+          "over_10us": 6,
+          "over_100us": 0
+        },
+        "to_intent": {
+          "mean": 389.07,
+          "p50": 300,
+          "p99": 600,
+          "p999": 9800,
+          "max": 118300,
+          "over_10us": 1158,
+          "over_100us": 31
+        },
+        "intent_to_sdk": {
+          "mean": 67.15,
+          "p50": 100,
+          "p99": 100,
+          "p999": 200,
+          "max": 7800,
+          "over_10us": 0,
+          "over_100us": 0
+        },
+        "command": {
+          "mean": 456.23,
+          "p50": 400,
+          "p99": 600,
+          "p999": 9800,
+          "max": 118400,
+          "over_10us": 1170,
+          "over_100us": 31
+        },
+        "callback": {
+          "mean": 481.27,
+          "p50": 500,
+          "p99": 700,
+          "p999": 1300,
+          "max": 115200,
+          "over_10us": 52,
+          "over_100us": 3
+        },
+        "driver_late": {
+          "mean": 26.61,
+          "p50": 0,
+          "p99": 0,
+          "p999": 6100,
+          "max": 108400,
+          "over_10us": 770,
+          "over_100us": 5
+        },
+        "sdk": {
+          "mean": 36.56,
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 10400,
+          "over_10us": 1,
+          "over_100us": 0
+        },
+        "scheduled_to_owner": {
+          "mean": 265.39,
+          "p50": 200,
+          "p99": 300,
+          "p999": 18000,
+          "max": 123300,
+          "over_10us": 2013,
+          "over_100us": 40
+        },
+        "scheduled_to_sdk": {
+          "mean": 482.83,
+          "p50": 400,
+          "p99": 700,
+          "p999": 18200,
+          "max": 123500,
+          "over_10us": 2063,
+          "over_100us": 41
+        },
+        "callback_to_fact": {
+          "mean": 276.39,
+          "p50": 300,
+          "p99": 400,
+          "p999": 800,
+          "max": 114900,
+          "over_10us": 17,
+          "over_100us": 2
+        },
+        "fact_to_strategy": {
+          "mean": 204.88,
+          "p50": 200,
+          "p99": 300,
+          "p999": 400,
+          "max": 109200,
+          "over_10us": 28,
+          "over_100us": 1
+        },
+        "sdk_to_reply": {
+          "mean": 257.6,
+          "p50": 300,
+          "p99": 400,
+          "p999": 600,
+          "max": 85300,
+          "over_10us": 49,
+          "over_100us": 0
+        },
+        "reply_to_callback": {
+          "mean": 98.75,
+          "p50": 100,
+          "p99": 200,
+          "p999": 300,
+          "max": 28900,
+          "over_10us": 13,
+          "over_100us": 0
+        },
+        "scheduled_to_strategy": {
+          "mean": 1357.01,
+          "p50": 1300,
+          "p99": 1900,
+          "p999": 20300,
+          "max": 124300,
+          "over_10us": 2449,
+          "over_100us": 49
+        }
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 31,
+          "owner_to_sdk": 0,
+          "to_intent": 31,
+          "intent_to_sdk": 0,
+          "command": 31,
+          "callback": 3,
+          "driver_late": 5,
+          "sdk": 0,
+          "scheduled_to_owner": 41,
+          "scheduled_to_sdk": 41,
+          "callback_to_fact": 2,
+          "fact_to_strategy": 1,
+          "sdk_to_reply": 0,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 49
+        },
+        "orders_at_or_above_limit": 49,
+        "slowest": {
+          "file": "11-500000-2-before.csv",
+          "sequence": 4816,
+          "to_owner": 117400,
+          "owner_to_sdk": 200,
+          "to_intent": 117500,
+          "intent_to_sdk": 100,
+          "command": 117600,
+          "callback": 500,
+          "driver_late": 5900,
+          "sdk": 0,
+          "scheduled_to_owner": 123300,
+          "scheduled_to_sdk": 123500,
+          "callback_to_fact": 300,
+          "fact_to_strategy": 200,
+          "sdk_to_reply": 200,
+          "reply_to_callback": 100,
+          "scheduled_to_strategy": 124300
+        }
+      },
+      "process_faults": {
+        "measured_runs": 120,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "offered_seconds": 2.4,
+      "outliers": {
+        "dominant": {
+          "callback_to_fact": 2,
+          "to_owner": 34,
+          "fact_to_strategy": 1,
+          "driver_late": 12
+        },
+        "windows": {
+          "05-500000-4-before.csv": {
+            "count": 17,
+            "peak": {
+              "sequence": 1403,
+              "time_ns": 121700,
+              "phases": {
+                "sdk": 100,
+                "driver_late": 12900,
+                "to_owner": 107100,
+                "owner_to_sdk": 100,
+                "callback_to_fact": 800,
+                "fact_to_strategy": 200,
+                "sdk_to_reply": 300,
+                "reply_to_callback": 200
+              }
+            }
+          },
+          "11-500000-2-before.csv": {
+            "count": 18,
+            "peak": {
+              "sequence": 4816,
+              "time_ns": 124300,
+              "phases": {
+                "sdk": 0,
+                "driver_late": 5900,
+                "to_owner": 117400,
+                "owner_to_sdk": 200,
+                "callback_to_fact": 300,
+                "fact_to_strategy": 200,
+                "sdk_to_reply": 200,
+                "reply_to_callback": 100
+              }
+            }
+          },
+          "15-500000-0-before.csv": {
+            "count": 1,
+            "peak": {
+              "sequence": 2461,
+              "time_ns": 101000,
+              "phases": {
+                "sdk": 100,
+                "driver_late": 8100,
+                "to_owner": 90800,
+                "owner_to_sdk": 400,
+                "callback_to_fact": 800,
+                "fact_to_strategy": 200,
+                "sdk_to_reply": 500,
+                "reply_to_callback": 100
+              }
+            }
+          },
+          "16-500000-4-before.csv": {
+            "count": 11,
+            "peak": {
+              "sequence": 6143,
+              "time_ns": 110700,
+              "phases": {
+                "sdk": 0,
+                "driver_late": 108400,
+                "to_owner": 500,
+                "owner_to_sdk": 200,
+                "callback_to_fact": 700,
+                "fact_to_strategy": 300,
+                "sdk_to_reply": 500,
+                "reply_to_callback": 100
+              }
+            }
+          },
+          "20-500000-2-before.csv": {
+            "count": 2,
+            "peak": {
+              "sequence": 5347,
+              "time_ns": 102500,
+              "phases": {
+                "sdk": 0,
+                "driver_late": 99000,
+                "to_owner": 1800,
+                "owner_to_sdk": 200,
+                "callback_to_fact": 500,
+                "fact_to_strategy": 400,
+                "sdk_to_reply": 400,
+                "reply_to_callback": 200
+              }
+            }
+          }
+        }
+      }
+    },
+    "after": {
+      "samples": 1200000,
+      "metrics": {
+        "to_owner": {
+          "mean": 270.13,
+          "p50": 200,
+          "p99": 300,
+          "p999": 16200,
+          "max": 108400,
+          "over_10us": 1650,
+          "over_100us": 13
+        },
+        "owner_to_sdk": {
+          "mean": 230.33,
+          "p50": 200,
+          "p99": 400,
+          "p999": 500,
+          "max": 92800,
+          "over_10us": 17,
+          "over_100us": 0
+        },
+        "to_intent": {
+          "mean": 431.74,
+          "p50": 400,
+          "p99": 600,
+          "p999": 16500,
+          "max": 108700,
+          "over_10us": 1687,
+          "over_100us": 13
+        },
+        "intent_to_sdk": {
+          "mean": 68.72,
+          "p50": 100,
+          "p99": 100,
+          "p999": 200,
+          "max": 9600,
+          "over_10us": 0,
+          "over_100us": 0
+        },
+        "command": {
+          "mean": 500.46,
+          "p50": 400,
+          "p99": 700,
+          "p999": 16500,
+          "max": 108700,
+          "over_10us": 1693,
+          "over_100us": 13
+        },
+        "callback": {
+          "mean": 483.96,
+          "p50": 500,
+          "p99": 700,
+          "p999": 1300,
+          "max": 101300,
+          "over_10us": 69,
+          "over_100us": 1
+        },
+        "driver_late": {
+          "mean": 20.22,
+          "p50": 0,
+          "p99": 0,
+          "p999": 5100,
+          "max": 91000,
+          "over_10us": 653,
+          "over_100us": 0
+        },
+        "sdk": {
+          "mean": 32.07,
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 19500,
+          "over_10us": 4,
+          "over_100us": 0
+        },
+        "scheduled_to_owner": {
+          "mean": 290.35,
+          "p50": 200,
+          "p99": 400,
+          "p999": 23400,
+          "max": 111300,
+          "over_10us": 2447,
+          "over_100us": 20
+        },
+        "scheduled_to_sdk": {
+          "mean": 520.69,
+          "p50": 400,
+          "p99": 700,
+          "p999": 23700,
+          "max": 111700,
+          "over_10us": 2495,
+          "over_100us": 22
+        },
+        "callback_to_fact": {
+          "mean": 297.36,
+          "p50": 300,
+          "p99": 400,
+          "p999": 900,
+          "max": 101000,
+          "over_10us": 46,
+          "over_100us": 1
+        },
+        "fact_to_strategy": {
+          "mean": 186.61,
+          "p50": 200,
+          "p99": 300,
+          "p999": 400,
+          "max": 28000,
+          "over_10us": 12,
+          "over_100us": 0
+        },
+        "sdk_to_reply": {
+          "mean": 241.38,
+          "p50": 200,
+          "p99": 400,
+          "p999": 600,
+          "max": 112000,
+          "over_10us": 36,
+          "over_100us": 2
+        },
+        "reply_to_callback": {
+          "mean": 95.07,
+          "p50": 100,
+          "p99": 200,
+          "p999": 300,
+          "max": 10200,
+          "over_10us": 1,
+          "over_100us": 0
+        },
+        "scheduled_to_strategy": {
+          "mean": 1373.18,
+          "p50": 1300,
+          "p99": 1900,
+          "p999": 25700,
+          "max": 115000,
+          "over_10us": 2871,
+          "over_100us": 29
+        }
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 13,
+          "owner_to_sdk": 0,
+          "to_intent": 13,
+          "intent_to_sdk": 0,
+          "command": 13,
+          "callback": 1,
+          "driver_late": 0,
+          "sdk": 0,
+          "scheduled_to_owner": 22,
+          "scheduled_to_sdk": 23,
+          "callback_to_fact": 1,
+          "fact_to_strategy": 0,
+          "sdk_to_reply": 2,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 29
+        },
+        "orders_at_or_above_limit": 29,
+        "slowest": {
+          "file": "06-500000-0-after.csv",
+          "sequence": 6199,
+          "to_owner": 200,
+          "owner_to_sdk": 200,
+          "to_intent": 300,
+          "intent_to_sdk": 100,
+          "command": 400,
+          "callback": 2600,
+          "driver_late": 0,
+          "sdk": 0,
+          "scheduled_to_owner": 200,
+          "scheduled_to_sdk": 400,
+          "callback_to_fact": 2400,
+          "fact_to_strategy": 200,
+          "sdk_to_reply": 112000,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 115000
+        }
+      },
+      "process_faults": {
+        "measured_runs": 120,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "offered_seconds": 2.4,
+      "outliers": {
+        "dominant": {
+          "callback_to_fact": 1,
+          "to_owner": 26,
+          "sdk_to_reply": 2
+        },
+        "windows": {
+          "00-500000-0-after.csv": {
+            "count": 3,
+            "peak": {
+              "sequence": 4331,
+              "time_ns": 104500,
+              "phases": {
+                "sdk": 0,
+                "driver_late": 0,
+                "to_owner": 102500,
+                "owner_to_sdk": 300,
+                "callback_to_fact": 800,
+                "fact_to_strategy": 300,
+                "sdk_to_reply": 500,
+                "reply_to_callback": 100
+              }
+            }
+          },
+          "06-500000-0-after.csv": {
+            "count": 12,
+            "peak": {
+              "sequence": 6199,
+              "time_ns": 115000,
+              "phases": {
+                "sdk": 0,
+                "driver_late": 0,
+                "to_owner": 200,
+                "owner_to_sdk": 200,
+                "callback_to_fact": 2400,
+                "fact_to_strategy": 200,
+                "sdk_to_reply": 112000,
+                "reply_to_callback": 0
+              }
+            }
+          },
+          "07-500000-1-after.csv": {
+            "count": 5,
+            "peak": {
+              "sequence": 1879,
+              "time_ns": 106100,
+              "phases": {
+                "sdk": 0,
+                "driver_late": 0,
+                "to_owner": 200,
+                "owner_to_sdk": 200,
+                "callback_to_fact": 1600,
+                "fact_to_strategy": 200,
+                "sdk_to_reply": 103800,
+                "reply_to_callback": 100
+              }
+            }
+          },
+          "14-500000-3-after.csv": {
+            "count": 4,
+            "peak": {
+              "sequence": 3319,
+              "time_ns": 106600,
+              "phases": {
+                "sdk": 100,
+                "driver_late": 0,
+                "to_owner": 105000,
+                "owner_to_sdk": 200,
+                "callback_to_fact": 800,
+                "fact_to_strategy": 200,
+                "sdk_to_reply": 200,
+                "reply_to_callback": 100
+              }
+            }
+          },
+          "14-500000-4-after.csv": {
+            "count": 5,
+            "peak": {
+              "sequence": 1905,
+              "time_ns": 105300,
+              "phases": {
+                "sdk": 200,
+                "driver_late": 0,
+                "to_owner": 103400,
+                "owner_to_sdk": 700,
+                "callback_to_fact": 400,
+                "fact_to_strategy": 200,
+                "sdk_to_reply": 300,
+                "reply_to_callback": 100
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "p04_paired_wins": {
+    "driver_late": 64,
+    "callback": 50,
+    "scheduled_to_sdk": 55,
+    "scheduled_to_strategy": 52
+  },
+  "p04_rejected_pins": {
+    "masks": [
+      2048,
+      32768
+    ],
+    "before": {
+      "samples": 1200000,
+      "metrics": {
+        "to_owner": {
+          "mean": 228.92,
+          "p50": 200,
+          "p99": 300,
+          "p999": 8800,
+          "max": 93100,
+          "over_10us": 1024,
+          "over_100us": 0
+        },
+        "owner_to_sdk": {
+          "mean": 216.45,
+          "p50": 200,
+          "p99": 400,
+          "p999": 500,
+          "max": 12500,
+          "over_10us": 7,
+          "over_100us": 0
+        },
+        "to_intent": {
+          "mean": 379.68,
+          "p50": 300,
+          "p99": 600,
+          "p999": 9100,
+          "max": 93300,
+          "over_10us": 1054,
+          "over_100us": 0
+        },
+        "intent_to_sdk": {
+          "mean": 65.69,
+          "p50": 100,
+          "p99": 100,
+          "p999": 200,
+          "max": 6800,
+          "over_10us": 0,
+          "over_100us": 0
+        },
+        "command": {
+          "mean": 445.37,
+          "p50": 400,
+          "p99": 600,
+          "p999": 9100,
+          "max": 93300,
+          "over_10us": 1065,
+          "over_100us": 0
+        },
+        "callback": {
+          "mean": 480.85,
+          "p50": 500,
+          "p99": 700,
+          "p999": 1400,
+          "max": 69500,
+          "over_10us": 50,
+          "over_100us": 0
+        },
+        "driver_late": {
+          "mean": 24.24,
+          "p50": 0,
+          "p99": 0,
+          "p999": 5900,
+          "max": 103300,
+          "over_10us": 763,
+          "over_100us": 3
+        },
+        "sdk": {
+          "mean": 34.78,
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 10000,
+          "over_10us": 0,
+          "over_100us": 0
+        },
+        "scheduled_to_owner": {
+          "mean": 253.16,
+          "p50": 200,
+          "p99": 300,
+          "p999": 16100,
+          "max": 104100,
+          "over_10us": 1896,
+          "over_100us": 5
+        },
+        "scheduled_to_sdk": {
+          "mean": 469.62,
+          "p50": 400,
+          "p99": 700,
+          "p999": 16400,
+          "max": 104400,
+          "over_10us": 1961,
+          "over_100us": 5
+        },
+        "callback_to_fact": {
+          "mean": 276.03,
+          "p50": 300,
+          "p99": 400,
+          "p999": 800,
+          "max": 69300,
+          "over_10us": 17,
+          "over_100us": 0
+        },
+        "fact_to_strategy": {
+          "mean": 204.83,
+          "p50": 200,
+          "p99": 300,
+          "p999": 400,
+          "max": 35300,
+          "over_10us": 26,
+          "over_100us": 0
+        },
+        "sdk_to_reply": {
+          "mean": 256.75,
+          "p50": 200,
+          "p99": 400,
+          "p999": 600,
+          "max": 104600,
+          "over_10us": 43,
+          "over_100us": 1
+        },
+        "reply_to_callback": {
+          "mean": 97.05,
+          "p50": 100,
+          "p99": 200,
+          "p999": 300,
+          "max": 16800,
+          "over_10us": 6,
+          "over_100us": 0
+        },
+        "scheduled_to_strategy": {
+          "mean": 1339.05,
+          "p50": 1300,
+          "p99": 1900,
+          "p999": 18300,
+          "max": 106200,
+          "over_10us": 2330,
+          "over_100us": 9
+        }
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 0,
+          "owner_to_sdk": 0,
+          "to_intent": 0,
+          "intent_to_sdk": 0,
+          "command": 0,
+          "callback": 0,
+          "driver_late": 3,
+          "sdk": 0,
+          "scheduled_to_owner": 5,
+          "scheduled_to_sdk": 5,
+          "callback_to_fact": 0,
+          "fact_to_strategy": 0,
+          "sdk_to_reply": 1,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 9
+        },
+        "orders_at_or_above_limit": 9,
+        "slowest": {
+          "file": "19-500000-1-before.csv",
+          "sequence": 612,
+          "to_owner": 200,
+          "owner_to_sdk": 200,
+          "to_intent": 400,
+          "intent_to_sdk": 0,
+          "command": 400,
+          "callback": 1000,
+          "driver_late": 0,
+          "sdk": 100,
+          "scheduled_to_owner": 200,
+          "scheduled_to_sdk": 400,
+          "callback_to_fact": 600,
+          "fact_to_strategy": 400,
+          "sdk_to_reply": 104600,
+          "reply_to_callback": 100,
+          "scheduled_to_strategy": 106200
+        }
+      },
+      "process_faults": {
+        "measured_runs": 120,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "offered_seconds": 2.4
+    },
+    "after": {
+      "samples": 1200000,
+      "metrics": {
+        "to_owner": {
+          "mean": 718.28,
+          "p50": 200,
+          "p99": 300,
+          "p999": 26200,
+          "max": 1390300,
+          "over_10us": 1854,
+          "over_100us": 848
+        },
+        "owner_to_sdk": {
+          "mean": 191.04,
+          "p50": 200,
+          "p99": 400,
+          "p999": 500,
+          "max": 27200,
+          "over_10us": 22,
+          "over_100us": 0
+        },
+        "to_intent": {
+          "mean": 863.63,
+          "p50": 300,
+          "p99": 500,
+          "p999": 26300,
+          "max": 1390900,
+          "over_10us": 1894,
+          "over_100us": 848
+        },
+        "intent_to_sdk": {
+          "mean": 45.69,
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 27100,
+          "over_10us": 6,
+          "over_100us": 0
+        },
+        "command": {
+          "mean": 909.32,
+          "p50": 300,
+          "p99": 600,
+          "p999": 26400,
+          "max": 1391000,
+          "over_10us": 1904,
+          "over_100us": 848
+        },
+        "callback": {
+          "mean": 369.81,
+          "p50": 400,
+          "p99": 500,
+          "p999": 1100,
+          "max": 94600,
+          "over_10us": 59,
+          "over_100us": 0
+        },
+        "driver_late": {
+          "mean": 22.5,
+          "p50": 0,
+          "p99": 0,
+          "p999": 5100,
+          "max": 105900,
+          "over_10us": 679,
+          "over_100us": 3
+        },
+        "sdk": {
+          "mean": 25.68,
+          "p50": 0,
+          "p99": 100,
+          "p999": 100,
+          "max": 19200,
+          "over_10us": 3,
+          "over_100us": 0
+        },
+        "scheduled_to_owner": {
+          "mean": 740.77,
+          "p50": 200,
+          "p99": 400,
+          "p999": 45700,
+          "max": 1390300,
+          "over_10us": 2647,
+          "over_100us": 853
+        },
+        "scheduled_to_sdk": {
+          "mean": 931.82,
+          "p50": 300,
+          "p99": 700,
+          "p999": 45900,
+          "max": 1391000,
+          "over_10us": 2697,
+          "over_100us": 853
+        },
+        "callback_to_fact": {
+          "mean": 227.35,
+          "p50": 200,
+          "p99": 400,
+          "p999": 700,
+          "max": 94500,
+          "over_10us": 35,
+          "over_100us": 0
+        },
+        "fact_to_strategy": {
+          "mean": 142.46,
+          "p50": 100,
+          "p99": 200,
+          "p999": 400,
+          "max": 50900,
+          "over_10us": 20,
+          "over_100us": 0
+        },
+        "sdk_to_reply": {
+          "mean": 170.29,
+          "p50": 200,
+          "p99": 300,
+          "p999": 500,
+          "max": 92800,
+          "over_10us": 28,
+          "over_100us": 0
+        },
+        "reply_to_callback": {
+          "mean": 86.32,
+          "p50": 100,
+          "p99": 200,
+          "p999": 300,
+          "max": 23200,
+          "over_10us": 3,
+          "over_100us": 0
+        },
+        "scheduled_to_strategy": {
+          "mean": 1583.92,
+          "p50": 1000,
+          "p99": 1700,
+          "p999": 47800,
+          "max": 1392300,
+          "over_10us": 2974,
+          "over_100us": 855
+        }
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 848,
+          "owner_to_sdk": 0,
+          "to_intent": 848,
+          "intent_to_sdk": 0,
+          "command": 848,
+          "callback": 0,
+          "driver_late": 4,
+          "sdk": 0,
+          "scheduled_to_owner": 853,
+          "scheduled_to_sdk": 853,
+          "callback_to_fact": 0,
+          "fact_to_strategy": 0,
+          "sdk_to_reply": 0,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 855
+        },
+        "orders_at_or_above_limit": 855,
+        "slowest": {
+          "file": "08-500000-0-after.csv",
+          "sequence": 3037,
+          "to_owner": 1390300,
+          "owner_to_sdk": 700,
+          "to_intent": 1390900,
+          "intent_to_sdk": 100,
+          "command": 1391000,
+          "callback": 800,
+          "driver_late": 0,
+          "sdk": 200,
+          "scheduled_to_owner": 1390300,
+          "scheduled_to_sdk": 1391000,
+          "callback_to_fact": 700,
+          "fact_to_strategy": 100,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 1392300
+        }
+      },
+      "process_faults": {
+        "measured_runs": 120,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "offered_seconds": 2.4,
+      "outliers": {
+        "dominant": {
+          "to_owner": 848,
+          "sdk_to_reply": 1,
+          "driver_late": 6
+        },
+        "windows": {
+          "08-500000-0-after.csv": {
+            "count": 848,
+            "peak": {
+              "sequence": 3037,
+              "time_ns": 1392300,
+              "phases": {
+                "sdk": 200,
+                "driver_late": 0,
+                "to_owner": 1390300,
+                "owner_to_sdk": 700,
+                "callback_to_fact": 700,
+                "fact_to_strategy": 100,
+                "sdk_to_reply": 300,
+                "reply_to_callback": 0
+              }
+            }
+          },
+          "09-500000-3-after.csv": {
+            "count": 7,
+            "peak": {
+              "sequence": 9732,
+              "time_ns": 108400,
+              "phases": {
+                "sdk": 0,
+                "driver_late": 0,
+                "to_owner": 14400,
+                "owner_to_sdk": 400,
+                "callback_to_fact": 400,
+                "fact_to_strategy": 300,
+                "sdk_to_reply": 92800,
+                "reply_to_callback": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "sha256": "ab5f6f62b423c584fc8c20819a9c86e8d05400ed2a8b222755b1c55fe5ca24aa"
+  },
+  "p04_installed": {
+    "counts": {
+      "offered": 160000,
+      "enqueued": 160000,
+      "sdk_accepted": 160000,
+      "callback_published": 160000,
+      "callback_visible": 160000,
+      "facts_measured": 480000,
+      "refused": 0,
+      "expired": 0,
+      "sdk_rejected": 0,
+      "unknown": 0,
+      "ingress_full": 0,
+      "missing_reply": 0,
+      "unattempted": 0,
+      "pre_sdk_recheck_refused": 0
+    },
+    "frames": 492304,
+    "runs": [
+      {
+        "round": 1,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "59bbf524bc90c35e66db6b35640b29fcde10e6d0afbca3aaa6f5f4d6a98452e0",
+        "traffic_s": 0.0199994,
+        "max_ns": 35000,
+        "ge100": 0
+      },
+      {
+        "round": 2,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "d33c352d2eb5ad962571f3beee287243df8370ecee37fff368e075d5dfabcff6",
+        "traffic_s": 0.0199994,
+        "max_ns": 36700,
+        "ge100": 0
+      },
+      {
+        "round": 3,
+        "owner": 327680,
+        "driver": 5242880,
+        "background": 4278255615,
+        "sha256": "9078e0e0cfbe8b1e0d99fc11bd5336f082a182ac312ad3e1bf8ce301a196e8d5",
+        "traffic_s": 0.0199996,
+        "max_ns": 41400,
+        "ge100": 0
+      },
+      {
+        "round": 4,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "c107ca72f07f83d1e8f7872dfe1bf4c1d0afd2a86293c282135abf111c127ae5",
+        "traffic_s": 0.0199994,
+        "max_ns": 34600,
+        "ge100": 0
+      },
+      {
+        "round": 5,
+        "owner": 327680,
+        "driver": 6291456,
+        "background": 4278255615,
+        "sha256": "725befffcc8ae2c8338f39668511ff3ab7f8ef632ef075c237f8bfc11a97127a",
+        "traffic_s": 0.0199996,
+        "max_ns": 20700,
+        "ge100": 0
+      },
+      {
+        "round": 6,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "52f00e12db86cc7ef8b9ad8e67d1ec15ecac57060f2beeafcdf9fbbed25c77ec",
+        "traffic_s": 0.0199995,
+        "max_ns": 35600,
+        "ge100": 0
+      },
+      {
+        "round": 7,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "8ebdc4fbfb4603ba8a45f8cc07d12dbd1e17cedd0bebfe979c9de4dab3bfe925",
+        "traffic_s": 0.0199994,
+        "max_ns": 19700,
+        "ge100": 0
+      },
+      {
+        "round": 8,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "14bbd7722cc5d663168047183893ca7146be7f580364506a4627ffa0bf678c14",
+        "traffic_s": 0.0199999,
+        "max_ns": 11300,
+        "ge100": 0
+      },
+      {
+        "round": 9,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "41f006954b448a9008739338c7b2d3f69b97af5cd3f0b72c384afa6c377c836e",
+        "traffic_s": 0.0199995,
+        "max_ns": 16000,
+        "ge100": 0
+      },
+      {
+        "round": 10,
+        "owner": 327680,
+        "driver": 5242880,
+        "background": 4278255615,
+        "sha256": "f19a1a9604dbd33fe57b777e4ee76dd6487c06e41045c5f0da9d295c46a83e14",
+        "traffic_s": 0.0199995,
+        "max_ns": 19300,
+        "ge100": 0
+      },
+      {
+        "round": 11,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "968f692719159af145fe57b8b0468eb7ca3b7b51c055ac1a0963f5c9cc83c717",
+        "traffic_s": 0.0199994,
+        "max_ns": 73400,
+        "ge100": 0
+      },
+      {
+        "round": 12,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "f09b9dfeb4c92096568df1e5e1996c94a43e53e8d1105fd1d40adbe02cc63cfe",
+        "traffic_s": 0.0199993,
+        "max_ns": 22900,
+        "ge100": 0
+      },
+      {
+        "round": 13,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "4c406c83290b99e4212e5a848f9682f71ddb00a86bf85e32ff72749e0aac0d44",
+        "traffic_s": 0.0199994,
+        "max_ns": 83500,
+        "ge100": 0
+      },
+      {
+        "round": 14,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "895d5cdc394b1833cd57db43b7d3f78d654b2a928473a0cad7a4ee959e2fd836",
+        "traffic_s": 0.0199995,
+        "max_ns": 23400,
+        "ge100": 0
+      },
+      {
+        "round": 15,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "150df9164e007bbd9dd20f6d2657a5cadaa8155eeb1d60c0da70aa9cd1159cfd",
+        "traffic_s": 0.0199995,
+        "max_ns": 20900,
+        "ge100": 0
+      },
+      {
+        "round": 16,
+        "owner": 327680,
+        "driver": 3145728,
+        "background": 4278255615,
+        "sha256": "6b622006f31d0d062b5df9b3bc2466a8d38b1eee8b215e7affa4d0fcb85c6845",
+        "traffic_s": 0.0199995,
+        "max_ns": 26700,
+        "ge100": 0
+      }
+    ],
+    "accepted_per_second": 500012.8,
+    "metrics_us": {
+      "scheduling_lateness": {
+        "count": 160000,
+        "p50_us": 0.0,
+        "p99_us": 0.2,
+        "p999_us": 4.9,
+        "max_us": 35.0,
+        "ge100": 0
+      },
+      "to_owner": {
+        "count": 160000,
+        "p50_us": 0.2,
+        "p99_us": 2.6,
+        "p999_us": 30.5,
+        "max_us": 80.3,
+        "ge100": 0
+      },
+      "owner_to_sdk": {
+        "count": 160000,
+        "p50_us": 0.2,
+        "p99_us": 1.1,
+        "p999_us": 1.7,
+        "max_us": 71.5,
+        "ge100": 0
+      },
+      "command_to_sdk": {
+        "count": 160000,
+        "p50_us": 0.5,
+        "p99_us": 3.0,
+        "p999_us": 30.8,
+        "max_us": 81.3,
+        "ge100": 0
+      },
+      "sdk_call": {
+        "count": 160000,
+        "p50_us": 0.0,
+        "p99_us": 0.1,
+        "p999_us": 0.2,
+        "max_us": 16.1,
+        "ge100": 0
+      },
+      "sdk_to_reply": {
+        "count": 160000,
+        "p50_us": 0.3,
+        "p99_us": 1.7,
+        "p999_us": 2.1,
+        "max_us": 36.8,
+        "ge100": 0
+      },
+      "reply_to_callback": {
+        "count": 160000,
+        "p50_us": 0.1,
+        "p99_us": 0.2,
+        "p999_us": 0.4,
+        "max_us": 3.5,
+        "ge100": 0
+      },
+      "callback_to_fact": {
+        "count": 160000,
+        "p50_us": 0.3,
+        "p99_us": 2.4,
+        "p999_us": 3.2,
+        "max_us": 31.5,
+        "ge100": 0
+      },
+      "fact_to_strategy": {
+        "count": 160000,
+        "p50_us": 0.2,
+        "p99_us": 1.6,
+        "p999_us": 2.5,
+        "max_us": 31.2,
+        "ge100": 0
+      },
+      "callback_to_strategy": {
+        "count": 160000,
+        "p50_us": 0.6,
+        "p99_us": 3.2,
+        "p999_us": 4.2,
+        "max_us": 37.2,
+        "ge100": 0
+      },
+      "scheduled_to_strategy": {
+        "count": 160000,
+        "p50_us": 2.2,
+        "p99_us": 6.1,
+        "p999_us": 35.0,
+        "max_us": 83.5,
+        "ge100": 0
+      }
+    },
+    "outliers": []
+  },
+  "p04_diagnostic": {
+    "orders": 380000,
+    "thresholds": {
+      "scheduled_to_strategy": {
+        "ge_30us": 209,
+        "ge_50us": 102,
+        "ge_100us": 0
+      },
+      "to_owner": {
+        "ge_30us": 6,
+        "ge_50us": 0,
+        "ge_100us": 0
+      },
+      "driver_late": {
+        "ge_30us": 115,
+        "ge_50us": 61,
+        "ge_100us": 0
+      },
+      "callback": {
+        "ge_30us": 5,
+        "ge_50us": 3,
+        "ge_100us": 0
+      },
+      "poll_gap": {
+        "ge_30us": 13,
+        "ge_50us": 0,
+        "ge_100us": 0
+      }
+    },
+    "stats": {
+      "status": 0,
+      "clock": 1,
+      "frequency": 10000000,
+      "events_lost": 0,
+      "buffers_lost": 0,
+      "invalid": 0,
+      "first": 7044974033290,
+      "last": 7045168054356,
+      "cswitch": 6984662,
+      "threaded": 0,
+      "isr": 16316,
+      "dpc": 193860,
+      "timer": 4694,
+      "switches_0": 286584,
+      "switches_1": 156007,
+      "switches_2": 362372,
+      "switches_3": 67871,
+      "switches_4": 239721,
+      "switches_5": 189915,
+      "switches_6": 293387,
+      "switches_7": 118836,
+      "switches_8": 261756,
+      "switches_9": 136180,
+      "switches_10": 173246,
+      "switches_11": 238496,
+      "switches_12": 261638,
+      "switches_13": 125106,
+      "switches_14": 133546,
+      "switches_15": 338515,
+      "switches_16": 223778,
+      "switches_17": 236962,
+      "switches_18": 236013,
+      "switches_19": 233498,
+      "switches_20": 220302,
+      "switches_21": 225785,
+      "switches_22": 218390,
+      "switches_23": 208537,
+      "switches_24": 238197,
+      "switches_25": 209721,
+      "switches_26": 186533,
+      "switches_27": 239628,
+      "switches_28": 234206,
+      "switches_29": 232105,
+      "switches_30": 227549,
+      "switches_31": 230282
+    },
+    "modules": {
+      "dpc/afd.sys": {
+        "events": 3996,
+        "longest_ns": 40000,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/classpnp.sys": {
+        "events": 28,
+        "longest_ns": 28400,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/dxgkrnl.sys": {
+        "events": 24986,
+        "longest_ns": 170000,
+        "events_ge50us": 2454,
+        "events_ge100us": 39
+      },
+      "dpc/dxgmms2.sys": {
+        "events": 235,
+        "longest_ns": 24600,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/ndis.sys": {
+        "events": 329,
+        "longest_ns": 96700,
+        "events_ge50us": 1,
+        "events_ge100us": 0
+      },
+      "dpc/ndu.sys": {
+        "events": 541,
+        "longest_ns": 4600,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/ntfs.sys": {
+        "events": 4,
+        "longest_ns": 2800,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/ntoskrnl.exe": {
+        "events": 82541,
+        "longest_ns": 204100,
+        "events_ge50us": 673,
+        "events_ge100us": 33
+      },
+      "dpc/nvlddmkm.sys": {
+        "events": 50285,
+        "longest_ns": 269100,
+        "events_ge50us": 930,
+        "events_ge100us": 71
+      },
+      "dpc/portcls.sys": {
+        "events": 1979,
+        "longest_ns": 61000,
+        "events_ge50us": 1,
+        "events_ge100us": 0
+      },
+      "dpc/storahci.sys": {
+        "events": 4,
+        "longest_ns": 2900,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/stornvme.sys": {
+        "events": 1581,
+        "longest_ns": 7800,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/storport.sys": {
+        "events": 2853,
+        "longest_ns": 65600,
+        "events_ge50us": 1,
+        "events_ge100us": 0
+      },
+      "dpc/symcryptk.dll": {
+        "events": 88,
+        "longest_ns": 4400,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/tcpip.sys": {
+        "events": 4656,
+        "longest_ns": 182000,
+        "events_ge50us": 234,
+        "events_ge100us": 3
+      },
+      "dpc/vktap.sys": {
+        "events": 1,
+        "longest_ns": 2100,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/vmx86.sys": {
+        "events": 3669,
+        "longest_ns": 57300,
+        "events_ge50us": 1,
+        "events_ge100us": 0
+      },
+      "dpc/wdf01000.sys": {
+        "events": 20738,
+        "longest_ns": 76600,
+        "events_ge50us": 29,
+        "events_ge100us": 0
+      },
+      "dpc/wdfilter.sys": {
+        "events": 1,
+        "longest_ns": 1100,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "dpc/ysusb_w10_64.sys": {
+        "events": 39,
+        "longest_ns": 31200,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      },
+      "isr/wdf01000.sys": {
+        "events": 16316,
+        "longest_ns": 32500,
+        "events_ge50us": 0,
+        "events_ge100us": 0
+      }
+    },
+    "coverage": {
+      "bracketed": 38
+    },
+    "max_ns": 88600,
+    "overlap": {
+      "driver_late": {
+        "n_ge30us": 115,
+        "module_ge20us": {
+          "dpc/ntoskrnl.exe": 115
+        },
+        "worst": {
+          "file": "etw-7.csv",
+          "sequence": 6360,
+          "role": "driver",
+          "duration_ns": 85800,
+          "coverage": "verified",
+          "running_cpus": [
+            20
+          ],
+          "switch_outs": 0,
+          "migrations": 0,
+          "off_cpu_ns": 0,
+          "dpc_ns": 83800,
+          "isr_ns": 0,
+          "module_overlap_ns": {
+            "dpc/ntoskrnl.exe": 83800
+          },
+          "combined_ns": 83800,
+          "unexplained_ns": 2000
+        }
+      },
+      "to_owner": {
+        "n_ge30us": 6,
+        "module_ge20us": {
+          "dpc/ntoskrnl.exe": 3
+        },
+        "worst": {
+          "file": "etw-0.csv",
+          "sequence": 3254,
+          "role": "owner",
+          "duration_ns": 35300,
+          "coverage": "verified",
+          "running_cpus": [
+            16
+          ],
+          "switch_outs": 0,
+          "migrations": 0,
+          "off_cpu_ns": 0,
+          "dpc_ns": 33600,
+          "isr_ns": 0,
+          "module_overlap_ns": {
+            "dpc/ntoskrnl.exe": 33600
+          },
+          "combined_ns": 33600,
+          "unexplained_ns": 1700
+        }
+      },
+      "poll_gap": {
+        "n_ge30us": 13,
+        "module_ge20us": {
+          "dpc/ntoskrnl.exe": 13
+        },
+        "worst": {
+          "file": "etw-0.csv",
+          "sequence": 3257,
+          "role": "owner",
+          "duration_ns": 38800,
+          "coverage": "verified",
+          "running_cpus": [
+            16
+          ],
+          "switch_outs": 0,
+          "migrations": 0,
+          "off_cpu_ns": 0,
+          "dpc_ns": 33600,
+          "isr_ns": 0,
+          "module_overlap_ns": {
+            "dpc/ntoskrnl.exe": 33600
+          },
+          "combined_ns": 33600,
+          "unexplained_ns": 5200
+        }
+      },
+      "callback_to_fact": {
+        "n_ge30us": 0,
+        "module_ge20us": {},
+        "worst": null
+      },
+      "fact_to_strategy": {
+        "n_ge30us": 3,
+        "module_ge20us": {
+          "dpc/ntoskrnl.exe": 3
+        },
+        "worst": {
+          "file": "etw-27.csv",
+          "sequence": 333,
+          "role": "driver",
+          "duration_ns": 71200,
+          "coverage": "verified",
+          "running_cpus": [
+            20
+          ],
+          "switch_outs": 0,
+          "migrations": 0,
+          "off_cpu_ns": 0,
+          "dpc_ns": 70200,
+          "isr_ns": 0,
+          "module_overlap_ns": {
+            "dpc/ntoskrnl.exe": 70200
+          },
+          "combined_ns": 70200,
+          "unexplained_ns": 1000
+        }
+      }
+    }
   }
 }

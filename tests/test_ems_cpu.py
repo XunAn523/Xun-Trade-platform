@@ -1,5 +1,5 @@
 import pytest
-from tools.benchmarks.ems_cpu import choose, counter_delta
+from tools.benchmarks.ems_cpu import choose, counter_delta, schedule_pools
 
 LAYOUT = {"halves": [0xff, 0xff00], "allowed": 0xfffff, "l2": [15, 240, 3840, 61440]}
 LIVE = {cpu: {"busy_pct": cpu, "irq_per_s": 10, "dpc_per_s": 5} for cpu in range(16)}
@@ -56,3 +56,19 @@ def test_back_to_back_interrupts_demote_the_noisy_cluster():
     assert choose(LAYOUT, quiet, history)["masks"] == [112, 1792]
     del cores["0"]["burst_max_us"]
     assert choose(LAYOUT, quiet, history)["masks"] == [7, 112]
+
+
+def test_driver_gets_quieter_migratable_pair_without_changing_original_masks():
+    quiet = {i: LIVE[0] for i in LIVE}
+    core = dict(switches_per_s=1, dpc_p99_us=1, dpc_max_us=70, dpc_us_per_s=1,
+                isr_p99_us=1, isr_max_us=1, isr_us_per_s=1, burst_max_us=70,
+                burst_ge50_per_s=1, burst_ge100_per_s=0)
+    history = {"layout": LAYOUT, "cores": {str(i): dict(core) for i in LIVE}}
+    for i in range(4, 16):
+        history["cores"][str(i)]["burst_ge100_per_s"] = 0.2
+    before = choose(LAYOUT, quiet, history)
+    result = schedule_pools(before)
+    assert result["efficient_masks"] == before["masks"] == [7, 112]
+    assert result["masks"] == [48, 3] and result["hot_l2"] == [240, 15]
+    assert schedule_pools(choose(LAYOUT, quiet))["masks"] == [7, 112]
+    assert schedule_pools(choose(LAYOUT, {}))["masks"] == [0, 0]

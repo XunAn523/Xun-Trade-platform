@@ -7,6 +7,7 @@ from tools.benchmarks import ems_preowner as pre
 
 @pytest.mark.parametrize("flags", [
     ["--efficiency-pools"],
+    ["--efficiency-pools", "--fast-only", "--baseline-calibrated"],
     ["--fast-only"],
     ["--fast-only", "--efficiency-pools", "--driver-highest"],
     ["--fast-only", "--efficiency-pools", "--above-normal"],
@@ -160,3 +161,21 @@ def test_elapsed_time_reconstruction_and_integrity(tmp_path, monkeypatch):
     write()
     with pytest.raises(ValueError, match="incomplete"):
         pre.read_run(path, pre.SLOW)
+
+
+def test_calibrated_baseline_freezes_same_observation(monkeypatch, tmp_path):
+    from tools.benchmarks import ems_cpu
+
+    plan = dict(masks=[7, 32768], efficient_masks=[7, 112])
+    calls, flags = [], []
+    monkeypatch.setattr(ems_cpu, "plan", lambda: calls.append(1) or plan)
+    monkeypatch.setattr(pre.subprocess, "run", lambda args, **kwargs: flags.append(args))
+    monkeypatch.setattr(pre, "compare", lambda *args: {})
+    monkeypatch.setattr("sys.argv", ["ems_preowner", "before", "after", str(tmp_path / "out"),
+                                    "--priority-15", "--efficiency-pools", "--fast-only",
+                                    "--baseline-priority-15", "--baseline-calibrated", "--blocks", "1"])
+    pre.main()
+    assert len(calls) == 1 and len(flags) == 10
+    for cmd in flags:
+        mask = "7,112" if cmd[0].name == "before" else "7,32768"
+        assert f"--cpu-pools={mask}" in cmd

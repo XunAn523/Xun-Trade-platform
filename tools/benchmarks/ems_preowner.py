@@ -55,6 +55,8 @@ def collect(args):
     if args.priority_15:
         from tools.benchmarks.ems_cpu import plan
         selection = plan()
+    if args.baseline_calibrated and not selection.get("efficient_masks"):
+        raise RuntimeError("calibrated baseline requires measured E-core pools")
     args.out.mkdir(parents=True, exist_ok=False)
     if selection:
         (args.out / "cpu-plan.json").write_text(json.dumps(selection, indent=2), encoding="utf-8")
@@ -69,6 +71,8 @@ def collect(args):
             flags.append("--above-normal")
         if build == "before" and args.baseline_priority_15:
             flags.extend(["--efficiency-pools", "--priority-15"])
+            if args.baseline_calibrated:
+                flags.append("--cpu-pools=" + ",".join(map(str, selection["efficient_masks"])))
         if build == "before" and args.baseline_driver_highest:
             flags.append("--driver-highest")
         if build == "before" and args.baseline_lock_pages:
@@ -103,6 +107,7 @@ def collect(args):
         "blocks": args.blocks,
         "fast_only": args.fast_only,
         "baseline_priority_15": args.baseline_priority_15,
+        "baseline_calibrated": args.baseline_calibrated,
         "baseline_driver_highest": args.baseline_driver_highest,
         "baseline_lock_pages": args.baseline_lock_pages,
         "before": args.before.name,
@@ -431,6 +436,8 @@ def main():
     baseline.add_argument("--baseline-highest", action="store_true")
     parser.add_argument("--baseline-priority-15", action="store_true", help="Compare isolated 500k profiles")
     parser.add_argument("--baseline-performance-pool", action="store_true")
+    parser.add_argument("--baseline-calibrated", action="store_true",
+                        help="Use the same live and ETW samples to freeze the baseline E-core pools")
     parser.add_argument("--lock-pages", action="store_true", help="Strictly pin the candidate hot working set")
     parser.add_argument("--driver-pool", action="store_true")
     driver = parser.add_mutually_exclusive_group()
@@ -453,6 +460,8 @@ def main():
         parser.error("priority 15 needs efficiency pools and no other candidate priority flags")
     if args.efficiency_pools and (args.performance_pool or args.driver_pool):
         parser.error("conflicting CPU pools")
+    if args.baseline_calibrated and not (args.priority_15 and args.baseline_priority_15):
+        parser.error("a calibrated comparison requires both priority 15 probes")
     if args.blocks < 1:
         parser.error("blocks must be positive")
     collect(args)

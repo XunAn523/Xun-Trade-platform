@@ -70,7 +70,7 @@ flowchart LR
 `SDK_ACCEPTED`、券商状态和 `durable_seq` 分开，内存接收不代表掉电可恢复。
 
 运行与逐步验收见[双通道 D00–D04](docs/DUAL_CHANNEL_D00_D04_ACCEPTANCE.md)。
-最新[动态选核与逐笔长尾归因](docs/benchmarks/ems-p0-cpu-etw-13900kf-2026-12-26.md)记录了 50 万笔/秒下的本机复验。五进程最后一批 16 万笔中有 5 笔达到或超过 100 微秒，严格门槛未通过。运行 `deploy\windows-offline\XunTrade-Offline.cmd --no-pause --verify-500k` 可复验单轮。另见[上一轮 EMS 取单与回报对照](docs/benchmarks/ems-500k-100us-13900kf-2026-12-26.md)。
+最新[内核干扰与发压调度验收](docs/benchmarks/ems-dpc-scheduling-13900kf-2026-12-26.md)记录了 50 万笔/秒下的离线复验。五进程 16 万笔完整链路最大 83.5 微秒，原生 120 万笔有 29 笔达到或超过 100 微秒，严格门槛仍未通过。运行 `deploy\windows-offline\XunTrade-Offline.cmd --no-pause --verify-500k` 可复验单轮。另见[动态选核与逐笔归因](docs/benchmarks/ems-p0-cpu-etw-13900kf-2026-12-26.md)和[EMS 取单与回报对照](docs/benchmarks/ems-500k-100us-13900kf-2026-12-26.md)。
 上一轮见[EMS 取单空档、线程调度与逐笔延时验收](docs/benchmarks/ems-owner-gap-13900kf-2026-12-26.md)。
 前期分析见[发压调度、回报长尾与 EMS 空档复核](docs/benchmarks/ems-driver-callback-13900kf-2026-12-26.md)。
 历史对照见[EMS 取单前长尾、双速率实测和本机验收](docs/benchmarks/ems-preowner-13900kf-2026-12-26.md)。

@@ -170,6 +170,33 @@ def choose(layout, sample, history=None):
             "metrics": metrics, "weights": weights}
 
 
+def schedule_pools(selection):
+    """Keep a migration target on each L2 and give the driver the quieter pair."""
+    if not selection["masks"][0]:
+        return selection
+    base = {**selection, "efficient_masks": selection["masks"], "policy": "balanced"}
+    if "burst_ge100_per_s" not in selection["weights"]:
+        return base
+
+    metrics = selection["metrics"]
+    options = []
+    for mask, cache in zip(selection["masks"], selection["hot_l2"], strict=True):
+        def risk(cpu):
+            row = metrics[cpu]
+            return row["burst_ge100_per_s"], row["burst_ge50_per_s"], row["score"], cpu
+
+        # Only narrow an already eligible pool. Never introduce a noisy peer
+        # excluded by the initial live counters, or rely on a single CPU.
+        pair = sorted((c for c in metrics if mask & (1 << c)), key=risk)[:2]
+        if len(pair) < 2:
+            return base
+        options.append((risk(pair[1]), risk(pair[0]), sum(1 << c for c in pair), cache))
+    # Minimize the driver's worst eligible core first. It also services replies.
+    options.sort(reverse=True)
+    return {**base, "policy": "paired-pools", "masks": [p[2] for p in options],
+            "hot_l2": [p[3] for p in options]}
+
+
 def plan(profile=DEFAULT_PROFILE):
     from xuntrade_omsems import _dual_v2
 
@@ -193,6 +220,7 @@ def plan(profile=DEFAULT_PROFILE):
     except (ValueError, TypeError, KeyError, AttributeError):
         selected = choose(layout, live)
         note = "invalid ETW metrics"
+    selected = schedule_pools(selected)
     selected["note"] = note
     if selected["source"] == "live+etw":
         selected["profile_time"] = history["captured"]

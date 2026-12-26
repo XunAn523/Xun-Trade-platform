@@ -4,6 +4,7 @@
 #include <chrono>
 #include <stdexcept>
 #include <thread>
+#include <utility>
 #ifdef _WIN32
 #include <psapi.h>
 #endif
@@ -60,6 +61,14 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
         s.sequence = first + n; s.producer = n % lanes + 1;
         s.scheduled = std::uint64_t(n) * 1000000000ULL / rate;
     }
+    // Resolve shared-memory offsets once. Only the driver writes these command
+    // lanes and consumes these replies. Ring views remain valid until unmapping.
+    const auto views = [&]<std::size_t... I>(unsigned base, std::index_sequence<I...>) {
+        return std::array{m.ring(base + static_cast<unsigned>(I))...};
+    };
+    auto outbound = views(commands, std::make_index_sequence<producers>{});
+    auto inbound = views(replies, std::make_index_sequence<producers>{});
+    auto callback_ring = m.ring(callbacks);
     unsigned offered = 0, in_flight = 0;
     // One outstanding completion per accepted offer: an SDK reply either ends it
     // or converts it to a callback. Never poll idle SPSC lanes in the timed loop.
@@ -98,7 +107,7 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
         e.sdk_seq = ++result.callback_sequence; e.status = 3; e.cumulative = 1;
         e.executed_value = 100; e.fees = 0;
         s.callback_enter = monotonic_ns();
-        if (m.ring(callbacks).push_multi(e)) s.callback_pushed = 1;
+        if (callback_ring.push_multi(e)) s.callback_pushed = 1;
         else { complete(); h.fault.value.fetch_or(callback_gap, release); ++result.errors; }
     };
     std::uint64_t limit{};
@@ -126,7 +135,7 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
                 command.producer = s.producer; command.command_seq = s.sequence;
                 command.deadline_ns = s.scheduled + deadline_ns;
                 s.attempt = monotonic_ns();
-                auto q = m.ring(static_cast<unsigned>(s.producer - 1));
+                auto& q = outbound[s.producer - 1];
                 s.pushed = probes.empty() ? q.push(command) : q.push_observed(command, probes[offered]);
                 if (s.pushed) { ++in_flight; ++outstanding[s.producer - 1]; }
                 ++offered;
@@ -134,17 +143,24 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
             }
             if (in_flight) {
                 unsigned lane = first_lane;
+                unsigned serviced = 0;
+                // Under a burst, recheck the absolute send deadline after a
+                // pair of replies. Always make reply progress even when late.
+                const auto next_send = offered < count ? result.begin + result.samples[offered].scheduled : limit;
                 for (unsigned n = 0; n < lanes && in_flight; ++n) {
                     auto current = lane;
                     if (++lane == lanes) lane = 0;
                     if (!outstanding[current]) continue;
-                    auto q = m.ring(replies + current);
+                    auto& q = inbound[current];
                     // One command can produce one reply and one strategy notification.
                     for (unsigned budget = 0; budget < 2; ++budget) {
                         const auto* p = q.front(); if (!p) break;
-                        receive(current, q, *p, monotonic_ns());
+                        const auto seen = monotonic_ns();
+                        receive(current, q, *p, seen);
+                        ++serviced;
                         if (!outstanding[current]) break;
                     }
+                    if (serviced >= 2 && offered < count && monotonic_ns() >= next_send) break;
                 }
                 if (++first_lane == lanes) first_lane = 0;
             } else {
