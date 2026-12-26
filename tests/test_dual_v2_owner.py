@@ -19,6 +19,10 @@ def test_ems_catch_up_is_bounded_and_explicit(enabled, expected):
         _dual_v2.offline_owner(t.handle, 999, 11, 1)
     with pytest.raises(ValueError):
         replace(cfg, ems_catch_up=1)
+    with pytest.raises(ValueError):
+        replace(cfg, ems_above_normal=1)
+    with pytest.raises(TypeError):
+        _dual_v2.offline_owner(t.handle, 999, 11, enabled, 1)
     handle = _dual_v2.offline_owner(t.handle, 999, 11, cfg.ems_catch_up)
     assert t.push(12, Event(Kind.GRANT, 1, 1, 1, grant_seq=1, grant_id=1,
                             quota=10000, lease_ns=time.monotonic_ns() + 60_000_000_000))

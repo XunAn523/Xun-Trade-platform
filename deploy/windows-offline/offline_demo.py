@@ -12,11 +12,15 @@ def main() -> int:
 
     with TemporaryDirectory(prefix="XunTrade-demo-") as folder:
         result, _ = run_trial(
-            Path(folder) / "offline", orders=128, warmup=16, rate=2000, ems_catch_up=True
+            Path(folder) / "offline", orders=128, warmup=16, rate=2000, ems_catch_up=True,
+            ems_above_normal=sys.platform == "win32",
         )
         if not result["config"]["ems_catch_up"]:
             raise RuntimeError("EMS catch-up configuration missing")
+        if sys.platform == "win32" and not result["config"]["ems_above_normal"]:
+            raise RuntimeError("Windows EMS thread policy missing")
         counts = result["counts"]
+        print("EMS above normal", result["config"]["ems_above_normal"])
         print("OFFLINE SDK | EMS catch-up enabled | accepted", counts.get("sdk_accepted"),
               "| callbacks", counts.get("callback_visible"),
               "| verified WAL records incl. warmup and grant", result.get("wal_verified_frames"))

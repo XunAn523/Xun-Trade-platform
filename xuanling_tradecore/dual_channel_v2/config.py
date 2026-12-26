@@ -1,5 +1,6 @@
 """Explicit bounded RAM/retention contract. No production latency SLA is inferred."""
 
+import sys
 from dataclasses import dataclass, fields
 from math import ceil, isfinite
 
@@ -36,14 +37,18 @@ class Config:
     trace_capacity: int = 0
     ems_catch_up: bool = False  # One more order per already backlogged lane, after a full pass.
 
+    ems_above_normal: bool = False  # Scope is the Windows Owner.run thread only.
+
     def __post_init__(self):
         for field in fields(self):
-            if field.name not in ("enabled", "lock_pages", "durability", "trace_capacity", "ems_catch_up"):
+            if field.name not in ("enabled", "lock_pages", "durability", "trace_capacity", "ems_catch_up", "ems_above_normal"):
                 value = getattr(self, field.name)
                 if type(value) is not int or not 0 < value < 2**63:
                     raise ValueError(f"invalid integer budget: {field.name}")
         if type(self.enabled) is not bool or type(self.lock_pages) is not bool:
             raise ValueError("enable/lock_pages must be bool")
+        if type(self.ems_above_normal) is not bool or (self.ems_above_normal and sys.platform != "win32"):
+            raise ValueError("ems_above_normal requires bool and can only be enabled on Windows")
         if type(self.ems_catch_up) is not bool:
             raise ValueError("ems_catch_up must be bool")
         if self.enabled and self.durability != "async_ram_v2":

@@ -1,6 +1,8 @@
 #include "xuntrade/dual_channel_v2/benchmark.hpp"
 #include "xuntrade/dual_channel_v2/owner.hpp"
+#include "xuntrade/dual_channel_v2/owner_priority.hpp"
 #include <algorithm>
+#include <future>
 #include <charconv>
 #include <iostream>
 #include <stdexcept>
@@ -81,7 +83,8 @@ void micro(unsigned warm, unsigned count, ScanPolicy policy) {
     }
 }
 
-void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false, ScanPolicy policy = ScanPolicy::single) {
+void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false, ScanPolicy policy = ScanPolicy::single,
+             bool above_normal = false) {
     Settings cfg;
     // Keep every fact, including warm-up, without simulating any durability progress.
     cfg.capacity = count < 100 ? 512 : 32768;
@@ -108,14 +111,23 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
     };
     BenchResult result;
     {
+        std::promise<void> ready;
+        auto started = ready.get_future();
         std::thread worker([&] {
-            if (diagnose) owner.run_observed(heads, policy);
-            else owner.run(policy);
+            try {
+                OwnerPriority priority(above_normal);
+                ready.set_value();
+                if (diagnose) owner.run_observed(heads, policy);
+                else owner.run(policy);
+            } catch (...) {
+                ready.set_exception(std::current_exception());
+            }
         });
         struct Join {
             Header& h; std::thread& worker;
             ~Join() { h.stop.value.fetch_or(1, release); worker.join(); }
         } join{h, worker};
+        started.get();
         drive(warm, 50000, 0);
         result = drive(count, rate, warm);
     }
@@ -196,12 +208,13 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
 }
 
 int main(int argc, char** argv) try {
-    bool diagnose = false;
+    bool diagnose = false, above_normal = false;
     auto policy = ScanPolicy::single;
-    require(argc >= 2 && argc <= 4, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] RATE");
+    require(argc >= 2 && argc <= 5, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] [--above-normal] RATE");
     for (int i = 1; i < argc - 1; ++i) {
         std::string_view flag(argv[i]);
-        if (flag == "--diagnose" && !diagnose) diagnose = true;
+        if (flag == "--above-normal" && !above_normal) above_normal = true;
+        else if (flag == "--diagnose" && !diagnose) diagnose = true;
         else if (flag == "--catch-up" && policy == ScanPolicy::single) policy = ScanPolicy::catch_up;
         else throw std::invalid_argument("invalid or duplicate flag");
     }
@@ -213,12 +226,12 @@ int main(int argc, char** argv) try {
         traffic(2000, 8, 32, true);
         traffic(2000, 8, 32, true, ScanPolicy::catch_up);
     }
-    else if (!diagnose && arg == "--micro") micro(256, 10000, policy);
+    else if (!diagnose && !above_normal && arg == "--micro") micro(256, 10000, policy);
     else {
         unsigned rate{};
         auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
         require(ec == std::errc{} && end == arg.data() + arg.size() && rate >= 1000 && rate <= 1000000, "rate");
-        traffic(rate, 256, 10000, diagnose, policy);
+        traffic(rate, 256, 10000, diagnose, policy, above_normal);
     }
     return 0;
 } catch (const std::exception& e) {

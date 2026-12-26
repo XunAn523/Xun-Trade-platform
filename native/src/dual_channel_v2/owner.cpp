@@ -363,15 +363,39 @@ bool Owner::step(std::uint64_t now, ScanPolicy policy) noexcept {
     return policy == ScanPolicy::catch_up ? scan<false, true>(now, {}) : scan<false, false>(now, {});
 }
 
+namespace {
+// Owner alone advances these SPSC tails. Snapshot the read positions after an empty
+// sweep, never the heads: a concurrent publication between scan and snapshot must wake us.
+// This is just a readiness hint. The next full scan rechecks credit, priority and data.
+void wait_for_input(Mapping& m, Header& h) noexcept {
+    static_assert(commands == 0 && cancels == producers && replies == 2 * producers);
+    std::array<std::uint64_t, producers * 2> tails{};
+    for (unsigned i = 0; i < tails.size(); ++i)
+        tails[i] = h.rings[i].tail.value.load(relaxed);
+    auto admin = h.rings[controls].tail.value.load(relaxed);
+    auto reports = m.ring(callbacks);
+    while (!(h.stop.value.load(acquire) & 1)) {
+        if (reports.front_multi() || h.rings[controls].head.value.load(acquire) != admin) return;
+        for (unsigned i = 0; i < tails.size(); ++i)
+            if (h.rings[i].head.value.load(acquire) != tails[i]) return;
+    }
+}
+}
+
 template<bool observe>
 void Owner::loop(ScanPolicy policy, std::span<HeadSample> samples) noexcept {
     PollState state{samples};
-    // Dispatch once per worker. The regular loop has neither probes nor a policy test.
-    if (policy == ScanPolicy::catch_up) {
-        while (!(h_.stop.value.load(acquire) & 1)) scan<observe, true>(0, &state);
-    } else {
-        while (!(h_.stop.value.load(acquire) & 1)) scan<observe, false>(0, &state);
-    }
+    auto run_loop = [&]<bool catch_up>() {
+        while (!(h_.stop.value.load(acquire) & 1)) {
+            bool busy = scan<observe, catch_up>(0, &state);
+            // Per-poll diagnostics require observing empty scans as well.
+            if constexpr (!observe) {
+                if (!busy) wait_for_input(m_, h_);
+            }
+        }
+    };
+    if (policy == ScanPolicy::catch_up) run_loop.template operator()<true>();
+    else run_loop.template operator()<false>();
 }
 void Owner::run_observed(std::span<HeadSample> samples, ScanPolicy policy) noexcept {
     loop<true>(policy, samples);

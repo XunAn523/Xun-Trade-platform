@@ -1,4 +1,5 @@
 #include "xuntrade/dual_channel_v2/owner.hpp"
+#include "xuntrade/dual_channel_v2/owner_priority.hpp"
 #include <chrono>
 #include <stdexcept>
 #include <thread>
@@ -123,6 +124,65 @@ void interrupt(Arrival action) {
     }
 }
 
+void wakeups(ScanPolicy policy) {
+    Fixture f;
+    auto& h = f.m.header();
+    std::thread worker([&] { f.owner.run(policy); });
+    struct Join {
+        Header& h; std::thread& worker;
+        ~Join() { h.stop.value.fetch_or(1, release); worker.join(); }
+    } join{h, worker};
+    auto wait = [](auto predicate) {
+        auto limit = monotonic_ns() + 2000000000ULL;
+        while (!predicate()) {
+            require(monotonic_ns() < limit, "owner did not notice an idle publication");
+            std::this_thread::yield();
+        }
+    };
+    auto get = [&](unsigned lane, Kind kind) {
+        auto q = f.m.ring(replies + lane);
+        wait([&] { return q.front() != nullptr; });
+        auto e = *q.front(); q.pop();
+        require(e.kind == kind, "wake reply kind");
+        return e;
+    };
+    auto idle = [] { std::this_thread::sleep_for(std::chrono::milliseconds(1)); };
+    for (unsigned i = 0; i < producers; ++i) {
+        idle();
+        f.post(i, 1);
+        auto first = get(i, Kind::sdk_accepted);
+        auto cancel = f.order;
+        cancel.kind = Kind::cancel; cancel.command_seq = 2;
+        cancel.reference_producer = i + 1; cancel.reference_seq = 1;
+        idle();
+        require(f.m.ring(cancels + i).push(cancel), "publish cancel");
+        get(i, Kind::sdk_accepted);
+        first.kind = Kind::callback; first.status = 3; first.cumulative = 1;
+        first.executed_value = 100; first.sdk_seq = i + 1;
+        idle();
+        require(f.m.ring(callbacks).push_multi(first), "publish callback");
+        get(i, Kind::callback);
+    }
+    // No reply credit: leave the input queued and retry even without a fresh head change.
+    auto out = f.m.ring(replies);
+    for (unsigned n = 0; n < h.settings.capacity; ++n) require(out.push(f.order), "fill credit");
+    f.post(0, 3);
+    idle();
+    require(f.m.ring(commands).size() == 1, "command lost under backpressure");
+    for (unsigned n = 0; n < h.settings.capacity; ++n) out.pop();
+    get(0, Kind::sdk_accepted);
+    auto fence = f.order;
+    fence.kind = Kind::fence;
+    auto count = h.published.value.load(acquire);
+    idle();
+    require(f.m.ring(controls).push(fence), "publish control");
+    wait([&] { return h.published.value.load(acquire) == count + 1; });
+    f.post(0, 4);
+    get(0, Kind::refused);
+    require(!h.fault.value.load(acquire) && h.sdk_calls.value.load(acquire) == 9, "exact calls");
+    idle(); // Join also tests stop when there are no more commands.
+}
+
 void credit() {
     Fixture f;
     auto replies_out = f.m.ring(replies);
@@ -139,9 +199,27 @@ void credit() {
 }
 
 int main() {
+#ifdef _WIN32
+    auto before = GetThreadPriority(GetCurrentThread());
+    {
+        OwnerPriority priority(true);
+        auto current = GetThreadPriority(GetCurrentThread());
+        require(current != THREAD_PRIORITY_ERROR_RETURN &&
+                current >= THREAD_PRIORITY_ABOVE_NORMAL, "owner priority");
+    }
+    require(GetThreadPriority(GetCurrentThread()) == before, "restore priority");
+#else
+    OwnerPriority unchanged(false);
+    bool rejected = false;
+    try { OwnerPriority unsupported(true); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    require(rejected, "unsupported platform");
+#endif
     fairness(ScanPolicy::single);
     fairness(ScanPolicy::catch_up);
     for (auto action : {Arrival::report, Arrival::cancel, Arrival::fence, Arrival::stop, Arrival::delay, Arrival::lease})
         interrupt(action);
     credit();
+    wakeups(ScanPolicy::single);
+    wakeups(ScanPolicy::catch_up);
 }
