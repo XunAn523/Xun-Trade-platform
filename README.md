@@ -70,7 +70,8 @@ flowchart LR
 `SDK_ACCEPTED`、券商状态和 `durable_seq` 分开，内存接收不代表掉电可恢复。
 
 运行与逐步验收见[双通道 D00–D04](docs/DUAL_CHANNEL_D00_D04_ACCEPTANCE.md)。
-最新对照见[EMS 取单前长尾、双速率实测和本机验收](docs/benchmarks/ems-preowner-13900kf-2026-12-26.md)。
+最新对照见[发压调度、回报长尾与 EMS 空档复核](docs/benchmarks/ems-driver-callback-13900kf-2026-12-26.md)。
+上一轮见[EMS 取单前长尾、双速率实测和本机验收](docs/benchmarks/ems-preowner-13900kf-2026-12-26.md)。
 纯内存下单和回报耗时见[EMS 热路径优化](docs/EMS_HOT_PATH_OPTIMIZATION.md)。本机离线入口启用[有界追赶及队列交接验收](docs/benchmarks/ems-handoff-13900kf-2026-12-26.md)。
 原生发压、五段延时与资源统计见[双通道离线延时测量](docs/DUAL_CHANNEL_OFFLINE_LATENCY.md)。
 最新快照隔离、消费等待与 flush 追踪见[OMS 冷通道优化](docs/OMS_COLD_PATH_OPTIMIZATION.md)。
