@@ -1,0 +1,2439 @@
+{
+  "host": "i9-13900KF Windows 10.0.26300 x64 Clang 18.1.6 C++20 Release Python 3.10.6",
+  "rate": 500000,
+  "orders_per_run": 10000,
+  "warmup": 256,
+  "exclusive_limit_ns": 100000,
+  "offline_only": true,
+  "commits": {
+    "baseline": "cc3c74b09b55dacc760e192f3e0f0823220bd106",
+    "native": "a454d6640ba51d1d0b443ad24c65a40904951fd9",
+    "deployment": "f7496f59be1dbdbb96916c2b3110e095b0be74b5"
+  },
+  "sha256": {
+    "baseline": "422fbfa368a7cecc12ec8869df95616944171d590ed53e91e7760bd596aad903",
+    "candidate": "57c3c1047612024b174f029f8a1a7f12d0815942fd197b854aec87caad21f124",
+    "installed_dual_v2": "a972774ee76b3d3462ad7f40e6710081a82142d8b1414063bd877bde03e9363c"
+  },
+  "paired_native": {
+    "setup": {
+      "blocks": 24,
+      "fast_only": true,
+      "baseline_driver_highest": true,
+      "baseline_lock_pages": true,
+      "before": "before.exe",
+      "after": "verified.exe",
+      "above_normal": false,
+      "highest": true,
+      "performance_pool": false,
+      "efficiency_pools": true,
+      "lock_pages": true,
+      "baseline_highest": true,
+      "baseline_performance_pool": true,
+      "baseline_above_normal": false,
+      "driver_above_normal": false,
+      "driver_pool": false,
+      "driver_highest": true,
+      "catch_up": true
+    },
+    "before": {
+      "samples": 1200000,
+      "offered_seconds": 2.4,
+      "process_faults": {
+        "measured_runs": 120,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 657,
+          "owner_to_sdk": 0,
+          "to_intent": 662,
+          "intent_to_sdk": 0,
+          "command": 665,
+          "callback": 14,
+          "driver_late": 518,
+          "sdk": 0,
+          "scheduled_to_owner": 1366,
+          "scheduled_to_sdk": 1381,
+          "callback_to_fact": 6,
+          "fact_to_strategy": 7,
+          "sdk_to_reply": 25,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 1631
+        },
+        "orders_at_or_above_limit": 1631,
+        "slowest": {
+          "file": "03-500000-4-before.csv",
+          "sequence": 3391,
+          "to_owner": 1300,
+          "owner_to_sdk": 200,
+          "to_intent": 1500,
+          "intent_to_sdk": 0,
+          "command": 1500,
+          "callback": 3900,
+          "driver_late": 402900,
+          "sdk": 0,
+          "scheduled_to_owner": 404200,
+          "scheduled_to_sdk": 404400,
+          "callback_to_fact": 1000,
+          "fact_to_strategy": 2900,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 100,
+          "scheduled_to_strategy": 408800
+        }
+      },
+      "max_command": {
+        "file": "01-500000-2-before.csv",
+        "sequence": 4516,
+        "to_owner": 272200,
+        "owner_to_sdk": 200,
+        "to_intent": 272400,
+        "intent_to_sdk": 0,
+        "command": 272400,
+        "callback": 600,
+        "driver_late": 0,
+        "sdk": 100,
+        "scheduled_to_owner": 272200,
+        "scheduled_to_sdk": 272400,
+        "callback_to_fact": 500,
+        "fact_to_strategy": 100,
+        "sdk_to_reply": 100,
+        "reply_to_callback": 100,
+        "scheduled_to_strategy": 273300,
+        "run_owner_gap": {
+          "left": [
+            8482000,
+            "sdk_exit",
+            4468
+          ],
+          "right": [
+            8653100,
+            "callback_fact",
+            4471
+          ],
+          "gap_ns": 171100,
+          "attempts_inside": 85,
+          "max_attempt_gap_inside_ns": 4100
+        }
+      },
+      "metrics_ns": {
+        "to_owner": {
+          "p50": 200,
+          "p99": 25200,
+          "p999": 75100,
+          "max": 272200
+        },
+        "owner_to_sdk": {
+          "p50": 200,
+          "p99": 500,
+          "p999": 2400,
+          "max": 92300
+        },
+        "to_intent": {
+          "p50": 300,
+          "p99": 25700,
+          "p999": 75500,
+          "max": 272400
+        },
+        "intent_to_sdk": {
+          "p50": 100,
+          "p99": 200,
+          "p999": 300,
+          "max": 86700
+        },
+        "command": {
+          "p50": 400,
+          "p99": 25800,
+          "p999": 75600,
+          "max": 272400
+        },
+        "callback": {
+          "p50": 400,
+          "p99": 1000,
+          "p999": 16000,
+          "max": 232600
+        },
+        "driver_late": {
+          "p50": 0,
+          "p99": 6300,
+          "p999": 71200,
+          "max": 404600
+        },
+        "sdk": {
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 60900
+        },
+        "scheduled_to_owner": {
+          "p50": 200,
+          "p99": 34400,
+          "p999": 106500,
+          "max": 405200
+        },
+        "scheduled_to_sdk": {
+          "p50": 400,
+          "p99": 34800,
+          "p999": 107000,
+          "max": 405800
+        },
+        "callback_to_fact": {
+          "p50": 200,
+          "p99": 800,
+          "p999": 15100,
+          "max": 232300
+        },
+        "fact_to_strategy": {
+          "p50": 100,
+          "p99": 200,
+          "p999": 1400,
+          "max": 176400
+        },
+        "sdk_to_reply": {
+          "p50": 200,
+          "p99": 300,
+          "p999": 12000,
+          "max": 165400
+        },
+        "reply_to_callback": {
+          "p50": 100,
+          "p99": 200,
+          "p999": 300,
+          "max": 96300
+        },
+        "scheduled_to_strategy": {
+          "p50": 1000,
+          "p99": 37700,
+          "p999": 115400,
+          "max": 408800
+        }
+      },
+      "max_callback": {
+        "file": "12-500000-3-before.csv",
+        "sequence": 8691,
+        "to_owner": 200,
+        "owner_to_sdk": 300,
+        "to_intent": 400,
+        "intent_to_sdk": 100,
+        "command": 500,
+        "callback": 232600,
+        "driver_late": 0,
+        "sdk": 0,
+        "scheduled_to_owner": 200,
+        "scheduled_to_sdk": 500,
+        "callback_to_fact": 232300,
+        "fact_to_strategy": 300,
+        "sdk_to_reply": 200,
+        "reply_to_callback": 100,
+        "scheduled_to_strategy": 233400,
+        "run_owner_gap": {
+          "left": [
+            16868500,
+            "sdk_exit",
+            8691
+          ],
+          "right": [
+            17101100,
+            "callback_fact",
+            8691
+          ],
+          "gap_ns": 232600,
+          "attempts_inside": 116,
+          "max_attempt_gap_inside_ns": 2700
+        }
+      },
+      "threshold_diagnostics": {
+        "violations": 1631,
+        "affected_runs": 23,
+        "dominant_stage": {
+          "sdk_to_reply": 97,
+          "driver_late": 727,
+          "fact_to_strategy": 14,
+          "reply_to_callback": 1,
+          "to_owner": 764,
+          "callback_to_fact": 25,
+          "owner_to_sdk": 3
+        },
+        "bursts": 63,
+        "longest_streak_orders": 231
+      }
+    },
+    "after": {
+      "samples": 1200000,
+      "offered_seconds": 2.4,
+      "process_faults": {
+        "measured_runs": 120,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 107,
+          "owner_to_sdk": 1,
+          "to_intent": 108,
+          "intent_to_sdk": 0,
+          "command": 111,
+          "callback": 4,
+          "driver_late": 28,
+          "sdk": 0,
+          "scheduled_to_owner": 174,
+          "scheduled_to_sdk": 179,
+          "callback_to_fact": 3,
+          "fact_to_strategy": 1,
+          "sdk_to_reply": 2,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 210
+        },
+        "orders_at_or_above_limit": 210,
+        "slowest": {
+          "file": "02-500000-1-after.csv",
+          "sequence": 9594,
+          "to_owner": 28000,
+          "owner_to_sdk": 300,
+          "to_intent": 28300,
+          "intent_to_sdk": 0,
+          "command": 28300,
+          "callback": 1200,
+          "driver_late": 124500,
+          "sdk": 0,
+          "scheduled_to_owner": 152500,
+          "scheduled_to_sdk": 152800,
+          "callback_to_fact": 900,
+          "fact_to_strategy": 300,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "scheduled_to_strategy": 154400
+        }
+      },
+      "max_command": {
+        "file": "11-500000-4-after.csv",
+        "sequence": 5872,
+        "to_owner": 148600,
+        "owner_to_sdk": 400,
+        "to_intent": 148900,
+        "intent_to_sdk": 100,
+        "command": 149000,
+        "callback": 600,
+        "driver_late": 0,
+        "sdk": 0,
+        "scheduled_to_owner": 148600,
+        "scheduled_to_sdk": 149000,
+        "callback_to_fact": 400,
+        "fact_to_strategy": 200,
+        "sdk_to_reply": 300,
+        "reply_to_callback": 0,
+        "scheduled_to_strategy": 149900,
+        "run_owner_gap": {
+          "left": [
+            11577300,
+            "sdk_exit",
+            6042
+          ],
+          "right": [
+            11689400,
+            "callback_fact",
+            6041
+          ],
+          "gap_ns": 112100,
+          "attempts_inside": 56,
+          "max_attempt_gap_inside_ns": 2200
+        }
+      },
+      "metrics_ns": {
+        "to_owner": {
+          "p50": 200,
+          "p99": 13300,
+          "p999": 46900,
+          "max": 148600
+        },
+        "owner_to_sdk": {
+          "p50": 200,
+          "p99": 400,
+          "p999": 1100,
+          "max": 102200
+        },
+        "to_intent": {
+          "p50": 400,
+          "p99": 13600,
+          "p999": 47100,
+          "max": 148900
+        },
+        "intent_to_sdk": {
+          "p50": 100,
+          "p99": 100,
+          "p999": 300,
+          "max": 63400
+        },
+        "command": {
+          "p50": 400,
+          "p99": 13800,
+          "p999": 47200,
+          "max": 149000
+        },
+        "callback": {
+          "p50": 500,
+          "p99": 1100,
+          "p999": 6700,
+          "max": 112400
+        },
+        "driver_late": {
+          "p50": 0,
+          "p99": 100,
+          "p999": 6600,
+          "max": 124500
+        },
+        "sdk": {
+          "p50": 0,
+          "p99": 100,
+          "p999": 300,
+          "max": 48200
+        },
+        "scheduled_to_owner": {
+          "p50": 200,
+          "p99": 13700,
+          "p999": 53100,
+          "max": 152500
+        },
+        "scheduled_to_sdk": {
+          "p50": 400,
+          "p99": 14200,
+          "p999": 53400,
+          "max": 152800
+        },
+        "callback_to_fact": {
+          "p50": 300,
+          "p99": 800,
+          "p999": 3000,
+          "max": 112200
+        },
+        "fact_to_strategy": {
+          "p50": 200,
+          "p99": 300,
+          "p999": 1000,
+          "max": 102700
+        },
+        "sdk_to_reply": {
+          "p50": 200,
+          "p99": 500,
+          "p999": 1200,
+          "max": 125400
+        },
+        "reply_to_callback": {
+          "p50": 100,
+          "p99": 200,
+          "p999": 500,
+          "max": 69900
+        },
+        "scheduled_to_strategy": {
+          "p50": 1300,
+          "p99": 16100,
+          "p999": 56100,
+          "max": 154400
+        }
+      },
+      "max_callback": {
+        "file": "11-500000-4-after.csv",
+        "sequence": 6041,
+        "to_owner": 8500,
+        "owner_to_sdk": 300,
+        "to_intent": 8800,
+        "intent_to_sdk": 0,
+        "command": 8800,
+        "callback": 112400,
+        "driver_late": 0,
+        "sdk": 100,
+        "scheduled_to_owner": 8500,
+        "scheduled_to_sdk": 8800,
+        "callback_to_fact": 112200,
+        "fact_to_strategy": 200,
+        "sdk_to_reply": 200,
+        "reply_to_callback": 100,
+        "scheduled_to_strategy": 121600,
+        "run_owner_gap": {
+          "left": [
+            11577300,
+            "sdk_exit",
+            6042
+          ],
+          "right": [
+            11689400,
+            "callback_fact",
+            6041
+          ],
+          "gap_ns": 112100,
+          "attempts_inside": 56,
+          "max_attempt_gap_inside_ns": 2200
+        }
+      },
+      "threshold_diagnostics": {
+        "violations": 210,
+        "affected_runs": 9,
+        "dominant_stage": {
+          "sdk_to_reply": 2,
+          "driver_late": 69,
+          "to_owner": 133,
+          "fact_to_strategy": 1,
+          "callback_to_fact": 4,
+          "owner_to_sdk": 1
+        },
+        "bursts": 17,
+        "longest_streak_orders": 47
+      }
+    },
+    "p999_wins": {
+      "to_owner": 93,
+      "driver_late": 81,
+      "callback": 108,
+      "scheduled_to_sdk": 94,
+      "scheduled_to_strategy": 94
+    }
+  },
+  "repeat_native": {
+    "samples": 1200000,
+    "offered_seconds": 2.4,
+    "process_faults": {
+      "measured_runs": 120,
+      "total": 0,
+      "max_per_run": 0
+    },
+    "gate_100us": {
+      "status": "failed",
+      "exclusive_limit_ns": 100000,
+      "at_or_above_limit": {
+        "to_owner": 17,
+        "owner_to_sdk": 0,
+        "to_intent": 17,
+        "intent_to_sdk": 0,
+        "command": 17,
+        "callback": 2,
+        "driver_late": 5,
+        "sdk": 0,
+        "scheduled_to_owner": 35,
+        "scheduled_to_sdk": 36,
+        "callback_to_fact": 0,
+        "fact_to_strategy": 0,
+        "sdk_to_reply": 0,
+        "reply_to_callback": 0,
+        "scheduled_to_strategy": 82
+      },
+      "orders_at_or_above_limit": 82,
+      "slowest": {
+        "file": "075.csv",
+        "sequence": 4744,
+        "to_owner": 31100,
+        "owner_to_sdk": 200,
+        "to_intent": 31200,
+        "intent_to_sdk": 100,
+        "command": 31300,
+        "callback": 119200,
+        "driver_late": 0,
+        "sdk": 0,
+        "scheduled_to_owner": 31100,
+        "scheduled_to_sdk": 31300,
+        "callback_to_fact": 39700,
+        "fact_to_strategy": 79500,
+        "sdk_to_reply": 400,
+        "reply_to_callback": 100,
+        "scheduled_to_strategy": 151000
+      }
+    },
+    "max_command": {
+      "file": "056.csv",
+      "sequence": 3585,
+      "to_owner": 112000,
+      "owner_to_sdk": 400,
+      "to_intent": 112300,
+      "intent_to_sdk": 100,
+      "command": 112400,
+      "callback": 800,
+      "driver_late": 0,
+      "sdk": 200,
+      "scheduled_to_owner": 112000,
+      "scheduled_to_sdk": 112400,
+      "callback_to_fact": 600,
+      "fact_to_strategy": 200,
+      "sdk_to_reply": 300,
+      "reply_to_callback": 100,
+      "scheduled_to_strategy": 113800,
+      "run_owner_gap": {
+        "left": [
+          6655200,
+          "callback_fact",
+          3584
+        ],
+        "right": [
+          6768000,
+          "pickup",
+          3585
+        ],
+        "gap_ns": 112800,
+        "attempts_inside": 56,
+        "max_attempt_gap_inside_ns": 3500
+      }
+    },
+    "metrics_ns": {
+      "to_owner": {
+        "p50": 200,
+        "p99": 14100,
+        "p999": 42000,
+        "max": 112000
+      },
+      "owner_to_sdk": {
+        "p50": 200,
+        "p99": 400,
+        "p999": 800,
+        "max": 62000
+      },
+      "to_intent": {
+        "p50": 400,
+        "p99": 14400,
+        "p999": 42300,
+        "max": 112300
+      },
+      "intent_to_sdk": {
+        "p50": 100,
+        "p99": 100,
+        "p999": 200,
+        "max": 40800
+      },
+      "command": {
+        "p50": 400,
+        "p99": 14500,
+        "p999": 42400,
+        "max": 112400
+      },
+      "callback": {
+        "p50": 500,
+        "p99": 1100,
+        "p999": 10500,
+        "max": 119200
+      },
+      "driver_late": {
+        "p50": 0,
+        "p99": 100,
+        "p999": 7400,
+        "max": 107300
+      },
+      "sdk": {
+        "p50": 0,
+        "p99": 100,
+        "p999": 200,
+        "max": 44900
+      },
+      "scheduled_to_owner": {
+        "p50": 200,
+        "p99": 14600,
+        "p999": 45700,
+        "max": 113500
+      },
+      "scheduled_to_sdk": {
+        "p50": 400,
+        "p99": 15000,
+        "p999": 46000,
+        "max": 113800
+      },
+      "callback_to_fact": {
+        "p50": 300,
+        "p99": 800,
+        "p999": 4900,
+        "max": 82700
+      },
+      "fact_to_strategy": {
+        "p50": 200,
+        "p99": 300,
+        "p999": 900,
+        "max": 79500
+      },
+      "sdk_to_reply": {
+        "p50": 200,
+        "p99": 400,
+        "p999": 1300,
+        "max": 77600
+      },
+      "reply_to_callback": {
+        "p50": 100,
+        "p99": 200,
+        "p999": 300,
+        "max": 25400
+      },
+      "scheduled_to_strategy": {
+        "p50": 1300,
+        "p99": 17000,
+        "p999": 48800,
+        "max": 151000
+      }
+    },
+    "max_callback": {
+      "file": "075.csv",
+      "sequence": 4744,
+      "to_owner": 31100,
+      "owner_to_sdk": 200,
+      "to_intent": 31200,
+      "intent_to_sdk": 100,
+      "command": 31300,
+      "callback": 119200,
+      "driver_late": 0,
+      "sdk": 0,
+      "scheduled_to_owner": 31100,
+      "scheduled_to_sdk": 31300,
+      "callback_to_fact": 39700,
+      "fact_to_strategy": 79500,
+      "sdk_to_reply": 400,
+      "reply_to_callback": 100,
+      "scheduled_to_strategy": 151000,
+      "run_owner_gap": {
+        "left": [
+          9055900,
+          "sdk_exit",
+          4764
+        ],
+        "right": [
+          9124500,
+          "callback_fact",
+          4749
+        ],
+        "gap_ns": 68600,
+        "attempts_inside": 0,
+        "max_attempt_gap_inside_ns": null
+      }
+    }
+  },
+  "instrumented_diagnostic": {
+    "runs": 48,
+    "ordinary_cycles_per_ns": 2.989,
+    "poll_gaps_ge50us": 48,
+    "poll_gaps_ge100us": 8,
+    "slowest_polls": [
+      {
+        "file": "011.csv",
+        "poll_gap_ns": 137900,
+        "sequence": 4691,
+        "previous_cpu": 31,
+        "cpu": 31,
+        "depth": 17,
+        "handlers": 7,
+        "to_owner": 131500,
+        "handoff_min": 131300,
+        "previous_poll_ns": 688650672914400,
+        "observed_ns": 688650673052300,
+        "cycle_start_ns": 688650672901900,
+        "cycle_end_ns": 688650673046300,
+        "thread_cycles": 40434,
+        "cycles_per_ns": 0.28,
+        "interval_ns": 144400
+      },
+      {
+        "file": "011.csv",
+        "poll_gap_ns": 137100,
+        "sequence": 4690,
+        "previous_cpu": 31,
+        "cpu": 31,
+        "depth": 17,
+        "handlers": 5,
+        "to_owner": 130800,
+        "handoff_min": 130600,
+        "previous_poll_ns": 688650672914400,
+        "observed_ns": 688650673051500,
+        "cycle_start_ns": 688650672901900,
+        "cycle_end_ns": 688650673046300,
+        "thread_cycles": 40434,
+        "cycles_per_ns": 0.28,
+        "interval_ns": 144400
+      },
+      {
+        "file": "011.csv",
+        "poll_gap_ns": 136700,
+        "sequence": 4689,
+        "previous_cpu": 31,
+        "cpu": 31,
+        "depth": 17,
+        "handlers": 4,
+        "to_owner": 130500,
+        "handoff_min": 130300,
+        "previous_poll_ns": 688650672914300,
+        "observed_ns": 688650673051000,
+        "cycle_start_ns": 688650672901900,
+        "cycle_end_ns": 688650673046300,
+        "thread_cycles": 40434,
+        "cycles_per_ns": 0.28,
+        "interval_ns": 144400
+      },
+      {
+        "file": "011.csv",
+        "poll_gap_ns": 132000,
+        "sequence": 4688,
+        "previous_cpu": 31,
+        "cpu": 31,
+        "depth": 17,
+        "handlers": 0,
+        "to_owner": 126600,
+        "handoff_min": 125700,
+        "previous_poll_ns": 688650672914300,
+        "observed_ns": 688650673046300,
+        "cycle_start_ns": 688650672901900,
+        "cycle_end_ns": 688650673046300,
+        "thread_cycles": 40434,
+        "cycles_per_ns": 0.28,
+        "interval_ns": 144400
+      }
+    ]
+  },
+  "installed_5_process": {
+    "counts": {
+      "offered": 100000,
+      "enqueued": 100000,
+      "sdk_accepted": 100000,
+      "callback_published": 100000,
+      "callback_visible": 100000,
+      "facts_measured": 300000,
+      "refused": 0,
+      "expired": 0,
+      "sdk_rejected": 0,
+      "unknown": 0,
+      "ingress_full": 0,
+      "missing_reply": 0,
+      "unattempted": 0,
+      "pre_sdk_recheck_refused": 0
+    },
+    "frames": 307690,
+    "runs": [
+      {
+        "round": 1,
+        "sha256": "0323b6c5d899576281c378030cb866d0a47ac2b4657934c32efe8cd4428d621b",
+        "traffic_s": 0.0199997,
+        "max_ns": 45600,
+        "ge100": 0
+      },
+      {
+        "round": 2,
+        "sha256": "39560709c1fd0ac74cfff082cdc48353be2e192239037ff6fc4265a106ad0b74",
+        "traffic_s": 0.0199995,
+        "max_ns": 43700,
+        "ge100": 0
+      },
+      {
+        "round": 3,
+        "sha256": "bb7d38df2688d47925f1220902f11bc576de4180bc72c1c08ea799b2652b4c1e",
+        "traffic_s": 0.0199995,
+        "max_ns": 65500,
+        "ge100": 0
+      },
+      {
+        "round": 4,
+        "sha256": "4e133cd61d2121e30f6ef6525a55ffda185bf4aa573ae5510cf1cbb15eaae1c5",
+        "traffic_s": 0.0199998,
+        "max_ns": 67600,
+        "ge100": 0
+      },
+      {
+        "round": 5,
+        "sha256": "b1685348de1717d29c5f3464982454564b85f460a721c272700ce2fb2261df8f",
+        "traffic_s": 0.0199996,
+        "max_ns": 40300,
+        "ge100": 0
+      },
+      {
+        "round": 6,
+        "sha256": "d6d5224602befd649efb336ebd6576def24ae376dd2fa31f2fff05ba82c26820",
+        "traffic_s": 0.0199995,
+        "max_ns": 33700,
+        "ge100": 0
+      },
+      {
+        "round": 7,
+        "sha256": "234ef23a1d4d399805640dfc48efd4c6b4aa5fd7ff49193fd36bc58bec91ca42",
+        "traffic_s": 0.0199997,
+        "max_ns": 32400,
+        "ge100": 0
+      },
+      {
+        "round": 8,
+        "sha256": "6e120b134305b872a40db7e8d37699683288e7c3d512245ee25106b627c127f9",
+        "traffic_s": 0.0199995,
+        "max_ns": 41800,
+        "ge100": 0
+      },
+      {
+        "round": 9,
+        "sha256": "d9878eea391427c970a565241bdff9238027248a2374bcf6b299183e1d410982",
+        "traffic_s": 0.0199995,
+        "max_ns": 53800,
+        "ge100": 0
+      },
+      {
+        "round": 10,
+        "sha256": "fd0035fc39e1e6bf5231336eccc6a9d786cc7e2ce40c33d7aa411a865a3893a5",
+        "traffic_s": 0.0199996,
+        "max_ns": 28600,
+        "ge100": 0
+      }
+    ],
+    "accepted_per_second": 500010.3,
+    "metrics_us": {
+      "scheduling_lateness": {
+        "count": 100000,
+        "p50_us": 0.0,
+        "p99_us": 0.2,
+        "p999_us": 5.6,
+        "max_us": 32.6,
+        "ge100": 0
+      },
+      "to_owner": {
+        "count": 100000,
+        "p50_us": 0.2,
+        "p99_us": 14.7,
+        "p999_us": 36.3,
+        "max_us": 63.4,
+        "ge100": 0
+      },
+      "owner_to_sdk": {
+        "count": 100000,
+        "p50_us": 0.3,
+        "p99_us": 1.0,
+        "p999_us": 1.4,
+        "max_us": 33.5,
+        "ge100": 0
+      },
+      "command_to_sdk": {
+        "count": 100000,
+        "p50_us": 0.5,
+        "p99_us": 15.2,
+        "p999_us": 36.7,
+        "max_us": 63.7,
+        "ge100": 0
+      },
+      "sdk_call": {
+        "count": 100000,
+        "p50_us": 0.0,
+        "p99_us": 0.1,
+        "p999_us": 0.3,
+        "max_us": 15.7,
+        "ge100": 0
+      },
+      "sdk_to_reply": {
+        "count": 100000,
+        "p50_us": 0.3,
+        "p99_us": 1.2,
+        "p999_us": 2.4,
+        "max_us": 30.8,
+        "ge100": 0
+      },
+      "reply_to_callback": {
+        "count": 100000,
+        "p50_us": 0.1,
+        "p99_us": 0.2,
+        "p999_us": 0.4,
+        "max_us": 6.1,
+        "ge100": 0
+      },
+      "callback_to_fact": {
+        "count": 100000,
+        "p50_us": 0.3,
+        "p99_us": 1.4,
+        "p999_us": 4.3,
+        "max_us": 47.0,
+        "ge100": 0
+      },
+      "fact_to_strategy": {
+        "count": 100000,
+        "p50_us": 0.2,
+        "p99_us": 1.0,
+        "p999_us": 1.9,
+        "max_us": 33.2,
+        "ge100": 0
+      },
+      "callback_to_strategy": {
+        "count": 100000,
+        "p50_us": 0.5,
+        "p99_us": 2.1,
+        "p999_us": 7.1,
+        "max_us": 47.3,
+        "ge100": 0
+      },
+      "scheduled_to_strategy": {
+        "count": 100000,
+        "p50_us": 1.5,
+        "p99_us": 18.2,
+        "p999_us": 40.8,
+        "max_us": 67.6,
+        "ge100": 0
+      }
+    }
+  },
+  "trace_ab": {
+    "source": "f7496f59be1dbdbb96916c2b3110e095b0be74b5",
+    "trials": [
+      {
+        "name": "r500000-n1-trace0",
+        "measurement_valid": true,
+        "raw_sha256": "6860321bb61413af553a14d6a072d444a4dac446281c4b7dfbd9942dcbe42a48",
+        "gate_100us": {
+          "passed": true,
+          "complete": true,
+          "exclusive_limit_ns": 100000,
+          "orders_at_or_above_limit": 0,
+          "orders_at_or_above_1ms": 0,
+          "max_ns": 50100
+        },
+        "wal_verified_frames": 30769
+      },
+      {
+        "name": "r500000-n1-trace1",
+        "measurement_valid": true,
+        "raw_sha256": "5c38800b9cd069ce2da815193df9ea01fdb39db41064db9bb8cd0cff93ff0bb5",
+        "gate_100us": {
+          "passed": true,
+          "complete": true,
+          "exclusive_limit_ns": 100000,
+          "orders_at_or_above_limit": 0,
+          "orders_at_or_above_1ms": 0,
+          "max_ns": 29400
+        },
+        "wal_verified_frames": 30769
+      },
+      {
+        "name": "r500000-n2-trace1",
+        "measurement_valid": true,
+        "raw_sha256": "05824cba5e6121ab1c6c70d9f49c0237a1efe53c7975467d527f06386a1a55b1",
+        "gate_100us": {
+          "passed": true,
+          "complete": true,
+          "exclusive_limit_ns": 100000,
+          "orders_at_or_above_limit": 0,
+          "orders_at_or_above_1ms": 0,
+          "max_ns": 75000
+        },
+        "wal_verified_frames": 30769
+      },
+      {
+        "name": "r500000-n2-trace0",
+        "measurement_valid": true,
+        "raw_sha256": "7fcbc833366420fea952f2ee0711d1f66b81d04c584e72c32cf8abc84e330f65",
+        "gate_100us": {
+          "passed": true,
+          "complete": true,
+          "exclusive_limit_ns": 100000,
+          "orders_at_or_above_limit": 0,
+          "orders_at_or_above_1ms": 0,
+          "max_ns": 21400
+        },
+        "wal_verified_frames": 30769
+      },
+      {
+        "name": "r500000-n3-trace0",
+        "measurement_valid": true,
+        "raw_sha256": "dd961985cfe91be4518ff74aaba25e1b04479a4a08ccdb932fc4205c6ec61df0",
+        "gate_100us": {
+          "passed": true,
+          "complete": true,
+          "exclusive_limit_ns": 100000,
+          "orders_at_or_above_limit": 0,
+          "orders_at_or_above_1ms": 0,
+          "max_ns": 18900
+        },
+        "wal_verified_frames": 30769
+      },
+      {
+        "name": "r500000-n3-trace1",
+        "measurement_valid": true,
+        "raw_sha256": "3eb31f248caf2060f894efb72845064bebadc3f8b63979a1fb2ed9c03db6e512",
+        "gate_100us": {
+          "passed": true,
+          "complete": true,
+          "exclusive_limit_ns": 100000,
+          "orders_at_or_above_limit": 0,
+          "orders_at_or_above_1ms": 0,
+          "max_ns": 19100
+        },
+        "wal_verified_frames": 30769
+      }
+    ],
+    "quantiles_us": [
+      {
+        "trace": false,
+        "metrics": {
+          "scheduling_lateness": {
+            "count": 30000,
+            "p50_us": 0.0,
+            "p99_us": 0.1,
+            "p999_us": 5.9,
+            "max_us": 16.7
+          },
+          "reply_to_callback": {
+            "count": 30000,
+            "p50_us": 0.1,
+            "p99_us": 0.2,
+            "p999_us": 0.4,
+            "max_us": 2.5
+          },
+          "callback_to_strategy": {
+            "count": 30000,
+            "p50_us": 0.5,
+            "p99_us": 1.5,
+            "p999_us": 3.9,
+            "max_us": 34.7
+          },
+          "scheduled_to_strategy": {
+            "count": 30000,
+            "p50_us": 1.3,
+            "p99_us": 10.9,
+            "p999_us": 31.1,
+            "max_us": 50.1
+          }
+        }
+      },
+      {
+        "trace": true,
+        "metrics": {
+          "scheduling_lateness": {
+            "count": 30000,
+            "p50_us": 0.0,
+            "p99_us": 0.2,
+            "p999_us": 41.2,
+            "max_us": 71.8
+          },
+          "to_owner": {
+            "count": 30000,
+            "p50_us": 0.2,
+            "p99_us": 9.8,
+            "p999_us": 25.0,
+            "max_us": 39.9
+          },
+          "owner_to_sdk": {
+            "count": 30000,
+            "p50_us": 0.3,
+            "p99_us": 1.0,
+            "p999_us": 1.3,
+            "max_us": 22.7
+          },
+          "command_to_sdk": {
+            "count": 30000,
+            "p50_us": 0.5,
+            "p99_us": 10.2,
+            "p999_us": 25.2,
+            "max_us": 40.2
+          },
+          "sdk_call": {
+            "count": 30000,
+            "p50_us": 0.0,
+            "p99_us": 0.1,
+            "p999_us": 0.2,
+            "max_us": 14.4
+          },
+          "sdk_to_reply": {
+            "count": 30000,
+            "p50_us": 0.3,
+            "p99_us": 1.2,
+            "p999_us": 2.5,
+            "max_us": 73.1
+          },
+          "reply_to_callback": {
+            "count": 30000,
+            "p50_us": 0.1,
+            "p99_us": 0.2,
+            "p999_us": 0.4,
+            "max_us": 8.8
+          },
+          "callback_to_fact": {
+            "count": 30000,
+            "p50_us": 0.3,
+            "p99_us": 1.1,
+            "p999_us": 2.8,
+            "max_us": 25.6
+          },
+          "fact_to_strategy": {
+            "count": 30000,
+            "p50_us": 0.2,
+            "p99_us": 1.0,
+            "p999_us": 1.6,
+            "max_us": 15.1
+          },
+          "callback_to_strategy": {
+            "count": 30000,
+            "p50_us": 0.5,
+            "p99_us": 1.8,
+            "p999_us": 4.0,
+            "max_us": 25.9
+          },
+          "scheduled_to_strategy": {
+            "count": 30000,
+            "p50_us": 1.5,
+            "p99_us": 13.5,
+            "p999_us": 56.7,
+            "max_us": 75.0
+          }
+        }
+      }
+    ]
+  },
+  "combined_native_240_runs_ns": {
+    "driver_late": {
+      "p50": 0,
+      "p99": 100,
+      "p999": 7100,
+      "max": 124500,
+      "ge100us": 33
+    },
+    "to_owner": {
+      "p50": 200,
+      "p99": 13700,
+      "p999": 44200,
+      "max": 148600,
+      "ge100us": 124
+    },
+    "command": {
+      "p50": 400,
+      "p99": 14100,
+      "p999": 44600,
+      "max": 149000,
+      "ge100us": 128
+    },
+    "sdk": {
+      "p50": 0,
+      "p99": 100,
+      "p999": 300,
+      "max": 48200,
+      "ge100us": 0
+    },
+    "callback": {
+      "p50": 500,
+      "p99": 1100,
+      "p999": 8600,
+      "max": 119200,
+      "ge100us": 6
+    },
+    "scheduled_to_strategy": {
+      "p50": 1300,
+      "p99": 16600,
+      "p999": 52100,
+      "max": 154400,
+      "ge100us": 292
+    }
+  },
+  "priority_15": {
+    "native_commit": "6dde2a8c148d7d8d4984762cb5f797717d2e666e",
+    "setup": {
+      "blocks": 24,
+      "fast_only": true,
+      "baseline_driver_highest": true,
+      "baseline_lock_pages": true,
+      "before": "before.exe",
+      "after": "hot15.exe",
+      "above_normal": false,
+      "highest": false,
+      "performance_pool": false,
+      "efficiency_pools": true,
+      "priority_15": true,
+      "lock_pages": true,
+      "baseline_highest": true,
+      "baseline_performance_pool": true,
+      "baseline_above_normal": false,
+      "driver_above_normal": false,
+      "driver_pool": false,
+      "driver_highest": false,
+      "catch_up": true
+    },
+    "exe_sha256": "3a65683280df7c17598b19c66b79bf0fe5aaa5b2b6992054294176444b020bb8",
+    "before": {
+      "samples": 1200000,
+      "offered_seconds": 2.4,
+      "process_faults": {
+        "measured_runs": 120,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 1,
+          "owner_to_sdk": 1,
+          "to_intent": 3,
+          "intent_to_sdk": 0,
+          "command": 3,
+          "callback": 5,
+          "driver_late": 332,
+          "sdk": 0,
+          "scheduled_to_owner": 533,
+          "scheduled_to_sdk": 537,
+          "callback_to_fact": 1,
+          "fact_to_strategy": 4,
+          "sdk_to_reply": 6,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 605
+        },
+        "orders_at_or_above_limit": 605,
+        "slowest": {
+          "file": "11-500000-0-before.csv",
+          "sequence": 9629,
+          "to_owner": 200,
+          "owner_to_sdk": 200,
+          "to_intent": 400,
+          "intent_to_sdk": 0,
+          "command": 400,
+          "callback": 266400,
+          "driver_late": 0,
+          "sdk": 100,
+          "scheduled_to_owner": 200,
+          "scheduled_to_sdk": 400,
+          "callback_to_fact": 200,
+          "fact_to_strategy": 266200,
+          "sdk_to_reply": 100,
+          "reply_to_callback": 100,
+          "scheduled_to_strategy": 267100
+        }
+      },
+      "max_command": {
+        "file": "18-500000-1-before.csv",
+        "sequence": 6322,
+        "to_owner": 14900,
+        "owner_to_sdk": 86300,
+        "to_intent": 101100,
+        "intent_to_sdk": 100,
+        "command": 101200,
+        "callback": 1200,
+        "driver_late": 0,
+        "sdk": 100,
+        "scheduled_to_owner": 14900,
+        "scheduled_to_sdk": 101200,
+        "callback_to_fact": 1100,
+        "fact_to_strategy": 100,
+        "sdk_to_reply": 300,
+        "reply_to_callback": 200,
+        "scheduled_to_strategy": 103000,
+        "run_owner_gap": {
+          "left": [
+            19061100,
+            "callback_fact",
+            9787
+          ],
+          "right": [
+            19296500,
+            "pickup",
+            9789
+          ],
+          "gap_ns": 235400,
+          "attempts_inside": 4,
+          "max_attempt_gap_inside_ns": 100
+        }
+      },
+      "metrics_ns": {
+        "to_owner": {
+          "p50": 200,
+          "p99": 23500,
+          "p999": 53700,
+          "max": 100000
+        },
+        "owner_to_sdk": {
+          "p50": 200,
+          "p99": 500,
+          "p999": 1900,
+          "max": 100500
+        },
+        "to_intent": {
+          "p50": 300,
+          "p99": 23900,
+          "p999": 54200,
+          "max": 101100
+        },
+        "intent_to_sdk": {
+          "p50": 100,
+          "p99": 200,
+          "p999": 300,
+          "max": 89100
+        },
+        "command": {
+          "p50": 400,
+          "p99": 24000,
+          "p999": 54300,
+          "max": 101200
+        },
+        "callback": {
+          "p50": 400,
+          "p99": 900,
+          "p999": 15600,
+          "max": 266400
+        },
+        "driver_late": {
+          "p50": 0,
+          "p99": 2100,
+          "p999": 57800,
+          "max": 265200
+        },
+        "sdk": {
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 60700
+        },
+        "scheduled_to_owner": {
+          "p50": 200,
+          "p99": 28000,
+          "p999": 74200,
+          "max": 265400
+        },
+        "scheduled_to_sdk": {
+          "p50": 400,
+          "p99": 28400,
+          "p999": 74600,
+          "max": 265600
+        },
+        "callback_to_fact": {
+          "p50": 200,
+          "p99": 700,
+          "p999": 14600,
+          "max": 196200
+        },
+        "fact_to_strategy": {
+          "p50": 100,
+          "p99": 200,
+          "p999": 1000,
+          "max": 266200
+        },
+        "sdk_to_reply": {
+          "p50": 200,
+          "p99": 300,
+          "p999": 6100,
+          "max": 187100
+        },
+        "reply_to_callback": {
+          "p50": 100,
+          "p99": 200,
+          "p999": 300,
+          "max": 72700
+        },
+        "scheduled_to_strategy": {
+          "p50": 1000,
+          "p99": 30600,
+          "p999": 78500,
+          "max": 267100
+        }
+      },
+      "max_callback": {
+        "file": "11-500000-0-before.csv",
+        "sequence": 9629,
+        "to_owner": 200,
+        "owner_to_sdk": 200,
+        "to_intent": 400,
+        "intent_to_sdk": 0,
+        "command": 400,
+        "callback": 266400,
+        "driver_late": 0,
+        "sdk": 100,
+        "scheduled_to_owner": 200,
+        "scheduled_to_sdk": 400,
+        "callback_to_fact": 200,
+        "fact_to_strategy": 266200,
+        "sdk_to_reply": 100,
+        "reply_to_callback": 100,
+        "scheduled_to_strategy": 267100,
+        "run_owner_gap": {
+          "left": [
+            18744900,
+            "callback_fact",
+            9629
+          ],
+          "right": [
+            19011400,
+            "pickup",
+            9630
+          ],
+          "gap_ns": 266500,
+          "attempts_inside": 4,
+          "max_attempt_gap_inside_ns": 100
+        }
+      }
+    },
+    "after": {
+      "samples": 1200000,
+      "offered_seconds": 2.4,
+      "process_faults": {
+        "measured_runs": 120,
+        "total": 0,
+        "max_per_run": 0
+      },
+      "gate_100us": {
+        "status": "failed",
+        "exclusive_limit_ns": 100000,
+        "at_or_above_limit": {
+          "to_owner": 0,
+          "owner_to_sdk": 0,
+          "to_intent": 0,
+          "intent_to_sdk": 0,
+          "command": 0,
+          "callback": 0,
+          "driver_late": 0,
+          "sdk": 0,
+          "scheduled_to_owner": 1,
+          "scheduled_to_sdk": 1,
+          "callback_to_fact": 0,
+          "fact_to_strategy": 0,
+          "sdk_to_reply": 0,
+          "reply_to_callback": 0,
+          "scheduled_to_strategy": 2
+        },
+        "orders_at_or_above_limit": 2,
+        "slowest": {
+          "file": "10-500000-3-after.csv",
+          "sequence": 7792,
+          "to_owner": 75000,
+          "owner_to_sdk": 200,
+          "to_intent": 75100,
+          "intent_to_sdk": 100,
+          "command": 75200,
+          "callback": 1000,
+          "driver_late": 25600,
+          "sdk": 0,
+          "scheduled_to_owner": 100600,
+          "scheduled_to_sdk": 100800,
+          "callback_to_fact": 800,
+          "fact_to_strategy": 200,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "scheduled_to_strategy": 102200
+        }
+      },
+      "max_command": {
+        "file": "00-500000-3-after.csv",
+        "sequence": 894,
+        "to_owner": 91300,
+        "owner_to_sdk": 400,
+        "to_intent": 91500,
+        "intent_to_sdk": 200,
+        "command": 91700,
+        "callback": 900,
+        "driver_late": 0,
+        "sdk": 0,
+        "scheduled_to_owner": 91300,
+        "scheduled_to_sdk": 91700,
+        "callback_to_fact": 800,
+        "fact_to_strategy": 100,
+        "sdk_to_reply": 200,
+        "reply_to_callback": 200,
+        "scheduled_to_strategy": 93000,
+        "run_owner_gap": {
+          "left": [
+            1272400,
+            "sdk_exit",
+            893
+          ],
+          "right": [
+            1364100,
+            "callback_fact",
+            893
+          ],
+          "gap_ns": 91700,
+          "attempts_inside": 46,
+          "max_attempt_gap_inside_ns": 3100
+        }
+      },
+      "metrics_ns": {
+        "to_owner": {
+          "p50": 200,
+          "p99": 300,
+          "p999": 13800,
+          "max": 91300
+        },
+        "owner_to_sdk": {
+          "p50": 200,
+          "p99": 400,
+          "p999": 600,
+          "max": 11300
+        },
+        "to_intent": {
+          "p50": 400,
+          "p99": 600,
+          "p999": 13900,
+          "max": 91500
+        },
+        "intent_to_sdk": {
+          "p50": 100,
+          "p99": 100,
+          "p999": 300,
+          "max": 11100
+        },
+        "command": {
+          "p50": 400,
+          "p99": 700,
+          "p999": 13900,
+          "max": 91700
+        },
+        "callback": {
+          "p50": 500,
+          "p99": 700,
+          "p999": 1500,
+          "max": 91500
+        },
+        "driver_late": {
+          "p50": 0,
+          "p99": 0,
+          "p999": 4400,
+          "max": 81000
+        },
+        "sdk": {
+          "p50": 0,
+          "p99": 100,
+          "p999": 200,
+          "max": 8600
+        },
+        "scheduled_to_owner": {
+          "p50": 200,
+          "p99": 500,
+          "p999": 21100,
+          "max": 100600
+        },
+        "scheduled_to_sdk": {
+          "p50": 400,
+          "p99": 800,
+          "p999": 21300,
+          "max": 100800
+        },
+        "callback_to_fact": {
+          "p50": 300,
+          "p99": 500,
+          "p999": 1000,
+          "max": 91300
+        },
+        "fact_to_strategy": {
+          "p50": 200,
+          "p99": 300,
+          "p999": 800,
+          "max": 27800
+        },
+        "sdk_to_reply": {
+          "p50": 200,
+          "p99": 400,
+          "p999": 1000,
+          "max": 82100
+        },
+        "reply_to_callback": {
+          "p50": 100,
+          "p99": 200,
+          "p999": 300,
+          "max": 19400
+        },
+        "scheduled_to_strategy": {
+          "p50": 1300,
+          "p99": 2200,
+          "p999": 23500,
+          "max": 102200
+        }
+      },
+      "max_callback": {
+        "file": "00-500000-3-after.csv",
+        "sequence": 893,
+        "to_owner": 200,
+        "owner_to_sdk": 200,
+        "to_intent": 300,
+        "intent_to_sdk": 100,
+        "command": 400,
+        "callback": 91500,
+        "driver_late": 0,
+        "sdk": 0,
+        "scheduled_to_owner": 200,
+        "scheduled_to_sdk": 400,
+        "callback_to_fact": 91300,
+        "fact_to_strategy": 200,
+        "sdk_to_reply": 300,
+        "reply_to_callback": 100,
+        "scheduled_to_strategy": 92300,
+        "run_owner_gap": {
+          "left": [
+            1272400,
+            "sdk_exit",
+            893
+          ],
+          "right": [
+            1364100,
+            "callback_fact",
+            893
+          ],
+          "gap_ns": 91700,
+          "attempts_inside": 46,
+          "max_attempt_gap_inside_ns": 3100
+        }
+      }
+    },
+    "p999_wins": {
+      "to_owner": 106,
+      "driver_late": 91,
+      "callback": 117,
+      "scheduled_to_sdk": 103,
+      "scheduled_to_strategy": 103
+    },
+    "violations": [
+      {
+        "file": "10-500000-3-after.csv",
+        "sequence": 7792,
+        "command": 75200,
+        "sdk": 0,
+        "callback": 1000,
+        "to_intent": 75100,
+        "intent_to_sdk": 100,
+        "driver_late": 25600,
+        "to_owner": 75000,
+        "owner_to_sdk": 200,
+        "callback_to_fact": 800,
+        "fact_to_strategy": 200,
+        "sdk_to_reply": 300,
+        "reply_to_callback": 100,
+        "scheduled_to_strategy": 102200,
+        "run_process_faults": 0
+      },
+      {
+        "file": "18-500000-1-after.csv",
+        "sequence": 1809,
+        "command": 73400,
+        "sdk": 100,
+        "callback": 1100,
+        "to_intent": 73200,
+        "intent_to_sdk": 200,
+        "driver_late": 25000,
+        "to_owner": 72900,
+        "owner_to_sdk": 500,
+        "callback_to_fact": 900,
+        "fact_to_strategy": 200,
+        "sdk_to_reply": 700,
+        "reply_to_callback": 100,
+        "scheduled_to_strategy": 100400,
+        "run_process_faults": 0
+      }
+    ],
+    "installed_verification": {
+      "counts": {
+        "offered": 120000,
+        "enqueued": 120000,
+        "sdk_accepted": 120000,
+        "callback_published": 120000,
+        "callback_visible": 120000,
+        "facts_measured": 360000,
+        "refused": 0,
+        "expired": 0,
+        "sdk_rejected": 0,
+        "unknown": 0,
+        "ingress_full": 0,
+        "missing_reply": 0,
+        "unattempted": 0,
+        "pre_sdk_recheck_refused": 0
+      },
+      "frames": 369228,
+      "runs": [
+        {
+          "round": 1,
+          "sha256": "07eb9f9ee08a34aabaeabc029057a5efd59c9661108b293b5bbc522117ff1266",
+          "traffic_s": 0.0199996,
+          "max_ns": 17900,
+          "ge100": 0
+        },
+        {
+          "round": 2,
+          "sha256": "18da2a375c51f86fd0bb0388b271cc94abaf74916afee06d9e1de6bd4b524949",
+          "traffic_s": 0.0199997,
+          "max_ns": 27900,
+          "ge100": 0
+        },
+        {
+          "round": 3,
+          "sha256": "a10e2ed7eb8856306d3b28e4bdbd669518605d5d144d0fd8ea2a8078dcab32c0",
+          "traffic_s": 0.0199996,
+          "max_ns": 11500,
+          "ge100": 0
+        },
+        {
+          "round": 4,
+          "sha256": "bb9a2a24f52531b8047ab0ecb020221ad2f8d92a347fca473b1265c940865190",
+          "traffic_s": 0.0199994,
+          "max_ns": 50800,
+          "ge100": 0
+        },
+        {
+          "round": 5,
+          "sha256": "7431776656055888ebbce9228acfcfdfa1c7b0d16eaf3dffb28683a61f2ef9b4",
+          "traffic_s": 0.0199995,
+          "max_ns": 22400,
+          "ge100": 0
+        },
+        {
+          "round": 6,
+          "sha256": "1bfc45c235a5d3f5807670ccd01e7c90b70cc1b087245a6b5387b23c89035f8c",
+          "traffic_s": 0.0199995,
+          "max_ns": 17900,
+          "ge100": 0
+        },
+        {
+          "round": 7,
+          "sha256": "325b94fe9cb2f6be355fb3629e77face4537423ebb732c1411977026dc63997b",
+          "traffic_s": 0.0199996,
+          "max_ns": 22000,
+          "ge100": 0
+        },
+        {
+          "round": 8,
+          "sha256": "049f7530576a0dcf0e5e384124270dae22afd26ea52a9bdb428d3a274fefad71",
+          "traffic_s": 0.0199996,
+          "max_ns": 64400,
+          "ge100": 0
+        },
+        {
+          "round": 9,
+          "sha256": "4fff059317bcc9cde62580bb13685a7238fdf05eeb2ee0c9891b6b687c8449f7",
+          "traffic_s": 0.0199998,
+          "max_ns": 27000,
+          "ge100": 0
+        },
+        {
+          "round": 10,
+          "sha256": "011b26fc253c84eac0a4ecb8ae3d77f39dc25f6688eab857869a74608bb9b469",
+          "traffic_s": 0.0199994,
+          "max_ns": 83200,
+          "ge100": 0
+        },
+        {
+          "round": 11,
+          "sha256": "46c2daf17de160613f76e5c57e8750dda06157d6fef2aa31e1a757a851de947b",
+          "traffic_s": 0.0199998,
+          "max_ns": 129800,
+          "ge100": 30
+        },
+        {
+          "round": 12,
+          "sha256": "f6d64fc565a48a862b4989819d52e83e5066405c580d2c1e7c8b98beccd74a04",
+          "traffic_s": 0.0199996,
+          "max_ns": 29500,
+          "ge100": 0
+        }
+      ],
+      "accepted_per_second": 500010.2,
+      "metrics_us": {
+        "scheduling_lateness": {
+          "count": 120000,
+          "p50_us": 0.0,
+          "p99_us": 0.1,
+          "p999_us": 9.8,
+          "max_us": 79.6,
+          "ge100": 0
+        },
+        "to_owner": {
+          "count": 120000,
+          "p50_us": 0.2,
+          "p99_us": 1.4,
+          "p999_us": 29.2,
+          "max_us": 123.7,
+          "ge100": 26
+        },
+        "owner_to_sdk": {
+          "count": 120000,
+          "p50_us": 0.2,
+          "p99_us": 1.0,
+          "p999_us": 1.2,
+          "max_us": 10.2,
+          "ge100": 0
+        },
+        "command_to_sdk": {
+          "count": 120000,
+          "p50_us": 0.5,
+          "p99_us": 1.7,
+          "p999_us": 29.5,
+          "max_us": 124.0,
+          "ge100": 27
+        },
+        "sdk_call": {
+          "count": 120000,
+          "p50_us": 0.0,
+          "p99_us": 0.1,
+          "p999_us": 0.2,
+          "max_us": 10.1,
+          "ge100": 0
+        },
+        "sdk_to_reply": {
+          "count": 120000,
+          "p50_us": 0.3,
+          "p99_us": 1.2,
+          "p999_us": 1.8,
+          "max_us": 18.9,
+          "ge100": 0
+        },
+        "reply_to_callback": {
+          "count": 120000,
+          "p50_us": 0.1,
+          "p99_us": 0.2,
+          "p999_us": 0.3,
+          "max_us": 5.1,
+          "ge100": 0
+        },
+        "callback_to_fact": {
+          "count": 120000,
+          "p50_us": 0.3,
+          "p99_us": 1.1,
+          "p999_us": 2.1,
+          "max_us": 118.9,
+          "ge100": 1
+        },
+        "fact_to_strategy": {
+          "count": 120000,
+          "p50_us": 0.2,
+          "p99_us": 1.0,
+          "p999_us": 1.7,
+          "max_us": 80.9,
+          "ge100": 0
+        },
+        "callback_to_strategy": {
+          "count": 120000,
+          "p50_us": 0.5,
+          "p99_us": 1.9,
+          "p999_us": 3.1,
+          "max_us": 119.2,
+          "ge100": 1
+        },
+        "scheduled_to_strategy": {
+          "count": 120000,
+          "p50_us": 1.4,
+          "p99_us": 4.5,
+          "p999_us": 48.9,
+          "max_us": 129.8,
+          "ge100": 30
+        }
+      }
+    },
+    "installed_commit": "ec1476f6efbfccc09372e09f35a3810a13799244",
+    "installed_dual_v2_sha256": "fae9ba1c355723574ea189ad20faf5d9c8cbd3615509856a80c1f9feb88c530d",
+    "installed_diagnostics": {
+      "round": 11,
+      "dominant": {
+        "callback_to_fact": 1,
+        "to_owner": 29
+      },
+      "owner_trace_gap": {
+        "ns": 127700,
+        "left": [
+          689282862998600,
+          16851,
+          3
+        ],
+        "right": [
+          689282863126300,
+          16852,
+          3
+        ],
+        "attempts_inside": 64
+      },
+      "violations": [
+        {
+          "seq": 5617,
+          "scheduling_lateness": 0,
+          "to_owner": 200,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 8800,
+          "reply_to_callback": 100,
+          "callback_to_fact": 118900,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 128600
+        },
+        {
+          "seq": 5618,
+          "scheduling_lateness": 7500,
+          "to_owner": 120100,
+          "owner_to_sdk": 400,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 0,
+          "callback_to_fact": 1200,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 129800
+        },
+        {
+          "seq": 5619,
+          "scheduling_lateness": 5600,
+          "to_owner": 121200,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 1100,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 128800
+        },
+        {
+          "seq": 5620,
+          "scheduling_lateness": 3600,
+          "to_owner": 122100,
+          "owner_to_sdk": 400,
+          "sdk_call": 100,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 400,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 127200
+        },
+        {
+          "seq": 5621,
+          "scheduling_lateness": 1700,
+          "to_owner": 118900,
+          "owner_to_sdk": 400,
+          "sdk_call": 300,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 100,
+          "callback_to_fact": 700,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 122800
+        },
+        {
+          "seq": 5622,
+          "scheduling_lateness": 0,
+          "to_owner": 123700,
+          "owner_to_sdk": 300,
+          "sdk_call": 100,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 1000,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 125700
+        },
+        {
+          "seq": 5623,
+          "scheduling_lateness": 0,
+          "to_owner": 122700,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 0,
+          "callback_to_fact": 1000,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 124600
+        },
+        {
+          "seq": 5624,
+          "scheduling_lateness": 0,
+          "to_owner": 121600,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 400,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 122900
+        },
+        {
+          "seq": 5625,
+          "scheduling_lateness": 0,
+          "to_owner": 117200,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 600,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 118700
+        },
+        {
+          "seq": 5626,
+          "scheduling_lateness": 0,
+          "to_owner": 119600,
+          "owner_to_sdk": 200,
+          "sdk_call": 100,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 800,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 121300
+        },
+        {
+          "seq": 5627,
+          "scheduling_lateness": 0,
+          "to_owner": 118400,
+          "owner_to_sdk": 200,
+          "sdk_call": 100,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 800,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 120200
+        },
+        {
+          "seq": 5628,
+          "scheduling_lateness": 0,
+          "to_owner": 117300,
+          "owner_to_sdk": 200,
+          "sdk_call": 100,
+          "sdk_to_reply": 200,
+          "reply_to_callback": 100,
+          "callback_to_fact": 400,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 118500
+        },
+        {
+          "seq": 5629,
+          "scheduling_lateness": 0,
+          "to_owner": 112900,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 100,
+          "callback_to_fact": 600,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 114500
+        },
+        {
+          "seq": 5630,
+          "scheduling_lateness": 0,
+          "to_owner": 115100,
+          "owner_to_sdk": 200,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 0,
+          "callback_to_fact": 800,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 116800
+        },
+        {
+          "seq": 5631,
+          "scheduling_lateness": 0,
+          "to_owner": 113900,
+          "owner_to_sdk": 200,
+          "sdk_call": 0,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 1000,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 115800
+        },
+        {
+          "seq": 5632,
+          "scheduling_lateness": 0,
+          "to_owner": 112700,
+          "owner_to_sdk": 400,
+          "sdk_call": 0,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 300,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 114100
+        },
+        {
+          "seq": 5633,
+          "scheduling_lateness": 0,
+          "to_owner": 108500,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 500,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 109900
+        },
+        {
+          "seq": 5634,
+          "scheduling_lateness": 0,
+          "to_owner": 110700,
+          "owner_to_sdk": 200,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 100,
+          "callback_to_fact": 900,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 112600
+        },
+        {
+          "seq": 5635,
+          "scheduling_lateness": 0,
+          "to_owner": 109600,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 100,
+          "callback_to_fact": 900,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 111600
+        },
+        {
+          "seq": 5636,
+          "scheduling_lateness": 0,
+          "to_owner": 108500,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 100,
+          "callback_to_fact": 500,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 110000
+        },
+        {
+          "seq": 5637,
+          "scheduling_lateness": 0,
+          "to_owner": 104000,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 0,
+          "callback_to_fact": 700,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 105700
+        },
+        {
+          "seq": 5638,
+          "scheduling_lateness": 0,
+          "to_owner": 107900,
+          "owner_to_sdk": 200,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 0,
+          "callback_to_fact": 900,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 109700
+        },
+        {
+          "seq": 5639,
+          "scheduling_lateness": 0,
+          "to_owner": 106700,
+          "owner_to_sdk": 200,
+          "sdk_call": 100,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 0,
+          "callback_to_fact": 900,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 108500
+        },
+        {
+          "seq": 5640,
+          "scheduling_lateness": 0,
+          "to_owner": 105600,
+          "owner_to_sdk": 300,
+          "sdk_call": 100,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 300,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 106900
+        },
+        {
+          "seq": 5641,
+          "scheduling_lateness": 0,
+          "to_owner": 99900,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 1700,
+          "reply_to_callback": 100,
+          "callback_to_fact": 500,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 102700
+        },
+        {
+          "seq": 5642,
+          "scheduling_lateness": 0,
+          "to_owner": 103400,
+          "owner_to_sdk": 400,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 100,
+          "callback_to_fact": 900,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 105400
+        },
+        {
+          "seq": 5643,
+          "scheduling_lateness": 0,
+          "to_owner": 102400,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 0,
+          "callback_to_fact": 1100,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 104400
+        },
+        {
+          "seq": 5644,
+          "scheduling_lateness": 0,
+          "to_owner": 101300,
+          "owner_to_sdk": 400,
+          "sdk_call": 0,
+          "sdk_to_reply": 400,
+          "reply_to_callback": 100,
+          "callback_to_fact": 900,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 103300
+        },
+        {
+          "seq": 5646,
+          "scheduling_lateness": 0,
+          "to_owner": 99200,
+          "owner_to_sdk": 400,
+          "sdk_call": 0,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 100,
+          "callback_to_fact": 800,
+          "fact_to_strategy": 200,
+          "scheduled_to_strategy": 101000
+        },
+        {
+          "seq": 5647,
+          "scheduling_lateness": 0,
+          "to_owner": 98200,
+          "owner_to_sdk": 300,
+          "sdk_call": 0,
+          "sdk_to_reply": 300,
+          "reply_to_callback": 0,
+          "callback_to_fact": 1000,
+          "fact_to_strategy": 300,
+          "scheduled_to_strategy": 100100
+        }
+      ]
+    }
+  },
+  "intermediate_redeploy": {
+    "dual_v2_sha256": "056029eda0143d7d9ba2992a3072b26f04d4a5f6aec5a766e03aebf89a98e6b1",
+    "highest": {
+      "counts": {
+        "offered": 50000,
+        "enqueued": 50000,
+        "sdk_accepted": 50000,
+        "callback_published": 50000,
+        "callback_visible": 50000,
+        "facts_measured": 150000,
+        "refused": 0,
+        "expired": 0,
+        "sdk_rejected": 0,
+        "unknown": 0,
+        "ingress_full": 0,
+        "missing_reply": 0,
+        "unattempted": 0,
+        "pre_sdk_recheck_refused": 0
+      },
+      "frames": 153845,
+      "runs": [
+        {
+          "round": 1,
+          "sha256": "2141a5cedfde7781959055049d21a4e33905e7f3c036e86da4221010dccf37ec",
+          "traffic_s": 0.0199996,
+          "max_ns": 151500,
+          "ge100": 52
+        },
+        {
+          "round": 2,
+          "sha256": "5e9ccab3907e9046a94c2d3ce0acdf57a78bf11eeef6eb9c5d3af242af6fb9c0",
+          "traffic_s": 0.0199994,
+          "max_ns": 30500,
+          "ge100": 0
+        },
+        {
+          "round": 3,
+          "sha256": "556b794437f804f9dd4d8ba32fb429a0bff585cbb46e23288514640b5075b995",
+          "traffic_s": 0.0199996,
+          "max_ns": 37000,
+          "ge100": 0
+        },
+        {
+          "round": 4,
+          "sha256": "f59ca7d669a0fce5c0d2233e119587187a21d5db5f810350c6acde992d2b44ed",
+          "traffic_s": 0.0199996,
+          "max_ns": 30700,
+          "ge100": 0
+        },
+        {
+          "round": 5,
+          "sha256": "e3cf9cc0c606b35ff8b9a16a9a921c2cb6b89a8e3f6d2f7f87366c5cb9cc9c94",
+          "traffic_s": 0.0199997,
+          "max_ns": 37700,
+          "ge100": 0
+        }
+      ],
+      "accepted_per_second": 500010.5,
+      "metrics_us": {
+        "scheduling_lateness": {
+          "count": 50000,
+          "p50_us": 0.0,
+          "p99_us": 0.1,
+          "p999_us": 6.0,
+          "max_us": 15.3,
+          "ge100": 0
+        },
+        "to_owner": {
+          "count": 50000,
+          "p50_us": 0.2,
+          "p99_us": 9.9,
+          "p999_us": 99.3,
+          "max_us": 144.8,
+          "ge100": 50
+        },
+        "owner_to_sdk": {
+          "count": 50000,
+          "p50_us": 0.2,
+          "p99_us": 1.0,
+          "p999_us": 1.3,
+          "max_us": 16.4,
+          "ge100": 0
+        },
+        "command_to_sdk": {
+          "count": 50000,
+          "p50_us": 0.5,
+          "p99_us": 10.4,
+          "p999_us": 99.4,
+          "max_us": 144.9,
+          "ge100": 50
+        },
+        "sdk_call": {
+          "count": 50000,
+          "p50_us": 0.0,
+          "p99_us": 0.1,
+          "p999_us": 0.2,
+          "max_us": 27.2,
+          "ge100": 0
+        },
+        "sdk_to_reply": {
+          "count": 50000,
+          "p50_us": 0.3,
+          "p99_us": 1.2,
+          "p999_us": 2.2,
+          "max_us": 35.2,
+          "ge100": 0
+        },
+        "reply_to_callback": {
+          "count": 50000,
+          "p50_us": 0.1,
+          "p99_us": 0.2,
+          "p999_us": 0.3,
+          "max_us": 3.2,
+          "ge100": 0
+        },
+        "callback_to_fact": {
+          "count": 50000,
+          "p50_us": 0.3,
+          "p99_us": 1.1,
+          "p999_us": 2.8,
+          "max_us": 141.3,
+          "ge100": 1
+        },
+        "fact_to_strategy": {
+          "count": 50000,
+          "p50_us": 0.2,
+          "p99_us": 1.0,
+          "p999_us": 1.8,
+          "max_us": 21.6,
+          "ge100": 0
+        },
+        "callback_to_strategy": {
+          "count": 50000,
+          "p50_us": 0.5,
+          "p99_us": 1.9,
+          "p999_us": 4.3,
+          "max_us": 142.7,
+          "ge100": 1
+        },
+        "scheduled_to_strategy": {
+          "count": 50000,
+          "p50_us": 1.4,
+          "p99_us": 13.3,
+          "p999_us": 101.9,
+          "max_us": 151.5,
+          "ge100": 52
+        }
+      }
+    }
+  }
+}
