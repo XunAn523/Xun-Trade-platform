@@ -27,6 +27,32 @@ def test_counterbalanced_rate_and_build_order():
             )
 
 
+def test_late_runs_and_attempt_gaps_reset_at_trial_boundary(monkeypatch):
+    monkeypatch.setattr(pre, "COUNT", 3)
+    assert pre.late_streaks([0, 120000, 111000, 110000, 100000, 90000], pre.SLOW) == {
+        "threshold_ns": 100000,
+        "streaks": 2,
+        "longest_orders": 2,
+        "attempt_gaps_over_threshold": 1,
+        "max_attempt_gap_ns": 130000,
+    }
+    with pytest.raises(ValueError, match="nonmonotonic"):
+        pre.late_streaks([12000, 0], pre.SLOW)
+
+
+def test_owner_gap_reconstructs_callback_facts_and_concurrent_offers():
+    rows = [
+        dict(sequence=i, attempt=a, driver_late=0, taken=t, to_intent=t - a + 1,
+             command=t - a + 2, sdk=1, scheduled_to_strategy=f - a + 2, fact_to_strategy=2)
+        for i, a, t, f in [(1, 0, 1, 6), (2, 10, 60, 65), (3, 20, 50, 55)]
+    ]
+    gap = pre.owner_gap(rows)
+    assert gap["left"] == (6, "callback_fact", 1)
+    assert gap["right"] == (50, "pickup", 3)
+    assert gap["gap_ns"] == 44 and gap["attempts_inside"] == 2
+    assert gap["max_attempt_gap_inside_ns"] == 10
+
+
 def test_elapsed_time_reconstruction_and_integrity(tmp_path, monkeypatch):
     monkeypatch.setattr(pre, "COUNT", 2)
     path = tmp_path / "sample.csv"
@@ -49,6 +75,17 @@ def test_elapsed_time_reconstruction_and_integrity(tmp_path, monkeypatch):
     assert data["metrics"]["scheduled_to_owner"]["mean"] == 11100
     assert data["max_pickup_window"] == [[258, 12000, 12200], [257, 0, 20000]]
     assert data["pre_dominant"] == 1
+    fields.extend(["sdk_to_reply", "reply_to_callback", "scheduled_to_strategy"])
+    rows[0].extend([300, 100, 20700])
+    rows[1].extend([0, 0, 2700])
+    write()
+    trace = pre.analyze([path], pre.SLOW)
+    assert trace["metrics"]["scheduled_to_strategy"]["max"] == 20700
+    rows[0][-1] += 1
+    write()
+    with pytest.raises(ValueError, match="inconsistent strategy phases"):
+        pre.read_run(path, pre.SLOW)
+    rows[0][-1] -= 1
     rows[0][0] += 1
     write()
     with pytest.raises(ValueError, match="inconsistent phases"):

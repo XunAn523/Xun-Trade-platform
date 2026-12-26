@@ -1,3 +1,4 @@
+#include "xuntrade/dual_channel_v2/benchmark.hpp"
 #include "xuntrade/dual_channel_v2/owner.hpp"
 #include "xuntrade/dual_channel_v2/owner_priority.hpp"
 #include <chrono>
@@ -8,6 +9,30 @@ using namespace xuntrade::v2;
 namespace {
 void require(bool ok, const char* label) {
     if (!ok) throw std::runtime_error(label);
+}
+
+void open_loop_pressure() {
+    Settings cfg{};
+    Mapping m("pressure_" + std::to_string(monotonic_ns()), true, cfg, false);
+    const auto count = cfg.capacity + 4;
+    // No consumer. Filling the ring must not turn the driver into a closed loop.
+    const auto r = benchmark(m, 123, count, 1000000, 1, 0, 1, 5000000, 50000000, BenchDrain::hot_only);
+    require(!r.settled && !r.errors && m.ring(0).size() == cfg.capacity, "pressure accounting");
+    for (unsigned i = 0; i < count; ++i) {
+        const auto& s = r.samples[i];
+        require(s.scheduled == r.begin + i * 1000 && s.attempt >= s.scheduled, "planned time");
+        require(s.pushed == (i < cfg.capacity) && !s.reply, "full ring");
+    }
+    Event stray{};
+    // A stale notification must fail a run even if the lane never receives work.
+    require(m.ring(replies + 3).push(stray), "inactive notification");
+    m.header().stop.value.store(16, release);
+    const auto stop = benchmark(m, 124, 5, 100000, count + 1, 0, 4, 5000000, 50000000, BenchDrain::hot_only);
+    require(stop.errors == 1, "stray notification detected");
+    for (unsigned i = 0; i < 5; ++i) {
+        const auto& s = stop.samples[i];
+        require(s.scheduled == stop.begin + i * 10000 && !s.attempt && !s.pushed, "stopped schedule");
+    }
 }
 
 enum class Arrival { none, report, cancel, fence, stop, delay, lease };
@@ -183,6 +208,35 @@ void wakeups(ScanPolicy policy) {
     idle(); // Join also tests stop when there are no more commands.
 }
 
+void callback_during_send() {
+    Fixture f(Arrival::report);
+    f.post(0, 1); f.post(1, 2);
+    f.step();
+    auto facts_in = f.m.ring(facts);
+    // Grant, first intent, first acceptance, in-send callback, then lane two.
+    for (auto kind : {Kind::control, Kind::intent, Kind::sdk_accepted, Kind::callback,
+                      Kind::intent, Kind::sdk_accepted}) {
+        require(facts_in.front() && facts_in.front()->kind == kind, "callback before next lane");
+        facts_in.pop();
+    }
+    require(f.sdk.calls == 2 && f.m.header().spent.value.load() == 100, "callback accounting");
+}
+void callback_budget() {
+    Fixture f;
+    f.post(0, 1); f.step();
+    auto out = f.m.ring(replies);
+    auto event = *out.front(); out.pop();
+    event.kind = Kind::callback; event.sdk_seq = 1; event.status = 3;
+    event.cumulative = 1; event.executed_value = 100;
+    for (unsigned i = 0; i < 17; ++i)
+        require(f.m.ring(callbacks).push_multi(event), "fill callback queue");
+    f.post(1, 2); f.step();
+    require(f.m.ring(callbacks).size() == 1 && f.sdk.calls == 2, "shared credit and progress");
+    f.step();
+    require(f.m.ring(callbacks).size() == 0 && f.m.header().spent.value.load() == 100 &&
+            !f.m.header().fault.value.load(), "duplicate callback accounting");
+}
+
 void credit() {
     Fixture f;
     auto replies_out = f.m.ring(replies);
@@ -220,6 +274,9 @@ int main() {
     for (auto action : {Arrival::report, Arrival::cancel, Arrival::fence, Arrival::stop, Arrival::delay, Arrival::lease})
         interrupt(action);
     credit();
+    callback_during_send();
+    callback_budget();
+    open_loop_pressure();
     wakeups(ScanPolicy::single);
     wakeups(ScanPolicy::catch_up);
 }

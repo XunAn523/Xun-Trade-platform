@@ -51,8 +51,12 @@ def collect(args):
     for block, rate, repeat, build in schedule(args.blocks):
         program = args.after if build == "after" else args.before
         flags = ["--catch-up"]
-        if build == "after" and args.above_normal:
+        if (build == "after" and args.above_normal) or (
+            build == "before" and args.baseline_above_normal
+        ):
             flags.append("--above-normal")
+        if build == "after" and args.driver_above_normal:
+            flags.append("--driver-above-normal")
         with (args.out / filename(block, rate, repeat, build)).open("wb") as stream:
             subprocess.run(
                 [program.resolve(), *flags, str(rate)], stdout=stream, timeout=30, check=True
@@ -62,6 +66,8 @@ def collect(args):
         "before": args.before.name,
         "after": args.after.name,
         "above_normal": args.above_normal,
+        "baseline_above_normal": args.baseline_above_normal,
+        "driver_above_normal": args.driver_above_normal,
         "catch_up": True,
     }
     (args.out / "setup.json").write_text(json.dumps(setup, indent=2), encoding="utf-8")
@@ -84,20 +90,101 @@ def read_run(path, rate):
             or r["callback_to_fact"] + r["fact_to_strategy"] != r["callback"]
         ):
             raise ValueError(f"inconsistent phases in {path}, sample {i + 1}")
+        if "scheduled_to_strategy" in r:
+            if (
+                r["scheduled_to_sdk"]
+                + r["sdk"]
+                + r["sdk_to_reply"]
+                + r["reply_to_callback"]
+                + r["callback"]
+                != r["scheduled_to_strategy"]
+                or min(
+                    r["sdk_to_reply"],
+                    r["reply_to_callback"],
+                    r["callback_to_fact"],
+                    r["fact_to_strategy"],
+                )
+                < 0
+            ):
+                raise ValueError(f"inconsistent strategy phases in {path}, sample {i + 1}")
         r["sequence"] = 257 + i
         r["attempt"] = i * step + r["driver_late"]
         r["taken"] = r["attempt"] + r["to_owner"]
     return rows
 
 
+def late_streaks(lateness, rate, threshold=100_000):
+    """Consecutive late orders in planned order, never spanning independent trials."""
+    step = 1_000_000_000 // rate
+    count = longest = current = pauses = max_gap = 0
+    for i, late in enumerate(lateness):
+        if i % COUNT == 0:
+            current = 0
+        else:
+            gap = step + late - lateness[i - 1]
+            if gap < 0:
+                raise ValueError("nonmonotonic driver attempts")
+            pauses += gap > threshold
+            max_gap = max(max_gap, gap)
+        if late > threshold:
+            count += current == 0
+            current += 1
+            longest = max(longest, current)
+        else:
+            current = 0
+    return {
+        "threshold_ns": threshold,
+        "streaks": count,
+        "longest_orders": longest,
+        "attempt_gaps_over_threshold": pauses,
+        "max_attempt_gap_ns": max_gap,
+    }
+
+
+def owner_gap(rows):
+    """Largest observed interval in one trial. No inference about OS descheduling."""
+    events = []
+    for r in rows:
+        seq = r["sequence"]
+        attempt = r["attempt"]
+        enter = attempt + r["command"]
+        # Recover the callback fact from the end of this very same order.
+        fact = attempt - r["driver_late"] + r["scheduled_to_strategy"] - r["fact_to_strategy"]
+        events.extend((
+            (r["taken"], "pickup", seq),
+            (attempt + r["to_intent"], "intent", seq),
+            (enter, "sdk_enter", seq),
+            (enter + r["sdk"], "sdk_exit", seq),
+            (fact, "callback_fact", seq),
+        ))
+    events.sort()
+    left, right = max(zip(events, events[1:]), key=lambda pair: pair[1][0] - pair[0][0])
+    issued = [r["attempt"] for r in rows if left[0] < r["attempt"] < right[0]]
+    return {
+        "left": left,
+        "right": right,
+        "gap_ns": right[0] - left[0],
+        "attempts_inside": len(issued),
+        "max_attempt_gap_inside_ns": max((b - a for a, b in zip(issued, issued[1:])), default=None),
+    }
+
+
 def analyze(paths, rate):
-    values = {k: [] for k in FIELDS}
-    per_run = []
-    for path in paths:
+    values = {k: [] for k in (*FIELDS, "callback_to_fact", "fact_to_strategy")}
+    extra = ("sdk_to_reply", "reply_to_callback", "scheduled_to_strategy")
+    per_field = {k: [] for k in ("to_owner", "driver_late", "callback", "scheduled_to_sdk")}
+    for index, path in enumerate(paths):
         rows = read_run(path, rate)
-        for k in FIELDS:
+        if index == 0 and "scheduled_to_strategy" in rows[0]:
+            values.update({k: [] for k in extra})
+            per_field["scheduled_to_strategy"] = []
+        if ("scheduled_to_strategy" in rows[0]) != ("scheduled_to_strategy" in values):
+            raise ValueError("mixed measurement schemas")
+        for k in values:
             values[k].extend(r[k] for r in rows)
-        per_run.append(summarize([r["to_owner"] for r in rows])["p999"])
+        for k in per_field:
+            per_field[k].append(summarize([r[k] for r in rows])["p999"])
+    per_run = per_field.pop("to_owner")
     metrics = {k: summarize(v) for k, v in values.items()}
     threshold = metrics["command"]["p999"]
     slow = [i for i, v in enumerate(values["command"]) if v >= threshold]
@@ -115,6 +202,7 @@ def analyze(paths, rate):
     result = {
         "samples": len(values["command"]),
         "command_tail_by_run": tail_by_run,
+        "driver_streaks": late_streaks(values["driver_late"], rate),
         "command_p999_per_run_median": statistics.median(
             summarize(values["command"][i : i + COUNT])["p999"]
             for i in range(0, len(values["command"]), COUNT)
@@ -127,6 +215,7 @@ def analyze(paths, rate):
         "metrics": metrics,
         "pre_p999_run_median": statistics.median(per_run),
         "pre_p999_by_run": per_run,
+        "p999_by_run": per_field,
         "tail_count": len(slow),
         "pre_dominant": sum(values["to_owner"][i] > values["owner_to_sdk"][i] for i in slow),
         "pre_share_pct": round(
@@ -141,6 +230,30 @@ def analyze(paths, rate):
             **{k: v[worst] for k, v in values.items()},
         },
     }
+    if "scheduled_to_strategy" in values:
+        result["max_command"]["run_owner_gap"] = owner_gap(read_run(peak_path, rate))
+    for k in ("callback", "driver_late"):
+        ids = [i for i, t in enumerate(values[k]) if t >= metrics[k]["p999"]]
+        worst = values[k].index(metrics[k]["max"])
+        result[k + "_tail"] = {
+            "count": len(ids),
+            "peak": {
+                "file": paths[worst // COUNT].name,
+                "sequence": 257 + worst % COUNT,
+                **{name: v[worst] for name, v in values.items()},
+            },
+        }
+        if k == "callback":
+            if "scheduled_to_strategy" in values:
+                result["callback_tail"]["peak"]["run_owner_gap"] = owner_gap(
+                    read_run(paths[worst // COUNT], rate)
+                )
+            result[k + "_tail"]["pre_fact_share_pct"] = round(
+                100
+                * sum(values["callback_to_fact"][i] for i in ids)
+                / max(1, sum(values[k][i] for i in ids)),
+                3,
+            )
     return result
 
 
@@ -166,7 +279,12 @@ def compare(root: Path, blocks: int):
                 "callback",
                 "driver_late",
                 "scheduled_to_sdk",
+                "callback_to_fact",
+                "fact_to_strategy",
+                "scheduled_to_strategy",
             ):
+                if k not in data["metrics"]:
+                    continue
                 print(k, *data["metrics"][k].values(), flush=True)
             print(
                 "tail % before owner",
@@ -181,7 +299,14 @@ def compare(root: Path, blocks: int):
                 group["before"]["pre_p999_by_run"], group["after"]["pre_p999_by_run"], strict=True
             )
         )
-        print("paired wins", group["wins"], flush=True)
+        group["paired_wins"] = {
+            field: sum(
+                a < b for b, a in zip(before, group["after"]["p999_by_run"][field], strict=True)
+            )
+            for field, before in group["before"]["p999_by_run"].items()
+            if field in group["after"]["p999_by_run"]
+        }
+        print("paired wins", group["wins"], group["paired_wins"], flush=True)
         result["cohorts"][name] = group
     (root / "summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
@@ -194,6 +319,8 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--blocks", type=int, default=12)
     parser.add_argument("--above-normal", action="store_true")
+    parser.add_argument("--baseline-above-normal", action="store_true")
+    parser.add_argument("--driver-above-normal", action="store_true")
     args = parser.parse_args()
     if args.blocks < 1:
         parser.error("blocks must be positive")

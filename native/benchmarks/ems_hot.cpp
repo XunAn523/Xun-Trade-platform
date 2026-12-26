@@ -84,7 +84,7 @@ void micro(unsigned warm, unsigned count, ScanPolicy policy) {
 }
 
 void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false, ScanPolicy policy = ScanPolicy::single,
-             bool above_normal = false) {
+             bool above_normal = false, bool driver_priority = false) {
     Settings cfg;
     // Keep every fact, including warm-up, without simulating any durability progress.
     cfg.capacity = count < 100 ? 512 : 32768;
@@ -102,7 +102,7 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
         std::span<PublishSample> probes;
         if (diagnose) probes = std::span(published).subspan(offset, n);
         auto r = benchmark(m, 2, n, hz, offset + 1, offset, producers, 1000000000, 3000000000ULL,
-                           BenchDrain::hot_only, probes);
+                           BenchDrain::hot_only, probes, driver_priority);
         require(!r.errors && r.callback_sequence == offset + n, "driver error or rejected command");
         for (const auto& s : r.samples)
             require(s.pushed && s.reply_kind == static_cast<unsigned>(Kind::sdk_accepted) &&
@@ -167,7 +167,8 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
         if (t.stage == fact_publish && t.value == static_cast<unsigned>(Kind::callback)) s.callback_publish = t.timestamp;
     }
     std::cout << "command,sdk,callback,to_intent,intent_to_sdk,driver_late,"
-                 "to_owner,owner_to_sdk,callback_to_fact,fact_to_strategy";
+                 "to_owner,owner_to_sdk,callback_to_fact,fact_to_strategy,"
+                 "sdk_to_reply,reply_to_callback,scheduled_to_strategy";
     if (diagnose)
         std::cout << ",sequence,producer,attempt_ns,pre_release_ns,post_release_ns,observed_ns,"
                      "ahead,depth,previous_callback,previous_callback_ns,prepare,release_window,"
@@ -183,7 +184,9 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
         std::cout << t.enter - s.attempt << ',' << t.exit - t.enter << ',' << s.callback_seen - s.callback_enter
                   << ',' << t.intent - s.attempt << ',' << t.enter - t.intent << ',' << s.attempt - s.scheduled
                   << ',' << t.owner_seen - s.attempt << ',' << t.enter - t.owner_seen
-                  << ',' << t.callback_publish - s.callback_enter << ',' << s.callback_seen - t.callback_publish;
+                  << ',' << t.callback_publish - s.callback_enter << ',' << s.callback_seen - t.callback_publish
+                  << ',' << s.reply - t.exit << ',' << s.callback_enter - s.reply
+                  << ',' << s.callback_seen - s.scheduled;
         if (diagnose) {
             const auto& p = published[s.sequence - 1];
             const auto& q = heads[s.sequence - 1];
@@ -208,12 +211,13 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
 }
 
 int main(int argc, char** argv) try {
-    bool diagnose = false, above_normal = false;
+    bool diagnose = false, above_normal = false, driver_priority = false;
     auto policy = ScanPolicy::single;
-    require(argc >= 2 && argc <= 5, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] [--above-normal] RATE");
+    require(argc >= 2 && argc <= 6, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] [--above-normal] [--driver-above-normal] RATE");
     for (int i = 1; i < argc - 1; ++i) {
         std::string_view flag(argv[i]);
-        if (flag == "--above-normal" && !above_normal) above_normal = true;
+        if (flag == "--driver-above-normal" && !driver_priority) driver_priority = true;
+        else if (flag == "--above-normal" && !above_normal) above_normal = true;
         else if (flag == "--diagnose" && !diagnose) diagnose = true;
         else if (flag == "--catch-up" && policy == ScanPolicy::single) policy = ScanPolicy::catch_up;
         else throw std::invalid_argument("invalid or duplicate flag");
@@ -226,12 +230,12 @@ int main(int argc, char** argv) try {
         traffic(2000, 8, 32, true);
         traffic(2000, 8, 32, true, ScanPolicy::catch_up);
     }
-    else if (!diagnose && !above_normal && arg == "--micro") micro(256, 10000, policy);
+    else if (!diagnose && !above_normal && !driver_priority && arg == "--micro") micro(256, 10000, policy);
     else {
         unsigned rate{};
         auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
         require(ec == std::errc{} && end == arg.data() + arg.size() && rate >= 1000 && rate <= 1000000, "rate");
-        traffic(rate, 256, 10000, diagnose, policy, above_normal);
+        traffic(rate, 256, 10000, diagnose, policy, above_normal, driver_priority);
     }
     return 0;
 } catch (const std::exception& e) {

@@ -310,13 +310,18 @@ bool Owner::scan(std::uint64_t now, PollState* probe) noexcept {
     bool did = false;
     // Stay out of the large handlers on an empty scan. Only this owner advances their tails.
     auto reports = m_.ring(callbacks);
-    for (unsigned i = 0; i < 16; ++i) {
+    unsigned report_budget = 16;
+    auto take_report = [&]() noexcept {
+        if (!report_budget) return false;
         auto* front = reports.front_multi();
-        if (!front) break;
+        if (!front) return false;
         if constexpr (observe) ++probe->handlers;
-        if (!callback(reports, *front)) break;
+        if (!callback(reports, *front)) return false;
+        --report_budget;
         did = true;
-    }
+        return true;
+    };
+    while (take_report()) {}
     auto admin = m_.ring(controls);
     for (unsigned i = 0; i < 4; ++i) {
         auto* front = admin.front();
@@ -333,6 +338,7 @@ bool Owner::scan(std::uint64_t now, PollState* probe) noexcept {
         }
     }
     unsigned backlog = 0;
+    bool defer_extra = false;
     auto take = [&](unsigned lane, bool first) {
         auto q = m_.ring(commands + lane);
         std::uint64_t depth{};
@@ -342,6 +348,9 @@ bool Owner::scan(std::uint64_t now, PollState* probe) noexcept {
         if constexpr (observe) ++probe->handlers;
         if (!command(lane, false, now, q, *front)) return;
         did = true;
+        // A callback can arrive inside send(). Do not hold it behind the next
+        // lane's SDK call. Share the original budget, and yield the extra pass.
+        if (take_report()) defer_extra = true;
         if constexpr (catch_up) {
             if (first && depth > 1) backlog |= 1u << lane;
         }
@@ -349,7 +358,7 @@ bool Owner::scan(std::uint64_t now, PollState* probe) noexcept {
     for (unsigned i = 0; i < producers; ++i) take(i, true);
     if constexpr (catch_up) {
         // One extra per backlogged lane only after all lanes had a turn. Never bypass the gates.
-        while (backlog) {
+        while (backlog && !defer_extra) {
             if (priority_pending()) break;
             auto lane = std::countr_zero(backlog);
             backlog &= backlog - 1;

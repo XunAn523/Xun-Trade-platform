@@ -21,5 +21,6 @@ struct BenchResult {
 BenchResult benchmark(Mapping&, std::uint64_t token, unsigned count, unsigned rate,
                       std::uint64_t first_sequence, std::uint64_t callback_sequence,
                       unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns,
-                      BenchDrain drain = BenchDrain::full, std::span<PublishSample> probes = {});
+                      BenchDrain drain = BenchDrain::full, std::span<PublishSample> probes = {},
+                      bool driver_above_normal = false);
 }

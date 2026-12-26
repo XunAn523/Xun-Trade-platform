@@ -1,4 +1,5 @@
 #include "xuntrade/dual_channel_v2/benchmark.hpp"
+#include "xuntrade/dual_channel_v2/owner_priority.hpp"
 #include <algorithm>
 #include <chrono>
 #include <stdexcept>
@@ -8,7 +9,7 @@ namespace xuntrade::v2 {
 BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned rate,
                       std::uint64_t first, std::uint64_t callback_sequence,
                       unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns,
-                      BenchDrain drain, std::span<PublishSample> probes) {
+                      BenchDrain drain, std::span<PublishSample> probes, bool driver_above_normal) {
     if (!count || count > 1000000 || !rate || rate > 1000000 || !first || first > 10000000 ||
         !lanes || lanes > producers || deadline_ns > 3600000000000ULL ||
         (!probes.empty() && probes.size() != count) || !drain_ns || drain_ns > 120000000000ULL || !token)
@@ -35,60 +36,101 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
     command.generation = cfg.generation; command.epoch = cfg.epoch;
     command.side = 1; command.price = 100; command.quantity = 1;
     std::memcpy(command.symbol.data(), "SSE.600000", 10);
-    result.begin = monotonic_ns() + 1000000;
+    // Compute offsets before starting the open-loop clock. A large input must not
+    // consume its own first deadlines during initialization.
     for (unsigned n = 0; n < count; ++n) {
         auto& s = result.samples[n];
         s.sequence = first + n; s.producer = n % lanes + 1;
-        s.scheduled = result.begin + std::uint64_t(n) * 1000000000ULL / rate;
+        s.scheduled = std::uint64_t(n) * 1000000000ULL / rate;
     }
-    const auto limit = result.samples.back().scheduled + drain_ns;
     unsigned offered = 0, pending = 0, callbacks_pending = 0;
-    while (monotonic_ns() < limit && !(h.stop.value.load(acquire) & 16)) {
-        // Drain before sending another bounded batch; offered arrivals never wait for a reply.
-        for (unsigned lane = 0; lane < lanes; ++lane) {
-            auto q = m.ring(replies + lane);
-            for (unsigned budget = 0; budget < 64; ++budget) {
-                const auto* p = q.front(); if (!p) break;
-                auto seen = monotonic_ns();
-                Event e = *p; q.pop();
-                if (e.command_seq < first || e.command_seq >= first + count) { ++result.errors; continue; }
-                auto& s = result.samples[std::size_t(e.command_seq - first)];
-                if (e.producer != s.producer || !s.pushed) { ++result.errors; continue; }
-                if (e.kind == Kind::callback) {
-                    if (!s.callback_pushed || s.callback_seen || e.status != 3 || e.cumulative != 1 || e.flags) {
-                        ++result.errors; continue;
+    auto receive = [&](unsigned lane, Ring q, const Event& front, std::uint64_t seen) noexcept {
+        // Read the strategy notification directly from its slot. Only a simulated
+        // SDK acknowledgement needs a private copy for constructing a new callback.
+        if (front.command_seq < first || front.command_seq >= first + count) {
+            q.pop(); ++result.errors; return;
+        }
+        auto& s = result.samples[std::size_t(front.command_seq - first)];
+        if (front.producer != s.producer || front.producer != lane + 1 || !s.pushed) {
+            q.pop(); ++result.errors; return;
+        }
+        if (front.kind == Kind::callback) {
+            if (!s.callback_pushed || s.callback_seen || front.status != 3 ||
+                front.cumulative != 1 || front.flags) ++result.errors;
+            else { s.callback_seen = seen; --callbacks_pending; }
+            q.pop(); return;
+        }
+        if (s.reply) { q.pop(); ++result.errors; return; }
+        s.reply = seen; s.reply_kind = static_cast<unsigned>(front.kind);
+        s.reason = front.reason; --pending;
+        if (front.kind != Kind::sdk_accepted) {
+            if (front.kind != Kind::refused && front.kind != Kind::sdk_rejected && front.kind != Kind::unknown)
+                ++result.errors;
+            q.pop(); return;
+        }
+        Event e = front;
+        q.pop();
+        e.kind = Kind::callback; e.sdk_source = 0;
+        e.sdk_seq = ++result.callback_sequence; e.status = 3; e.cumulative = 1;
+        e.executed_value = 100; e.fees = 0;
+        s.callback_enter = monotonic_ns();
+        if (m.ring(callbacks).push_multi(e)) { s.callback_pushed = 1; ++callbacks_pending; }
+        else { h.fault.value.fetch_or(callback_gap, release); ++result.errors; }
+    };
+    std::uint64_t limit{};
+    {
+        ScopedThreadPriority priority(driver_above_normal);
+        result.begin = monotonic_ns() + 1000000;
+        limit = result.begin + result.samples.back().scheduled + drain_ns;
+        unsigned first_lane = 0;
+        while (!(h.stop.value.load(acquire) & 16)) {
+            auto now = monotonic_ns();
+            if (now >= limit) break;
+            // At most one round of overdue offers, then serve every reply lane.
+            // Never shift the planned times, drop overdue sends, or wait for the prior SDK call.
+            for (unsigned budget = 0; budget < lanes && offered < count; ++budget) {
+                auto& s = result.samples[offered];
+                if (now < result.begin + s.scheduled) break;
+                s.scheduled += result.begin;
+                command.producer = s.producer; command.command_seq = s.sequence;
+                command.deadline_ns = s.scheduled + deadline_ns;
+                s.attempt = monotonic_ns();
+                auto q = m.ring(static_cast<unsigned>(s.producer - 1));
+                s.pushed = probes.empty() ? q.push(command) : q.push_observed(command, probes[offered]);
+                if (s.pushed) ++pending;
+                ++offered;
+                now = s.attempt;
+            }
+            if (pending || callbacks_pending) {
+                unsigned lane = first_lane;
+                for (unsigned n = 0; n < lanes; ++n) {
+                    auto q = m.ring(replies + lane);
+                    // One command can produce one reply and one strategy notification.
+                    for (unsigned budget = 0; budget < 2; ++budget) {
+                        const auto* p = q.front(); if (!p) break;
+                        receive(lane, q, *p, monotonic_ns());
                     }
-                    s.callback_seen = seen; --callbacks_pending;
-                } else {
-                    if (s.reply) { ++result.errors; continue; }
-                    s.reply = seen; s.reply_kind = static_cast<unsigned>(e.kind); s.reason = e.reason; --pending;
-                    if (e.kind == Kind::sdk_accepted) {
-                        e.kind = Kind::callback; e.sdk_source = 0;
-                        e.sdk_seq = ++result.callback_sequence; e.status = 3; e.cumulative = 1;
-                        e.executed_value = 100; e.fees = 0;
-                        s.callback_enter = monotonic_ns();
-                        if (m.ring(callbacks).push_multi(e)) { s.callback_pushed = 1; ++callbacks_pending; }
-                        else { h.fault.value.fetch_or(callback_gap, release); ++result.errors; }
-                    } else if (e.kind != Kind::refused && e.kind != Kind::sdk_rejected && e.kind != Kind::unknown) {
-                        ++result.errors;
-                    }
+                    if (++lane == lanes) lane = 0;
                 }
+                if (++first_lane == lanes) first_lane = 0;
+            } else {
+                if (offered == count) break;
+                // No in-flight events. A CPU spin hint between clock reads never
+                // parks the driver or yields the remainder of its time slice.
+#ifdef _WIN32
+                YieldProcessor();
+#elif defined(__x86_64__) || defined(__i386__)
+                __builtin_ia32_pause();
+#endif
             }
         }
-        for (unsigned budget = 0; budget < 16 && offered < count; ++budget) {
-            auto& s = result.samples[offered];
-            if (monotonic_ns() < s.scheduled) break;
-            command.producer = s.producer; command.command_seq = s.sequence;
-            command.deadline_ns = s.scheduled + deadline_ns;
-            s.attempt = monotonic_ns();
-            auto lane = m.ring(static_cast<unsigned>(s.producer - 1));
-            s.pushed = probes.empty() ? lane.push(command) : lane.push_observed(command, probes[offered]);
-            if (s.pushed) ++pending;
-            ++offered;
-        }
-        if (offered == count && !pending && !callbacks_pending) break;
+        result.hot_end = monotonic_ns();
     }
-    result.hot_end = monotonic_ns();
+    // A stray notification must still fail a run, even on a stopped or idle lane.
+    for (unsigned lane = 0; lane < lanes; ++lane)
+        if (m.ring(replies + lane).front()) ++result.errors;
+    // Preserve absolute planned times even when the stop flag cut a trial short.
+    for (unsigned i = offered; i < count; ++i) result.samples[i].scheduled += result.begin;
     if (drain == BenchDrain::hot_only) {
         result.end = result.hot_end;
         return result; // No cold workers. Do not report settlement.
