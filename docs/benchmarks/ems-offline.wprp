@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WindowsPerformanceRecorder Version="1.0">
+  <Profiles>
+    <SystemCollector Id="System" Name="XunTradeOfflineKernel">
+      <BufferSize Value="512"/>
+      <Buffers Value="1024"/>
+    </SystemCollector>
+    <SystemProvider Id="Events">
+      <Keywords>
+        <Keyword Value="CSwitch"/>
+        <Keyword Value="DPC"/>
+        <Keyword Value="Interrupt"/>
+      </Keywords>
+    </SystemProvider>
+    <Profile Id="XunEms.Verbose.Memory" Name="XunEms" Description="Short EMS context switch, DPC and interrupt capture" LoggingMode="Memory" DetailLevel="Verbose">
+      <Collectors>
+        <SystemCollectorId Value="System">
+          <SystemProviderId Value="Events"/>
+        </SystemCollectorId>
+      </Collectors>
+    </Profile>
+  </Profiles>
+</WindowsPerformanceRecorder>
