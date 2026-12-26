@@ -24,6 +24,8 @@ def main() -> int:
     mask = masks[0] if efficient else _dual_v2.owner_pool_mask()
     performance = bool(mask) and not efficient
     probe_15 = verify and efficient
+    if probe_15 and not _dual_v2.probe_pool_masks()[2]:
+        probe_15 = False
     highest = bool(mask) and not probe_15
 
     if verify:
@@ -50,6 +52,16 @@ def main() -> int:
                 metric = result["metrics"][name]
                 print(name, "P99.9/max (us)", metric["p999_us"], metric["max_us"],
                       "| >=100 us", sum(v >= 100_000 for v in samples[name]))
+        if probe_15:
+            placement = result["placement"]
+            if not placement or len(placement["workers"]) != 4:
+                raise RuntimeError("Unverified offline CPU partition")
+            masks = (placement["owner"], placement["driver"])
+            mask = masks[0]
+            if [*masks, placement["background"]] != placement["selection"]["effective"]:
+                raise RuntimeError("CPU plan changed")
+            print("Pool selection", placement["selection"]["source"],
+                  "| cold workers", hex(placement["background"]))
         if (result["driver_highest"] != highest or result["priority_15"] != probe_15
                 or result["driver_pool"] or result["driver_above_normal"]):
             raise RuntimeError("Unexpected driver thread priority")
@@ -65,7 +77,9 @@ def main() -> int:
         stages = ("scheduling_lateness", "to_owner", "owner_to_sdk", "sdk_call", "sdk_to_reply",
                   "reply_to_callback", "callback_to_fact", "fact_to_strategy", "scheduled_to_strategy")
         if any(len(samples[k]) != orders for k in stages):
-            raise RuntimeError("Incomplete offline driver or callback timeline")
+            print("Incomplete offline timeline", result["counts"], result["reasons"], result["errors"],
+                  file=sys.stderr)
+            return 1
         counts = result["counts"]
         print("Short offline priority 15", result["priority_15"])
         print("EMS highest", result["config"]["ems_highest"], "| EMS pool", hex(mask),

@@ -1,6 +1,7 @@
 #pragma once
 #include <stdexcept>
 #include <cstdint>
+#include <bit>
 #include <algorithm>
 #include <vector>
 #ifdef _WIN32
@@ -118,22 +119,102 @@ inline std::uint64_t cpu_pool_mask(Placement role) {
 
 inline std::uint64_t owner_pool_mask() { return cpu_pool_mask(Placement::owner); }
 
+struct ProbePools {
+    std::uint64_t owner{}, driver{}, background{};
+    bool calibrated{};
+};
+
+struct ProbeTopology {
+    std::uint64_t low{}, high{}, allowed{};
+    std::vector<std::uint64_t> l2;
+};
+
+// Validate the frozen plan again in every worker before changing affinity. Zero
+// masks keep the original disjoint half-pools when no measurements are available.
+inline ProbePools select_probe_pools(const ProbeTopology& t, std::uint64_t owner = 0, std::uint64_t driver = 0) {
+    const auto efficient = t.low | t.high;
+    if (!t.low || !t.high || (t.low & t.high) || (efficient & ~t.allowed)) return {};
+    if (!owner && !driver) return {t.high, t.low, t.allowed & ~efficient, false};
+    if ((owner & driver) || ((owner | driver) & ~efficient)) return {};
+    auto group = [&](std::uint64_t mask) {
+        std::uint64_t found{};
+        if (std::popcount(mask) < 2 || std::popcount(mask) > 4) return found;
+        for (auto cache : t.l2) {
+            if (!(cache & mask)) continue;
+            if (found || (mask & ~cache) || (cache & ~efficient)) return std::uint64_t{};
+            found = cache;
+        }
+        return found;
+    };
+    const auto first = group(owner), second = group(driver);
+    const auto cold = t.allowed & ~(first | second);
+    if (!first || !second || (first & second) || !cold) return {};
+    return {owner, driver, cold, true};
+}
+
+inline ProbeTopology probe_topology() {
+#ifdef _WIN32
+    const auto low = cpu_pool_mask(Placement::efficient_driver);
+    const auto high = cpu_pool_mask(Placement::efficient_owner);
+    DWORD_PTR allowed{}, system{};
+    if (!low || !high || !GetProcessAffinityMask(GetCurrentProcess(), &allowed, &system)) return {};
+    std::vector<std::uint64_t> l2;
+    DWORD bytes{};
+    GetLogicalProcessorInformationEx(RelationCache, nullptr, &bytes);
+    if (bytes && GetLastError() == ERROR_INSUFFICIENT_BUFFER) {
+        std::vector<unsigned char> data(bytes);
+        using Info = PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX;
+        if (GetLogicalProcessorInformationEx(RelationCache, reinterpret_cast<Info>(data.data()), &bytes)) {
+            for (DWORD offset = 0; offset < bytes;) {
+                const auto* info = reinterpret_cast<Info>(data.data() + offset);
+                if (!info->Size || info->Size > bytes - offset || info->Relationship != RelationCache)
+                    return {};
+                const auto& cache = info->Cache;
+                if (cache.Level == 2 && cache.Type == CacheUnified && cache.GroupMask.Group == 0)
+                    l2.push_back(cache.GroupMask.Mask);
+                offset += info->Size;
+            }
+        }
+    }
+    return {low, high, allowed, std::move(l2)};
+#else
+    return {};
+#endif
+}
+
+inline ProbePools probe_pools(std::uint64_t owner = 0, std::uint64_t driver = 0) {
+    return select_probe_pools(probe_topology(), owner, driver);
+}
+
 class ScopedOwnerPool {
 #ifdef _WIN32
     DWORD_PTR saved_{};
 #endif
 public:
-    explicit ScopedOwnerPool(bool enabled, Placement role = Placement::owner) {
+    explicit ScopedOwnerPool(bool enabled, Placement role = Placement::owner, bool probe = false,
+                             std::uint64_t owner_mask = 0, std::uint64_t driver_mask = 0) {
+        if ((!enabled || !probe) && (owner_mask || driver_mask))
+            throw std::invalid_argument("measured pools require a 500k probe");
         if (!enabled) return;
 #ifdef _WIN32
-        auto mask = cpu_pool_mask(role);
+        std::uint64_t mask{};
+        if (probe) {
+            const auto pools = probe_pools(owner_mask, driver_mask);
+            if (role == Placement::efficient_owner) mask = pools.owner;
+            if (role == Placement::efficient_driver) mask = pools.driver;
+        } else mask = cpu_pool_mask(role);
         GROUP_AFFINITY prior{};
         if (!mask || !GetThreadGroupAffinity(GetCurrentThread(), &prior) || (prior.Mask & mask) != mask)
             throw std::runtime_error("no compatible CPU pool for the selected hot thread");
         saved_ = SetThreadAffinityMask(GetCurrentThread(), static_cast<DWORD_PTR>(mask));
         if (!saved_) throw std::runtime_error("cannot configure EMS thread CPU pool");
+        GROUP_AFFINITY actual{};
+        if (!GetThreadGroupAffinity(GetCurrentThread(), &actual) || actual.Mask != mask) {
+            SetThreadAffinityMask(GetCurrentThread(), saved_);
+            throw std::runtime_error("hot affinity verification failed");
+        }
 #else
-        (void)role;
+        (void)role; (void)probe;
         throw std::invalid_argument("hot thread placement requires Windows");
 #endif
     }

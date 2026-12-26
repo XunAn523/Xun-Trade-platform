@@ -51,7 +51,13 @@ def filename(block, rate, repeat, build):
 
 
 def collect(args):
+    selection = None
+    if args.priority_15:
+        from tools.benchmarks.ems_cpu import plan
+        selection = plan()
     args.out.mkdir(parents=True, exist_ok=False)
+    if selection:
+        (args.out / "cpu-plan.json").write_text(json.dumps(selection, indent=2), encoding="utf-8")
     for block, rate, repeat, build in schedule(args.blocks):
         if args.fast_only and rate != FAST:
             continue
@@ -61,6 +67,8 @@ def collect(args):
             build == "before" and args.baseline_above_normal
         ):
             flags.append("--above-normal")
+        if build == "before" and args.baseline_priority_15:
+            flags.extend(["--efficiency-pools", "--priority-15"])
         if build == "before" and args.baseline_driver_highest:
             flags.append("--driver-highest")
         if build == "before" and args.baseline_lock_pages:
@@ -73,6 +81,8 @@ def collect(args):
             flags.append("--performance-pool")
         if build == "after" and args.priority_15:
             flags.append("--priority-15")
+            if selection and selection["masks"][0]:
+                flags.append("--cpu-pools=" + ",".join(map(str, selection["masks"])))
         if build == "after" and args.efficiency_pools:
             flags.append("--efficiency-pools")
         if build == "after" and args.performance_pool:
@@ -92,6 +102,7 @@ def collect(args):
     setup = {
         "blocks": args.blocks,
         "fast_only": args.fast_only,
+        "baseline_priority_15": args.baseline_priority_15,
         "baseline_driver_highest": args.baseline_driver_highest,
         "baseline_lock_pages": args.baseline_lock_pages,
         "before": args.before.name,
@@ -101,6 +112,7 @@ def collect(args):
         "performance_pool": args.performance_pool,
         "efficiency_pools": args.efficiency_pools,
         "priority_15": args.priority_15,
+        "cpu_plan": selection,
         "lock_pages": args.lock_pages,
         "baseline_highest": args.baseline_highest,
         "baseline_performance_pool": args.baseline_performance_pool,
@@ -417,6 +429,7 @@ def main():
     baseline = parser.add_mutually_exclusive_group()
     baseline.add_argument("--baseline-above-normal", action="store_true")
     baseline.add_argument("--baseline-highest", action="store_true")
+    parser.add_argument("--baseline-priority-15", action="store_true", help="Compare isolated 500k profiles")
     parser.add_argument("--baseline-performance-pool", action="store_true")
     parser.add_argument("--lock-pages", action="store_true", help="Strictly pin the candidate hot working set")
     parser.add_argument("--driver-pool", action="store_true")
@@ -430,6 +443,9 @@ def main():
     parser.add_argument("--require-sub-ms", action="store_true",
                         help="Fail after saving the report if any candidate span reaches 1 ms")
     args = parser.parse_args()
+    if args.baseline_priority_15 and (not args.fast_only or args.baseline_above_normal or args.baseline_highest
+                                      or args.baseline_performance_pool or args.baseline_driver_highest):
+        parser.error("baseline priority 15 requires --fast-only and no other baseline priority or pool")
     if args.priority_15 and not args.fast_only:
         parser.error("priority 15 requires --fast-only for short 500k/s runs")
     if args.priority_15 and (not args.efficiency_pools or args.above_normal or args.highest

@@ -18,13 +18,14 @@ from .snapshot import SnapshotWorker
 from .transport import Transport
 
 
-def _worker(role: str, name: str, config: Config, root: str, probe_15: bool = False):
+def _worker(role: str, name: str, config: Config, root: str, probe_15: bool = False,
+            probe_masks: tuple[int, int] = (0, 0)):
     transport = Transport(name, config)
     token = os.getpid()
     if role == "owner":
         handle = _dual_v2.offline_owner(
             transport.handle, token, int(Kind.SDK_ACCEPTED), config.ems_catch_up, config.ems_above_normal,
-            config.ems_highest, config.ems_performance_pool, config.ems_efficiency_pools, probe_15,
+            config.ems_highest, config.ems_performance_pool, config.ems_efficiency_pools, probe_15, *probe_masks,
         )
         _dual_v2.owner_run(handle)
     elif role == "capture":
@@ -57,7 +58,11 @@ class OfflineRuntime:
     """Guardian owns the shared mapping until all workers exit. No live broker support."""
 
     def __init__(self, root: Path, config: Config, *, name: str | None = None, native_ingress: bool = False,
-                 probe_15: bool = False):
+                 probe_15: bool = False, probe_masks: tuple[int, int] = (0, 0)):
+        if (len(probe_masks) != 2 or any(type(v) is not int or not 0 <= v < 2**64 for v in probe_masks)
+                or (any(probe_masks) and (not probe_15 or not _dual_v2.probe_pool_masks(*probe_masks)[3]))):
+            raise ValueError("invalid CPU probe masks")
+        self._probe_masks = probe_masks
         if type(probe_15) is not bool or (probe_15 and (
                 not native_ingress or not config.ems_efficiency_pools or config.ems_highest or config.ems_above_normal)):
             raise ValueError("priority 15 requires an isolated native offline probe")
@@ -80,7 +85,8 @@ class OfflineRuntime:
 
     def _spawn(self, role: str):
         p = self.context.Process(target=_worker, name=f"v2-{role}",
-                                 args=(role, self.name, self.config, str(self.root), self._probe_15 and role == "owner"))
+                                 args=(role, self.name, self.config, str(self.root), self._probe_15 and role == "owner",
+                                       self._probe_masks if role == "owner" else (0, 0)))
         p.start()
         self.processes[role] = p
 

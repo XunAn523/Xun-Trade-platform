@@ -114,6 +114,7 @@ struct OwnerHandle {
     OfflineSdk sdk;
     ScanPolicy policy;
     bool above_normal{}, highest{}, performance_pool{}, efficiency_pools{}, probe_15{};
+    std::uint64_t owner_mask{}, driver_mask{};
     std::unique_ptr<Owner> owner;
     OwnerHandle(PyObject* obj, Mapping& m, std::uint64_t token, Kind kind, ScanPolicy policy_)
         : mapping_ref(obj), sdk(kind), policy(policy_), owner(std::make_unique<Owner>(m, sdk, token)) { Py_INCREF(obj); }
@@ -129,10 +130,15 @@ PyObject* create_owner(PyObject*, PyObject* args) {
     PyObject* pool = Py_False;
     PyObject* efficient = Py_False;
     PyObject* probe = Py_False;
-    if (!PyArg_ParseTuple(args, "OKI|O!O!O!O!O!O!", &obj, &token, &outcome, &PyBool_Type, &catch_up,
+    unsigned long long owner_mask{}, driver_mask{};
+    if (!PyArg_ParseTuple(args, "OKI|O!O!O!O!O!O!KK", &obj, &token, &outcome, &PyBool_Type, &catch_up,
                           &PyBool_Type, &above_normal, &PyBool_Type, &highest,
                           &PyBool_Type, &pool, &PyBool_Type, &efficient,
-                          &PyBool_Type, &probe)) return nullptr;
+                          &PyBool_Type, &probe, &owner_mask, &driver_mask)) return nullptr;
+    if ((owner_mask || driver_mask) && probe != Py_True) {
+        PyErr_SetString(PyExc_ValueError, "CPU masks require a short 500k probe");
+        return nullptr;
+    }
     if (probe == Py_True && (efficient != Py_True || above_normal == Py_True || highest == Py_True)) {
         PyErr_SetString(PyExc_ValueError, "priority 15 needs isolated efficiency pools and no other priority");
         return nullptr;
@@ -155,6 +161,8 @@ PyObject* create_owner(PyObject*, PyObject* args) {
         owner->performance_pool = pool == Py_True;
         owner->efficiency_pools = efficient == Py_True;
         owner->probe_15 = probe == Py_True;
+        owner->owner_mask = owner_mask;
+        owner->driver_mask = driver_mask;
         auto* result = PyCapsule_New(owner.get(), owner_name, destroy_owner);
         if (result) owner.release(); return result;
     } catch (...) { translate(); return nullptr; }
@@ -168,6 +176,31 @@ struct AllowThreads {
     PyThreadState* state = PyEval_SaveThread();
     ~AllowThreads() { PyEval_RestoreThread(state); }
 };
+PyObject* probe_layout(PyObject*, PyObject*) {
+    try {
+        const auto layout = probe_topology();
+        auto* list = PyList_New(static_cast<Py_ssize_t>(layout.l2.size()));
+        if (!list) return nullptr;
+        for (std::size_t i = 0; i < layout.l2.size(); ++i) {
+            auto* item = PyLong_FromUnsignedLongLong(layout.l2[i]);
+            if (!item) { Py_DECREF(list); return nullptr; }
+            PyList_SET_ITEM(list, static_cast<Py_ssize_t>(i), item);
+        }
+        return Py_BuildValue("(KKKN)", static_cast<unsigned long long>(layout.low),
+                             static_cast<unsigned long long>(layout.high),
+                             static_cast<unsigned long long>(layout.allowed), list);
+    } catch (...) { translate(); return nullptr; }
+}
+PyObject* probe_masks(PyObject*, PyObject* args) {
+    unsigned long long a{}, b{};
+    if (!PyArg_ParseTuple(args, "|KK", &a, &b)) return nullptr;
+    try {
+        const auto pools = probe_pools(a, b);
+        return Py_BuildValue("(KKKi)", static_cast<unsigned long long>(pools.owner),
+                             static_cast<unsigned long long>(pools.driver),
+                             static_cast<unsigned long long>(pools.background), int(pools.calibrated));
+    } catch (...) { translate(); return nullptr; }
+}
 PyObject* efficient_masks(PyObject*, PyObject*) {
     try {
         return Py_BuildValue("(KK)",
@@ -185,7 +218,8 @@ PyObject* run_owner(PyObject*, PyObject* obj) {
     try {
         AllowThreads unlocked;
         ScopedOwnerPool placement(owner->performance_pool || owner->efficiency_pools,
-                                  owner->efficiency_pools ? Placement::efficient_owner : Placement::owner);
+                                  owner->efficiency_pools ? Placement::efficient_owner : Placement::owner, owner->probe_15,
+                                  owner->owner_mask, owner->driver_mask);
         OwnerPriority priority(owner->above_normal, owner->highest, owner->probe_15);
         owner->owner->run(owner->policy);
     } catch (...) { translate(); return nullptr; }
@@ -387,9 +421,14 @@ PyObject* run_benchmark(PyObject*, PyObject* args) {
     PyObject* highest = Py_False;
     PyObject* efficient = Py_False;
     PyObject* probe = Py_False;
-    if (!PyArg_ParseTuple(args, "OKIIKKIKK|O!O!O!O!O!", &obj, &token, &count, &rate, &first, &cbseq,
+    unsigned long long owner_mask{}, driver_mask{};
+    if (!PyArg_ParseTuple(args, "OKIIKKIKK|O!O!O!O!O!KK", &obj, &token, &count, &rate, &first, &cbseq,
                           &lanes, &deadline, &drain, &PyBool_Type, &priority, &PyBool_Type, &pool,
-                          &PyBool_Type, &highest, &PyBool_Type, &efficient, &PyBool_Type, &probe)) return nullptr;
+                          &PyBool_Type, &highest, &PyBool_Type, &efficient, &PyBool_Type, &probe, &owner_mask, &driver_mask)) return nullptr;
+    if ((owner_mask || driver_mask) && probe != Py_True) {
+        PyErr_SetString(PyExc_ValueError, "CPU masks require a short 500k probe");
+        return nullptr;
+    }
     if (probe == Py_True && (rate != 500000 || count > 10000)) {
         PyErr_SetString(PyExc_ValueError, "priority 15 is limited to a short 500k probe");
         return nullptr;
@@ -404,7 +443,8 @@ PyObject* run_benchmark(PyObject*, PyObject* args) {
         {
             AllowThreads unlocked;
             result = benchmark(*m, token, count, rate, first, cbseq, lanes, deadline, drain,
-                               BenchDrain::full, {}, driver_above_normal, driver_pool, driver_highest, efficiency_pools, probe == Py_True);
+                               BenchDrain::full, {}, driver_above_normal, driver_pool, driver_highest, efficiency_pools,
+                               probe == Py_True, owner_mask, driver_mask);
         }
         auto* rows = PyList_New(static_cast<Py_ssize_t>(result.samples.size())); if (!rows) return nullptr;
         for (std::size_t n = 0; n < result.samples.size(); ++n) {
@@ -433,6 +473,8 @@ PyMethodDef methods[] = {
     {"push", push, METH_VARARGS, nullptr}, {"take", take, METH_VARARGS, nullptr},
     {"info", info, METH_O, nullptr}, {"claim", claim, METH_VARARGS, nullptr},
     {"unclaim", unclaim, METH_VARARGS, nullptr},
+    {"probe_pool_masks", probe_masks, METH_VARARGS, nullptr},
+    {"probe_topology", probe_layout, METH_NOARGS, nullptr},
     {"efficiency_pool_masks", efficient_masks, METH_NOARGS, nullptr},
     {"owner_pool_mask", pool_mask, METH_NOARGS, nullptr},
     {"offline_owner", create_owner, METH_VARARGS, nullptr}, {"owner_step", step_owner, METH_O, nullptr},

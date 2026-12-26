@@ -298,6 +298,20 @@ void credit() {
 }
 
 int main() {
+    const std::vector<std::uint64_t> caches{
+        0xf0000000, 0xf00000, 0xf000000, 0xf0000, 3, 12, 48, 192, 768, 3072, 12288, 49152};
+    const ProbeTopology topology{0xff0000, 0xff000000, 0xffffffff, caches};
+    const auto matched = select_probe_pools(topology, 0x600000, 0x9000000);
+    require(matched.calibrated && matched.owner == 0x600000 && matched.driver == 0x9000000 &&
+            matched.background == 0xf00fffff, "isolate both full L2 groups");
+    const auto fallback = select_probe_pools(topology);
+    require(!fallback.calibrated && fallback.owner == 0xff000000 && fallback.driver == 0xff0000 &&
+            fallback.background == 65535, "no measurements use original pools");
+    require(!select_probe_pools(topology, 0x400000, 0x9000000).owner &&
+            !select_probe_pools(topology, 0x600000, 0x900000).owner &&
+            !select_probe_pools(topology, 0x600000, 0x11000000).owner &&
+            !select_probe_pools(topology, 3, 0x9000000).owner &&
+            !select_probe_pools({6, 2, 7, {}}).owner, "reject single, shared and invalid masks");
     const std::vector<std::uint64_t> unordered{8, 16, 32, 64, 128, 1, 2, 4};
     require(efficient_half(unordered, 255, false) == 15 && efficient_half(unordered, 255, true) == 240,
             "independent physical core halves");
@@ -358,6 +372,13 @@ int main() {
         GROUP_AFFINITY actual{};
         require(GetThreadGroupAffinity(GetCurrentThread(), &actual) && actual.Mask == selected,
                 "verify efficiency pool");
+    }
+    const auto probe = probe_pools();
+    if (probe.owner && (original.Mask & probe.owner) == probe.owner) {
+        ScopedOwnerPool scope(true, Placement::efficient_owner, true);
+        GROUP_AFFINITY actual{};
+        require(GetThreadGroupAffinity(GetCurrentThread(), &actual) && actual.Mask == probe.owner,
+                "verify probe placement");
     }
     GROUP_AFFINITY restored{};
     require(GetThreadGroupAffinity(GetCurrentThread(), &restored) && restored.Mask == original.Mask &&

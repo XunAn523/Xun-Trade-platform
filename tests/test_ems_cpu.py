@@ -1,0 +1,37 @@
+import pytest
+from tools.benchmarks.ems_cpu import choose, counter_delta
+
+LAYOUT = {"halves": [0xff, 0xff00], "allowed": 0xfffff, "l2": [15, 240, 3840, 61440]}
+LIVE = {cpu: {"busy_pct": cpu, "irq_per_s": 10, "dpc_per_s": 5} for cpu in range(16)}
+
+
+def test_select_two_complete_groups_and_exclude_busiest_peer():
+    plan = choose(LAYOUT, LIVE)
+    assert plan["masks"] == [7, 112] and plan["hot_l2"] == [15, 240]
+    assert plan["source"] == "live"
+    assert "score" not in LIVE[0]
+    assert choose({**LAYOUT, "l2": [15]}, LIVE)["masks"] == [0, 0]
+    assert choose({**LAYOUT, "l2": [15, 7, 240]}, LIVE)["masks"] == [0, 0]
+    assert choose(LAYOUT, {})["source"] == "original-halves"
+
+
+def test_history_must_match_topology_and_cover_all_cores():
+    history = {"layout": LAYOUT, "cores": {
+        str(cpu): {"switches_per_s": 12, "dpc_p99_us": 1, "dpc_max_us": 2, "dpc_us_per_s": 40,
+                   "isr_p99_us": 1, "isr_max_us": 2, "isr_us_per_s": 30} for cpu in LIVE}}
+    for cpu in range(4):
+        history["cores"][str(cpu)]["dpc_max_us"] = 200
+        history["cores"][str(cpu)]["dpc_p99_us"] = 100
+    plan = choose(LAYOUT, LIVE, history)
+    assert plan["source"] == "live+etw"
+    assert plan["masks"][0] == 112
+    assert choose(LAYOUT, LIVE, {**history, "layout": {}})["source"] == "live"
+    del history["cores"]["5"]
+    assert choose(LAYOUT, LIVE, history)["source"] == "live"
+
+
+def test_cpu_counter_overflow_and_invalid_time():
+    assert counter_delta([(10, 20, 0xfffffffe, 8)], [(15, 40, 1, 10)], .5)[0] == {
+        "busy_pct": 75, "irq_per_s": 6, "dpc_per_s": 4}
+    with pytest.raises(ValueError):
+        counter_delta([(10, 20, 1, 2)], [(9, 19, 1, 2)], 1)

@@ -17,7 +17,7 @@ namespace {
 constexpr GUID threads{0x3d6fa8d1,0xfe05,0x11d0,{0x9d,0xda,0x00,0xc0,0x4f,0xd7,0xba,0x7c}};
 constexpr GUID perf{0xce1dbfb4,0x137e,0x4da6,{0x87,0xb0,0x3f,0x59,0xaa,0x10,0x2c,0xbc}};
 std::unordered_set<unsigned> tids;
-std::array<unsigned, 256> counts{};
+std::array<unsigned, 256> counts{}, switches{};
 long long first{}, last{};
 unsigned invalid{};
 void WINAPI event(PEVENT_RECORD r) {
@@ -31,6 +31,7 @@ void WINAPI event(PEVENT_RECORD r) {
     if (end > last) last = end;
     ++counts[op];
     if (op == 36) {
+        ++switches[cpu];
         std::array<unsigned, 2> ids{};
         std::memcpy(ids.data(), r->UserData, sizeof(ids));
         for (unsigned i = 0; i < 2; ++i)
@@ -70,6 +71,9 @@ int main(int argc, char** argv) {
                          "first=%lld last=%lld cswitch=%u threaded=%u isr=%u dpc=%u timer=%u\n",
                  status, h.ReservedFlags, h.PerfFreq.QuadPart, h.EventsLost, h.BuffersLost, invalid,
                  first, last, counts[36], counts[66], counts[67], counts[68], counts[69]);
+    for (unsigned i = 0; i < switches.size(); ++i)
+        if (switches[i]) std::fprintf(stderr, "switches_%u=%u ", i, switches[i]);
+    std::fputc('\n', stderr);
     return status || h.EventsLost || h.BuffersLost || invalid || !counts[36] || !counts[67] ||
            h.ReservedFlags != 1 || std::fflush(stdout) || std::ferror(stdout) ? 1 : 0;
 }

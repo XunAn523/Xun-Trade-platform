@@ -11,6 +11,7 @@ import platform
 import subprocess
 import threading
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -185,6 +186,48 @@ def revision():
             "extension_file": binary.name, "python": platform.python_version(), "cplusplus": 202002}
 
 
+def isolate_workers(processes, pools):
+    """Narrow only the four dedicated offline workers. They exit with this trial."""
+    owner, driver, background, calibrated = pools
+    if not owner or not driver or not background or owner & driver or background & (owner | driver):
+        raise ValueError("invalid offline CPU partition")
+    placement = {"owner": owner, "driver": driver, "background": background,
+                 "calibrated": bool(calibrated), "workers": {}}
+    for role in ("capture", "wal", "oms", "snapshot"):
+        proc = processes[role]
+        cpus = sorted(cpu for cpu in proc.cpu_affinity() if background & (1 << cpu))
+        if not cpus:
+            raise RuntimeError(f"no allowed background CPU for {role}")
+        proc.cpu_affinity(cpus)
+        if sorted(proc.cpu_affinity()) != cpus:
+            raise RuntimeError(f"CPU affinity mismatch for {role}")
+        placement["workers"][role] = cpus
+    return placement
+
+
+@contextmanager
+def monitor_affinity(mask):
+    if not mask:
+        yield
+        return
+    import ctypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetCurrentThread.restype = ctypes.c_void_p
+    thread = kernel.GetCurrentThread()
+    pin = kernel.SetThreadAffinityMask
+    pin.argtypes = (ctypes.c_void_p, ctypes.c_size_t)
+    pin.restype = ctypes.c_size_t
+    previous = pin(thread, mask)
+    if not previous:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        yield
+    finally:
+        if not pin(thread, previous):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+
 def resource_snapshot(processes):
     result = {}
     for role, process in processes.items():
@@ -255,15 +298,24 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         raise ValueError("choose one driver thread priority")
     directory.mkdir(parents=True, exist_ok=False)
     total = orders + warmup
-    cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=1024,
+    # One grant plus three facts per accepted offline order. Keep the emergency
+    # reserve even if capture loses its CPU for the entire bounded probe.
+    ring_capacity = max(1024, power2(1 + 3 * total + 64)) if priority_15 else 1024
+    cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=ring_capacity,
                  retained_capacity=power2(total * 6 + 64), max_orders=power2(total * 2),
                  emergency_slots=64, lock_pages=lock_pages, ems_catch_up=ems_catch_up,
                  ems_above_normal=ems_above_normal, ems_highest=ems_highest,
                  ems_performance_pool=ems_performance_pool, ems_efficiency_pools=efficiency_pools,
                  wal_max_segments=math.ceil((total * 3 + 1) / 8192),
                  trace_capacity=power2(total * 8 + 64) if trace else 0)
+    selection = None
+    probe_masks = (0, 0)
+    if priority_15:
+        from tools.benchmarks.ems_cpu import plan
+        selection = plan()
+        probe_masks = tuple(selection["masks"])
     runtime = runtime_factory(directory / "wal", cfg, native_ingress=True,
-                              **({"probe_15": True} if priority_15 else {}))
+                              **({"probe_15": True, "probe_masks": probe_masks} if priority_15 else {}))
     raw = {"config": asdict(cfg), "rate": rate, "lanes": lanes,
            "driver_above_normal": driver_above_normal, "driver_pool": driver_pool,
            "driver_highest": driver_highest,
@@ -273,6 +325,10 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     monitor = None
     try:
         runtime.start()
+        processes = {role: psutil.Process(p.pid) for role, p in runtime.processes.items()}
+        if priority_15:
+            raw["placement"] = isolate_workers(processes, _dual_v2.probe_pool_masks(*probe_masks))
+            raw["placement"]["selection"] = selection
         lease = _dual_v2.clock_ns() + int((total / rate + drain_seconds * 3 + 60) * 1e9)
         if not runtime.grant(Event(Kind.GRANT, 1, 1, 1, grant_seq=1, grant_id=1,
                                    quota=total * 100, lease_ns=lease)):
@@ -282,32 +338,52 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         if warmup:
             raw["warmup"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), warmup, rate, 1, 0,
                                               lanes, 5_000_000_000, int(drain_seconds * 1e9),
-                                              driver_above_normal, driver_pool, driver_highest, efficiency_pools, priority_15)
+                                              driver_above_normal, driver_pool, driver_highest, efficiency_pools,
+                                              priority_15, *probe_masks)
             if not raw["warmup"]["settled"]:
                 raise RuntimeError("warmup did not drain")
             cbseq = raw["warmup"]["callback_sequence"]
-        processes = {role: psutil.Process(p.pid) for role, p in runtime.processes.items()}
         processes["driver_monitor"] = psutil.Process(os.getpid())
 
-        def sample():
-            while not stop_monitor.is_set():
-                snapshot = resource_snapshot(processes)
-                snapshot["watermarks"] = runtime.transport.info()
-                raw["resource_samples"].append(snapshot)
-                if any(p.exitcode is not None for p in runtime.processes.values()):
-                    _dual_v2.stop(runtime.transport.handle, 16)
-                stop_monitor.wait(.1)
+        monitor_ready = threading.Event()
+        monitor_errors = []
 
-        raw["resource_samples"].append(resource_snapshot(processes))
+        def sample():
+            try:
+                with monitor_affinity(raw.get("placement", {}).get("background")):
+                    monitor_ready.set()
+                    # A full baseline is already taken below. Avoid starting a second
+                    # resource query concurrently with the 20 ms offer window.
+                    while not stop_monitor.wait(.1):
+                        snapshot = resource_snapshot(processes)
+                        snapshot["watermarks"] = runtime.transport.info()
+                        raw["resource_samples"].append(snapshot)
+                        if any(p.exitcode is not None for p in runtime.processes.values()):
+                            _dual_v2.stop(runtime.transport.handle, 16)
+            except Exception as exc:
+                monitor_errors.append(str(exc))
+                monitor_ready.set()
+                _dual_v2.stop(runtime.transport.handle, 16)
+
+        def capture_boundary():
+            snapshot = resource_snapshot(processes)
+            snapshot["watermarks"] = runtime.transport.info()
+            raw["resource_samples"].append(snapshot)
+
+        capture_boundary()
         monitor = threading.Thread(target=sample, name="v2-resource-monitor", daemon=True)
         monitor.start()
+        if not monitor_ready.wait(5) or monitor_errors:
+            raise RuntimeError(f"monitor startup failed: {monitor_errors}")
         raw["driver"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), orders, rate,
                                           warmup + 1, cbseq, lanes, int(deadline_ms * 1e6),
                                           int(drain_seconds * 1e9), driver_above_normal, driver_pool, driver_highest,
-                                          efficiency_pools, priority_15)
+                                          efficiency_pools, priority_15, *probe_masks)
         stop_monitor.set()
         monitor.join(5)
-        raw["resource_samples"].append(resource_snapshot(processes))
+        if monitor.is_alive() or monitor_errors:
+            raise RuntimeError(f"monitor failure: {monitor_errors}")
+        capture_boundary()
         raw["final"] = runtime.close()
         raw["oms"] = runtime.read_model()
     except Exception as exc:
@@ -331,6 +407,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     report["driver_pool"] = driver_pool
     report["driver_highest"] = driver_highest
     report["priority_15"] = priority_15
+    report["placement"] = raw.get("placement")
     if raw["final"]["locked"] != lock_pages:
         report["errors"].append("shared page residency mismatch")
     report["config"] = asdict(cfg)

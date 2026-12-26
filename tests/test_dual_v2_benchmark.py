@@ -9,6 +9,7 @@ from tools.benchmarks.dual_channel_v2 import (
     METRICS,
     analyze,
     hot_latency_gate,
+    isolate_workers,
     quantiles,
     run_trial,
 )
@@ -25,6 +26,26 @@ def test_short_probe_limits(tmp_path, extra):
     with pytest.raises(ValueError, match="priority 15"):
         run_trial(tmp_path / "invalid", priority_15=True, **options)
     assert not (tmp_path / "invalid").exists()
+
+
+def test_isolation_never_expands_worker_affinity_or_touches_owner():
+    class Process:
+        def __init__(self, cpus):
+            self.cpus = cpus
+
+        def cpu_affinity(self, new=None):
+            if new is not None:
+                self.cpus = list(new)
+            return self.cpus
+
+    workers = {role: Process([1, 2, 3]) for role in ("capture", "wal", "oms", "snapshot", "owner")}
+    placement = isolate_workers(workers, (4, 8, 3, True))
+    assert all(cpus == [1] for cpus in placement["workers"].values())
+    assert workers["owner"].cpus == [1, 2, 3]
+    with pytest.raises(ValueError, match="partition"):
+        isolate_workers(workers, (4, 8, 7, False))
+    with pytest.raises(RuntimeError, match="no allowed"):
+        isolate_workers(workers, (4, 8, 1, False))
 
 
 def test_driver_priority_conflict(tmp_path):
