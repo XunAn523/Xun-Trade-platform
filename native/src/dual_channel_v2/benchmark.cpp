@@ -12,7 +12,8 @@ namespace xuntrade::v2 {
 BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned rate,
                       std::uint64_t first, std::uint64_t callback_sequence,
                       unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns,
-                      BenchDrain drain, std::span<PublishSample> probes, bool driver_above_normal) {
+                      BenchDrain drain, std::span<PublishSample> probes, bool driver_above_normal,
+                      bool driver_pool, bool driver_highest) {
     if (!count || count > 1000000 || !rate || rate > 1000000 || !first || first > 10000000 ||
         !lanes || lanes > producers || deadline_ns > 3600000000000ULL ||
         (!probes.empty() && probes.size() != count) || !drain_ns || drain_ns > 120000000000ULL || !token)
@@ -92,7 +93,8 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
     };
     std::uint64_t limit{};
     {
-        ScopedThreadPriority priority(driver_above_normal);
+        ScopedOwnerPool placement(driver_pool, Placement::driver);
+        ScopedThreadPriority priority(driver_above_normal, driver_highest);
 #ifdef _WIN32
         PROCESS_MEMORY_COUNTERS prior{};
         const bool observed = GetProcessMemoryInfo(GetCurrentProcess(), &prior, sizeof(prior)) != 0;

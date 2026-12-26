@@ -18,9 +18,9 @@ def main() -> int:
             Path(folder) / "offline", orders=128, warmup=16, rate=2000, ems_catch_up=True,
             ems_above_normal=sys.platform == "win32" and not mask,
             ems_highest=bool(mask), ems_performance_pool=bool(mask), lock_pages=bool(mask),
-            driver_above_normal=bool(mask),
+            driver_highest=bool(mask),
         )
-        if result["driver_above_normal"] != bool(mask):
+        if result["driver_highest"] != bool(mask) or result["driver_pool"] or result["driver_above_normal"]:
             raise RuntimeError("Unexpected driver thread priority")
         if result["final"]["locked"] != bool(mask):
             raise RuntimeError("Unexpected shared page residency")
@@ -35,6 +35,7 @@ def main() -> int:
             raise RuntimeError("Incomplete offline driver or callback timeline")
         counts = result["counts"]
         print("EMS highest", result["config"]["ems_highest"], "| performance pool", hex(mask),
+              "| driver highest", result["driver_highest"],
               "| locked", result["final"]["locked"], "| max scheduled-to-strategy (us)", max(samples["scheduled_to_strategy"]) / 1000)
         print("OFFLINE SDK | EMS catch-up enabled | accepted", counts.get("sdk_accepted"),
               "| callbacks", counts.get("callback_visible"),

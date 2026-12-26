@@ -16,6 +16,11 @@ from xuanling_tradecore.dual_channel_v2.config import Config
 from xuntrade_omsems import _dual_v2
 
 
+def test_driver_priority_conflict(tmp_path):
+    with pytest.raises(ValueError, match="choose one driver thread priority"):
+        run_trial(tmp_path / "invalid", driver_highest=True, driver_above_normal=True)
+
+
 def test_hot_latency_gate_requires_all_planned_orders():
     assert hot_latency_gate({"scheduled_to_strategy": [999999]}, 1)["passed"]
     assert not hot_latency_gate({"scheduled_to_strategy": [1000000]}, 1)["passed"]
@@ -83,8 +88,11 @@ def test_native_driver_actual_five_process_chain(tmp_path, trace, deadline):
     report, samples = run_trial(tmp_path / "run", orders=32, warmup=8, rate=500, trace=trace,
                                 deadline_ms=deadline, lanes=4 if trace else 1,
                                 driver_above_normal=sys.platform == "win32" and not trace,
+                                driver_highest=sys.platform == "win32" and trace,
                                 ems_highest=sys.platform == "win32" and trace,
-                                ems_performance_pool=bool(_dual_v2.owner_pool_mask()) and trace)
+                                ems_performance_pool=bool(_dual_v2.owner_pool_mask()) and trace,
+                                driver_pool=bool(_dual_v2.owner_pool_mask()) and trace)
+    assert report["driver_pool"] == (bool(_dual_v2.owner_pool_mask()) and trace)
     assert report["config"]["ems_highest"] == (sys.platform == "win32" and trace)
     assert report["config"]["ems_performance_pool"] == (bool(_dual_v2.owner_pool_mask()) and trace)
     assert report["driver_above_normal"] == (sys.platform == "win32" and not trace)

@@ -68,6 +68,10 @@ def collect(args):
             flags.append("--performance-pool")
         if build == "after" and args.highest:
             flags.append("--highest")
+        if build == "after" and args.driver_pool:
+            flags.append("--driver-pool")
+        if build == "after" and args.driver_highest:
+            flags.append("--driver-highest")
         if build == "after" and args.driver_above_normal:
             flags.append("--driver-above-normal")
         with (args.out / filename(block, rate, repeat, build)).open("wb") as stream:
@@ -86,6 +90,8 @@ def collect(args):
         "baseline_performance_pool": args.baseline_performance_pool,
         "baseline_above_normal": args.baseline_above_normal,
         "driver_above_normal": args.driver_above_normal,
+        "driver_pool": args.driver_pool,
+        "driver_highest": args.driver_highest,
         "catch_up": True,
     }
     (args.out / "setup.json").write_text(json.dumps(setup, indent=2), encoding="utf-8")
@@ -382,7 +388,10 @@ def main():
     baseline.add_argument("--baseline-highest", action="store_true")
     parser.add_argument("--baseline-performance-pool", action="store_true")
     parser.add_argument("--lock-pages", action="store_true", help="Strictly pin the candidate hot working set")
-    parser.add_argument("--driver-above-normal", action="store_true")
+    parser.add_argument("--driver-pool", action="store_true")
+    driver = parser.add_mutually_exclusive_group()
+    driver.add_argument("--driver-above-normal", action="store_true")
+    driver.add_argument("--driver-highest", action="store_true")
     parser.add_argument("--require-sub-ms", action="store_true",
                         help="Fail after saving the report if any candidate span reaches 1 ms")
     args = parser.parse_args()

@@ -239,7 +239,9 @@ def hot_latency_gate(samples, offered):
 def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
               trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False, runtime_factory=OfflineRuntime,
               ems_catch_up=False, ems_above_normal=False, driver_above_normal=False,
-              ems_highest=False, ems_performance_pool=False):
+              ems_highest=False, ems_performance_pool=False, driver_pool=False, driver_highest=False):
+    if driver_above_normal and driver_highest:
+        raise ValueError("choose one driver thread priority")
     directory.mkdir(parents=True, exist_ok=False)
     total = orders + warmup
     cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=1024,
@@ -251,7 +253,8 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
                  trace_capacity=power2(total * 8 + 64) if trace else 0)
     runtime = runtime_factory(directory / "wal", cfg, native_ingress=True)
     raw = {"config": asdict(cfg), "rate": rate, "lanes": lanes,
-           "driver_above_normal": driver_above_normal,
+           "driver_above_normal": driver_above_normal, "driver_pool": driver_pool,
+           "driver_highest": driver_highest,
            "driver_columns": DRIVER_COLUMNS, "trace_columns": TRACE_COLUMNS,
            "deadline_ms": deadline_ms, "resource_samples": []}
     stop_monitor = threading.Event()
@@ -267,7 +270,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         if warmup:
             raw["warmup"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), warmup, rate, 1, 0,
                                               lanes, 5_000_000_000, int(drain_seconds * 1e9),
-                                              driver_above_normal)
+                                              driver_above_normal, driver_pool, driver_highest)
             if not raw["warmup"]["settled"]:
                 raise RuntimeError("warmup did not drain")
             cbseq = raw["warmup"]["callback_sequence"]
@@ -288,7 +291,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         monitor.start()
         raw["driver"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), orders, rate,
                                           warmup + 1, cbseq, lanes, int(deadline_ms * 1e6),
-                                          int(drain_seconds * 1e9), driver_above_normal)
+                                          int(drain_seconds * 1e9), driver_above_normal, driver_pool, driver_highest)
         stop_monitor.set()
         monitor.join(5)
         raw["resource_samples"].append(resource_snapshot(processes))
@@ -310,6 +313,8 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     report["rate_offered_per_second"] = rate
     report["trace_enabled"] = trace
     report["driver_above_normal"] = driver_above_normal
+    report["driver_pool"] = driver_pool
+    report["driver_highest"] = driver_highest
     if raw["final"]["locked"] != lock_pages:
         report["errors"].append("shared page residency mismatch")
     report["config"] = asdict(cfg)
@@ -390,7 +395,10 @@ def main():
     parser.add_argument("--warmup", type=int, default=256)
     parser.add_argument("--rates", type=int, nargs="+", default=[500, 2000])
     parser.add_argument("--rounds", type=int, default=3)
-    parser.add_argument("--driver-above-normal", action="store_true", help="Windows only, offline traffic interval")
+    parser.add_argument("--driver-pool", action="store_true", help="Keep driver off the EMS performance cores")
+    driver = parser.add_mutually_exclusive_group()
+    driver.add_argument("--driver-above-normal", action="store_true", help="Windows only, offline traffic interval")
+    driver.add_argument("--driver-highest", action="store_true", help="Windows driver thread highest, non-realtime")
     priority = parser.add_mutually_exclusive_group()
     priority.add_argument("--ems-above-normal", action="store_true", help="Windows EMS thread above normal")
     priority.add_argument("--ems-highest", action="store_true", help="Windows EMS thread highest, non-realtime")
@@ -422,7 +430,8 @@ def main():
                     args.output / name, orders=args.orders, warmup=args.warmup, rate=rate, trace=enabled,
                     ems_catch_up=args.ems_catch_up, lock_pages=args.lock_pages, ems_above_normal=args.ems_above_normal,
                     ems_highest=args.ems_highest, ems_performance_pool=args.ems_performance_pool,
-                    driver_above_normal=args.driver_above_normal,
+                    driver_above_normal=args.driver_above_normal, driver_pool=args.driver_pool,
+                    driver_highest=args.driver_highest,
                 )
                 trial["name"] = name
                 trial["raw_file"] = f"{name}/raw.json.gz"

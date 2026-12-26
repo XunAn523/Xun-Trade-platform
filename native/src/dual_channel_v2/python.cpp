@@ -362,16 +362,21 @@ PyObject* dump_trace(PyObject*, PyObject* obj) {
 PyObject* run_benchmark(PyObject*, PyObject* args) {
     PyObject* obj; unsigned count, rate, lanes; unsigned long long token, first, cbseq, deadline, drain;
     PyObject* priority = Py_False;
-    if (!PyArg_ParseTuple(args, "OKIIKKIKK|O!", &obj, &token, &count, &rate, &first, &cbseq,
-                          &lanes, &deadline, &drain, &PyBool_Type, &priority)) return nullptr;
+    PyObject* pool = Py_False;
+    PyObject* highest = Py_False;
+    if (!PyArg_ParseTuple(args, "OKIIKKIKK|O!O!O!", &obj, &token, &count, &rate, &first, &cbseq,
+                          &lanes, &deadline, &drain, &PyBool_Type, &priority, &PyBool_Type, &pool,
+                          &PyBool_Type, &highest)) return nullptr;
     const bool driver_above_normal = priority == Py_True;
+    const bool driver_pool = pool == Py_True;
+    const bool driver_highest = highest == Py_True;
     auto* m = mapping(obj); if (!m) return nullptr;
     try {
         BenchResult result;
         {
             AllowThreads unlocked;
             result = benchmark(*m, token, count, rate, first, cbseq, lanes, deadline, drain,
-                               BenchDrain::full, {}, driver_above_normal);
+                               BenchDrain::full, {}, driver_above_normal, driver_pool, driver_highest);
         }
         auto* rows = PyList_New(static_cast<Py_ssize_t>(result.samples.size())); if (!rows) return nullptr;
         for (std::size_t n = 0; n < result.samples.size(); ++n) {

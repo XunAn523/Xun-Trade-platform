@@ -284,6 +284,15 @@ int main() {
         require(GetThreadGroupAffinity(GetCurrentThread(), &current) &&
                 current.Mask == (mask ? mask : original.Mask), "pool placement");
     }
+    if (auto other = cpu_pool_mask(Placement::driver)) {
+        require(mask && !(mask & other), "driver avoids all EMS logical processors");
+        if ((original.Mask & other) == other) {
+            ScopedOwnerPool driver(true, Placement::driver);
+            GROUP_AFFINITY placement{};
+            require(GetThreadGroupAffinity(GetCurrentThread(), &placement) && placement.Mask == other,
+                    "driver placement");
+        }
+    }
     GROUP_AFFINITY restored{};
     require(GetThreadGroupAffinity(GetCurrentThread(), &restored) && restored.Mask == original.Mask &&
             restored.Group == original.Group, "restore placement");

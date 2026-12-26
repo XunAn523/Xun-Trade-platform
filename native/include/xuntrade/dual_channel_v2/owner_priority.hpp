@@ -45,7 +45,9 @@ using OwnerPriority = ScopedThreadPriority;
 
 // Keep a choice of physical cores. The lower half of the fast cores remains
 // available to the scheduler without this busy poller. No CPU is reserved.
-inline std::uint64_t owner_pool_mask() {
+enum class Placement { owner, driver };
+
+inline std::uint64_t cpu_pool_mask(Placement role) {
 #ifdef _WIN32
     if (GetActiveProcessorGroupCount() != 1) return 0;
     DWORD bytes{};
@@ -76,27 +78,37 @@ inline std::uint64_t owner_pool_mask() {
     DWORD_PTR allowed{}, system{};
     if (!GetProcessAffinityMask(GetCurrentProcess(), &allowed, &system) || (mask & allowed) != mask)
         return 0;
+    if (role == Placement::driver) {
+        // Avoid the owner's SMT siblings and the first fast core. Leave the
+        // driver free to migrate between the remaining fast and efficient cores.
+        mask = allowed & ~(mask | cores.front());
+        if (!mask || !(mask & (mask - 1))) return 0;
+    }
     return mask;
 #else
+    (void)role;
     return 0;
 #endif
 }
+
+inline std::uint64_t owner_pool_mask() { return cpu_pool_mask(Placement::owner); }
 
 class ScopedOwnerPool {
 #ifdef _WIN32
     DWORD_PTR saved_{};
 #endif
 public:
-    explicit ScopedOwnerPool(bool enabled) {
+    explicit ScopedOwnerPool(bool enabled, Placement role = Placement::owner) {
         if (!enabled) return;
 #ifdef _WIN32
-        auto mask = owner_pool_mask();
+        auto mask = cpu_pool_mask(role);
         GROUP_AFFINITY prior{};
         if (!mask || !GetThreadGroupAffinity(GetCurrentThread(), &prior) || (prior.Mask & mask) != mask)
             throw std::runtime_error("no compatible EMS performance core pool");
         saved_ = SetThreadAffinityMask(GetCurrentThread(), static_cast<DWORD_PTR>(mask));
         if (!saved_) throw std::runtime_error("cannot configure EMS thread CPU pool");
 #else
+        (void)role;
         throw std::invalid_argument("EMS performance core pool requires Windows");
 #endif
     }
