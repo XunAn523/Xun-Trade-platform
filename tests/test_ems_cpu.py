@@ -35,3 +35,24 @@ def test_cpu_counter_overflow_and_invalid_time():
         "busy_pct": 75, "irq_per_s": 6, "dpc_per_s": 4}
     with pytest.raises(ValueError):
         counter_delta([(10, 20, 1, 2)], [(9, 19, 1, 2)], 1)
+
+
+def test_burst_counts_nested_interrupt_once_and_excludes_idle_gaps():
+    from tools.benchmarks.ems_cpu import burst_metrics
+
+    # 60 us + 40 us with a 1 us gap. The ISR inside the first DPC is already covered.
+    result = burst_metrics([(610, 1010), (0, 600), (1, 201), (1021, 1521)], 10_000_000, 2)
+    assert result == {"burst_max_us": 100.0, "burst_ge50_per_s": 1.0, "burst_ge100_per_s": 0.5}
+    assert not any(burst_metrics([], 10_000_000, 1).values())
+
+
+def test_back_to_back_interrupts_demote_the_noisy_cluster():
+    row = dict(switches_per_s=1, dpc_p99_us=1, dpc_max_us=65, dpc_us_per_s=1,
+               isr_p99_us=1, isr_max_us=1, isr_us_per_s=1)
+    cores = {str(i): {**row, "burst_max_us": 165 if i < 4 else 65,
+                      "burst_ge50_per_s": 1, "burst_ge100_per_s": int(i < 4)} for i in LIVE}
+    history = {"layout": LAYOUT, "cores": cores}
+    quiet = {i: LIVE[0] for i in LIVE}
+    assert choose(LAYOUT, quiet, history)["masks"] == [112, 1792]
+    del cores["0"]["burst_max_us"]
+    assert choose(LAYOUT, quiet, history)["masks"] == [7, 112]

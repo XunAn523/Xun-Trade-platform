@@ -10,9 +10,10 @@
         <Keyword Value="CSwitch"/>
         <Keyword Value="DPC"/>
         <Keyword Value="Interrupt"/>
+        <Keyword Value="Loader"/>
       </Keywords>
     </SystemProvider>
-    <Profile Id="XunEms.Verbose.Memory" Name="XunEms" Description="Short EMS context switch, DPC and interrupt capture" LoggingMode="Memory" DetailLevel="Verbose">
+    <Profile Id="XunEms.Verbose.Memory" Name="XunEms" Description="Short EMS context switch, DPC, interrupt and image capture" LoggingMode="Memory" DetailLevel="Verbose">
       <Collectors>
         <SystemCollectorId Value="System">
           <SystemProviderId Value="Events"/>

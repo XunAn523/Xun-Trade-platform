@@ -66,6 +66,23 @@ def topology():
     return {"halves": [low, high], "allowed": allowed, "l2": sorted(caches)}
 
 
+def burst_metrics(intervals, hz, seconds):
+    """Join kernel work separated by at most 1 us, count only the covered ticks."""
+    covered = []
+    end = None
+    for a, b in sorted(intervals):
+        if end is None or (a - end) * 1_000_000 > hz:
+            covered.append(0)
+            end = a
+        covered[-1] += max(0, b - max(end, a))
+        end = max(end, b)
+    result = {"burst_max_us": round(max(covered, default=0) * 1e6 / hz, 3)}
+    for threshold in (50, 100):
+        n = sum(t * 1_000_000 >= threshold * hz for t in covered)
+        result[f"burst_ge{threshold}_per_s"] = round(n / seconds, 4)
+    return result
+
+
 def summarize_events(reader, etl):
     # No target thread IDs are required for the per-CPU histogram.
     completed = subprocess.run([reader.resolve(), etl, "4294967295"], text=True, encoding="ascii",
@@ -77,10 +94,12 @@ def summarize_events(reader, etl):
     if duration < 1:
         raise ValueError("need at least one second of kernel events")
     events = defaultdict(list)
+    intervals = defaultdict(list)
     for r in csv.DictReader(completed.stdout.splitlines()):
         op = int(r["op"])
         if op == 36:
             continue
+        intervals[int(r["cpu"])].append((int(r["start"]), int(r["end"])))
         elapsed = (int(r["end"]) - int(r["start"])) * 1e6 / stats["frequency"]
         events[int(r["cpu"]), "isr" if op == 67 else "dpc"].append(elapsed)
     result = {}
@@ -95,6 +114,7 @@ def summarize_events(reader, etl):
             row[kind + "_p99_us"] = round(v[math.ceil(.99 * len(v)) - 1], 3) if v else 0
             row[kind + "_max_us"] = round(v[-1], 3) if v else 0
             row[kind + "_us_per_s"] = round(sum(v) / duration, 2)
+        row.update(burst_metrics(intervals[cpu], stats["frequency"], duration))
         result[str(cpu)] = row
     return {"layout": topology(), "captured": etl.stat().st_mtime, "seconds": duration, "cores": result}
 
@@ -123,6 +143,9 @@ def choose(layout, sample, history=None):
     if previous:
         weights.update(switches_per_s=1, dpc_p99_us=3, dpc_max_us=3, dpc_us_per_s=2,
                        isr_p99_us=1, isr_max_us=2, isr_us_per_s=1)
+        burst = {"burst_ge50_per_s": 3, "burst_ge100_per_s": 5, "burst_max_us": 3}
+        if all(burst.keys() <= row.keys() for row in metrics.values()):
+            weights.update(burst)
     # Rank within the eligible cores so rates and durations are comparable.
     for cpu, row in metrics.items():
         row["score"] = sum(weight * sum(other[k] < row[k] for other in metrics.values())

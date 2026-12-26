@@ -109,3 +109,18 @@ def test_corrupt_pickup_and_clock_metadata_are_rejected():
         kernel.validate_diagnostics([{**sample(), "release_window": 1}], False)
     with pytest.raises(ValueError, match="ETW metadata"):
         kernel.validate_diagnostics([sample(), {**sample(), "owner_tid": 3}], True)
+
+
+def test_modules_are_clipped_and_nested_windows_never_add_up():
+    events = {2: [(0, 80_000, 68, "one.sys"), (50_000, 110_000, 69, "one.sys"),
+                  (70_000, 90_000, 67, "unknown")]}
+    data = kernel.kernel_interval([(0, 2, 1), (200_000, 2, -1)], events, 10_000, 100_000, 1_000_000_000)
+    assert data["module_overlap_ns"] == {"dpc/one.sys": 90_000, "isr/unknown": 20_000}
+    assert data["combined_ns"] == 90_000
+    order = {"scheduled_to_strategy": 100_000, "evidence": {"to_owner": data, "handoff": data}}
+    gap = {"scheduled_to_strategy": 100_000, "evidence": {"poll_gap": data}}
+    result = kernel.module_summary(events, [order, gap], 1_000_000_000)
+    assert result["dpc/one.sys"]["events"] == 2
+    assert result["dpc/one.sys"]["late_orders_with_50us_overlap"] == 1
+    assert result["isr/unknown"]["late_orders_with_overlap"] == 1
+    assert result["isr/unknown"]["late_orders_with_50us_overlap"] == 0

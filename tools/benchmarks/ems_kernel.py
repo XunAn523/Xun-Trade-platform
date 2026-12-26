@@ -51,7 +51,7 @@ def read_events(reader, etl, files):
         if op == 36:
             switches[tid].append((start, cpu, direction))
         else:
-            events[cpu].append((start, end, op))
+            events[cpu].append((start, end, op, r.get("module") or "unknown"))
     return stats, events, switches
 
 
@@ -83,6 +83,7 @@ def kernel_interval(switches, events, left, right, hz):
         return {"coverage": "missing_bracket"}
     chain = switches[before[-1]:after[0] + 1]
     dpc, isr, cpus = [], [], []
+    modules = defaultdict(list)
     off = migrations = 0
     for (a, cpu, direction), (b, other, next_direction) in zip(chain, chain[1:]):
         if (a >= b or direction not in (-1, 1) or next_direction != -direction
@@ -94,9 +95,13 @@ def kernel_interval(switches, events, left, right, hz):
             migrations += int(cpu != other and left <= a and b <= right)
             continue
         cpus.append(cpu)
-        for x, y, op in events.get(cpu, ()):
+        for event in events.get(cpu, ()):
+            x, y, op = event[:3]
             if x < stop and y > start:
-                (isr if op == 67 else dpc).append((max(start, x), min(stop, y)))
+                clipped = (max(start, x), min(stop, y))
+                (isr if op == 67 else dpc).append(clipped)
+                module = event[3] if len(event) > 3 else "unknown"
+                modules["isr" if op == 67 else "dpc", module].append(clipped)
 
     def ns(t):
         return round(t * 1_000_000_000 / hz)
@@ -106,6 +111,8 @@ def kernel_interval(switches, events, left, right, hz):
             "switch_outs": sum(left <= t < right and s == -1 for t, _, s in chain),
             "migrations": migrations, "off_cpu_ns": ns(off),
             "dpc_ns": ns(overlap(dpc, left, right)), "isr_ns": ns(overlap(isr, left, right)),
+            "module_overlap_ns": {f"{kind}/{name}": ns(overlap(items, left, right))
+                                  for (kind, name), items in sorted(modules.items())},
             "combined_ns": ns(combined), "unexplained_ns": ns(right - left - off - combined)}
 
 
@@ -278,11 +285,42 @@ def correlate(path, stats, events, switches):
     if (not matched["owner"] or cpu != peak["previous_cpu"] or not bracket(thread, a, b, cpu)
             or not bracket(thread, start, stop, cpu)):
         return {**result, "coverage": "migration_or_missing_bracket"}
-    same = [(x, y, op) for x, y, op in events.get(cpu, ()) if x < b and y > a]
+    same = [e[:3] for e in events.get(cpu, ()) if e[0] < b and e[1] > a]
     return {**result, "coverage": "bracketed",
             "dpc_ns": ns(overlap([(x, y) for x, y, op in same if op != 67], a, b)),
             "isr_ns": ns(overlap([(x, y) for x, y, op in same if op == 67], a, b)),
             "combined_ns": ns(overlap([(x, y) for x, y, _ in same], a, b))}
+
+
+def module_summary(events, anomalies, hz):
+    """Unique ETW events and per-order overlaps use different denominators.
+
+    Evidence has nested windows. Retain each module's longest verified
+    overlap per order, never sum windows or allocate unverified spans.
+    """
+    totals = defaultdict(Counter)
+    for records in events.values():
+        for a, b, op, name in records:
+            row = totals[("isr/" if op == 67 else "dpc/") + name]
+            elapsed = round((b - a) * 1e9 / hz)
+            row["events"] += 1
+            row["longest_ns"] = max(row["longest_ns"], elapsed)
+            row["events_ge50us"] += elapsed >= 50_000
+            row["events_ge100us"] += elapsed >= 100_000
+    for order in anomalies:
+        if order["scheduled_to_strategy"] < 100_000:
+            continue
+        maximum = Counter()
+        for phase, evidence in order["evidence"].items():
+            # Gaps may start before this order's scheduled time.
+            if phase == "poll_gap" or evidence["coverage"] != "verified":
+                continue
+            for key, duration in evidence.get("module_overlap_ns", {}).items():
+                maximum[key] = max(maximum[key], duration)
+        for key, duration in maximum.items():
+            totals[key]["late_orders_with_overlap"] += duration > 0
+            totals[key]["late_orders_with_50us_overlap"] += duration >= 50_000
+    return dict(sorted(totals.items()))
 
 
 def main():
@@ -308,11 +346,12 @@ def main():
     trials = [correlate(f, stats, events, switches) for f in files]
     cores = {}
     for cpu, records in events.items():
-        times = sorted(round((b - a) * 1e9 / stats["frequency"]) for a, b, _ in records)
+        times = sorted(round((b - a) * 1e9 / stats["frequency"]) for a, b, *_ in records)
         cores[cpu] = {"count": len(times), "max_ns": times[-1],
                       "ge_50us": sum(t >= 50000 for t in times), "ge_100us": sum(t >= 100000 for t in times)}
     anomalies = [x for t in trials for x in t["anomalies"]]
     report = {"stats": stats, "runs": trials, "core_events": cores,
+              "modules": module_summary(events, anomalies, stats.get("frequency")),
               "mode": "samples_only" if args.samples_only else "etw",
               "orders": sum(t["orders"] for t in trials), "thresholds": threshold_counts(anomalies),
               "anomaly_count": len(anomalies),
