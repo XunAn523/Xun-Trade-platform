@@ -113,7 +113,7 @@ struct OwnerHandle {
     PyObject* mapping_ref;
     OfflineSdk sdk;
     ScanPolicy policy;
-    bool above_normal{}, highest{}, performance_pool{}, efficiency_pools{};
+    bool above_normal{}, highest{}, performance_pool{}, efficiency_pools{}, probe_15{};
     std::unique_ptr<Owner> owner;
     OwnerHandle(PyObject* obj, Mapping& m, std::uint64_t token, Kind kind, ScanPolicy policy_)
         : mapping_ref(obj), sdk(kind), policy(policy_), owner(std::make_unique<Owner>(m, sdk, token)) { Py_INCREF(obj); }
@@ -128,9 +128,15 @@ PyObject* create_owner(PyObject*, PyObject* args) {
     PyObject* highest = Py_False;
     PyObject* pool = Py_False;
     PyObject* efficient = Py_False;
-    if (!PyArg_ParseTuple(args, "OKI|O!O!O!O!O!", &obj, &token, &outcome, &PyBool_Type, &catch_up,
+    PyObject* probe = Py_False;
+    if (!PyArg_ParseTuple(args, "OKI|O!O!O!O!O!O!", &obj, &token, &outcome, &PyBool_Type, &catch_up,
                           &PyBool_Type, &above_normal, &PyBool_Type, &highest,
-                          &PyBool_Type, &pool, &PyBool_Type, &efficient)) return nullptr;
+                          &PyBool_Type, &pool, &PyBool_Type, &efficient,
+                          &PyBool_Type, &probe)) return nullptr;
+    if (probe == Py_True && (efficient != Py_True || above_normal == Py_True || highest == Py_True)) {
+        PyErr_SetString(PyExc_ValueError, "priority 15 needs isolated efficiency pools and no other priority");
+        return nullptr;
+    }
     if (pool == Py_True && efficient == Py_True) {
         PyErr_SetString(PyExc_ValueError, "choose one EMS CPU pool");
         return nullptr;
@@ -148,6 +154,7 @@ PyObject* create_owner(PyObject*, PyObject* args) {
         owner->highest = highest == Py_True;
         owner->performance_pool = pool == Py_True;
         owner->efficiency_pools = efficient == Py_True;
+        owner->probe_15 = probe == Py_True;
         auto* result = PyCapsule_New(owner.get(), owner_name, destroy_owner);
         if (result) owner.release(); return result;
     } catch (...) { translate(); return nullptr; }
@@ -179,7 +186,7 @@ PyObject* run_owner(PyObject*, PyObject* obj) {
         AllowThreads unlocked;
         ScopedOwnerPool placement(owner->performance_pool || owner->efficiency_pools,
                                   owner->efficiency_pools ? Placement::efficient_owner : Placement::owner);
-        OwnerPriority priority(owner->above_normal, owner->highest);
+        OwnerPriority priority(owner->above_normal, owner->highest, owner->probe_15);
         owner->owner->run(owner->policy);
     } catch (...) { translate(); return nullptr; }
     Py_RETURN_NONE;
@@ -379,9 +386,14 @@ PyObject* run_benchmark(PyObject*, PyObject* args) {
     PyObject* pool = Py_False;
     PyObject* highest = Py_False;
     PyObject* efficient = Py_False;
-    if (!PyArg_ParseTuple(args, "OKIIKKIKK|O!O!O!O!", &obj, &token, &count, &rate, &first, &cbseq,
+    PyObject* probe = Py_False;
+    if (!PyArg_ParseTuple(args, "OKIIKKIKK|O!O!O!O!O!", &obj, &token, &count, &rate, &first, &cbseq,
                           &lanes, &deadline, &drain, &PyBool_Type, &priority, &PyBool_Type, &pool,
-                          &PyBool_Type, &highest, &PyBool_Type, &efficient)) return nullptr;
+                          &PyBool_Type, &highest, &PyBool_Type, &efficient, &PyBool_Type, &probe)) return nullptr;
+    if (probe == Py_True && (rate != 500000 || count > 10000)) {
+        PyErr_SetString(PyExc_ValueError, "priority 15 is limited to a short 500k probe");
+        return nullptr;
+    }
     const bool driver_above_normal = priority == Py_True;
     const bool driver_pool = pool == Py_True;
     const bool driver_highest = highest == Py_True;
@@ -392,7 +404,7 @@ PyObject* run_benchmark(PyObject*, PyObject* args) {
         {
             AllowThreads unlocked;
             result = benchmark(*m, token, count, rate, first, cbseq, lanes, deadline, drain,
-                               BenchDrain::full, {}, driver_above_normal, driver_pool, driver_highest, efficiency_pools);
+                               BenchDrain::full, {}, driver_above_normal, driver_pool, driver_highest, efficiency_pools, probe == Py_True);
         }
         auto* rows = PyList_New(static_cast<Py_ssize_t>(result.samples.size())); if (!rows) return nullptr;
         for (std::size_t n = 0; n < result.samples.size(); ++n) {

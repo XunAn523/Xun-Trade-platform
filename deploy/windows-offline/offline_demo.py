@@ -23,6 +23,8 @@ def main() -> int:
     efficient = all(masks)
     mask = masks[0] if efficient else _dual_v2.owner_pool_mask()
     performance = bool(mask) and not efficient
+    probe_15 = verify and efficient
+    highest = bool(mask) and not probe_15
 
     if verify:
         base = root / "build" / "acceptance"
@@ -35,9 +37,9 @@ def main() -> int:
         result, samples = run_trial(
             Path(folder) / "offline", orders=orders, warmup=warmup, rate=rate, ems_catch_up=True,
             ems_above_normal=sys.platform == "win32" and not mask,
-            ems_highest=bool(mask), ems_performance_pool=performance,
+            ems_highest=highest, ems_performance_pool=performance,
             efficiency_pools=efficient, lock_pages=bool(mask),
-            driver_highest=bool(mask),
+            driver_highest=highest, priority_15=probe_15,
         )
         if verify:
             report = Path(folder) / "summary.json"
@@ -48,13 +50,14 @@ def main() -> int:
                 metric = result["metrics"][name]
                 print(name, "P99.9/max (us)", metric["p999_us"], metric["max_us"],
                       "| >=100 us", sum(v >= 100_000 for v in samples[name]))
-        if result["driver_highest"] != bool(mask) or result["driver_pool"] or result["driver_above_normal"]:
+        if (result["driver_highest"] != highest or result["priority_15"] != probe_15
+                or result["driver_pool"] or result["driver_above_normal"]):
             raise RuntimeError("Unexpected driver thread priority")
         if result["final"]["locked"] != bool(mask):
             raise RuntimeError("Unexpected shared page residency")
         if not result["config"]["ems_catch_up"]:
             raise RuntimeError("EMS catch-up configuration missing")
-        if (result["config"]["ems_highest"] != bool(mask)
+        if (result["config"]["ems_highest"] != highest
                 or result["config"]["ems_performance_pool"] != performance
                 or result["config"]["ems_efficiency_pools"] != efficient
                 or result["config"]["ems_above_normal"] != (sys.platform == "win32" and not mask)):
@@ -64,6 +67,7 @@ def main() -> int:
         if any(len(samples[k]) != orders for k in stages):
             raise RuntimeError("Incomplete offline driver or callback timeline")
         counts = result["counts"]
+        print("Short offline priority 15", result["priority_15"])
         print("EMS highest", result["config"]["ems_highest"], "| EMS pool", hex(mask),
               "| driver pool", hex(masks[1]) if efficient else "unrestricted",
               "| driver highest", result["driver_highest"],

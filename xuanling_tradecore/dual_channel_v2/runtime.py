@@ -18,13 +18,13 @@ from .snapshot import SnapshotWorker
 from .transport import Transport
 
 
-def _worker(role: str, name: str, config: Config, root: str):
+def _worker(role: str, name: str, config: Config, root: str, probe_15: bool = False):
     transport = Transport(name, config)
     token = os.getpid()
     if role == "owner":
         handle = _dual_v2.offline_owner(
             transport.handle, token, int(Kind.SDK_ACCEPTED), config.ems_catch_up, config.ems_above_normal,
-            config.ems_highest, config.ems_performance_pool, config.ems_efficiency_pools,
+            config.ems_highest, config.ems_performance_pool, config.ems_efficiency_pools, probe_15,
         )
         _dual_v2.owner_run(handle)
     elif role == "capture":
@@ -56,7 +56,12 @@ def _worker(role: str, name: str, config: Config, root: str):
 class OfflineRuntime:
     """Guardian owns the shared mapping until all workers exit. No live broker support."""
 
-    def __init__(self, root: Path, config: Config, *, name: str | None = None, native_ingress: bool = False):
+    def __init__(self, root: Path, config: Config, *, name: str | None = None, native_ingress: bool = False,
+                 probe_15: bool = False):
+        if type(probe_15) is not bool or (probe_15 and (
+                not native_ingress or not config.ems_efficiency_pools or config.ems_highest or config.ems_above_normal)):
+            raise ValueError("priority 15 requires an isolated native offline probe")
+        self._probe_15 = probe_15
         if not config.enabled:
             raise ValueError("explicit v2 enable/async durability acknowledgement required")
         self.root = Path(root).resolve()
@@ -75,7 +80,7 @@ class OfflineRuntime:
 
     def _spawn(self, role: str):
         p = self.context.Process(target=_worker, name=f"v2-{role}",
-                                 args=(role, self.name, self.config, str(self.root)))
+                                 args=(role, self.name, self.config, str(self.root), self._probe_15 and role == "owner"))
         p.start()
         self.processes[role] = p
 

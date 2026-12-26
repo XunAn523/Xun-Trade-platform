@@ -16,6 +16,17 @@ from xuanling_tradecore.dual_channel_v2.config import Config
 from xuntrade_omsems import _dual_v2
 
 
+@pytest.mark.parametrize("extra", [
+    {"rate": 100000}, {"orders": 10001}, {"warmup": 257}, {"ems_highest": True},
+    {"driver_above_normal": True}, {"efficiency_pools": False},
+])
+def test_short_probe_limits(tmp_path, extra):
+    options = {"rate": 500000, "orders": 10000, "efficiency_pools": True, **extra}
+    with pytest.raises(ValueError, match="priority 15"):
+        run_trial(tmp_path / "invalid", priority_15=True, **options)
+    assert not (tmp_path / "invalid").exists()
+
+
 def test_driver_priority_conflict(tmp_path):
     with pytest.raises(ValueError, match="choose one driver thread priority"):
         run_trial(tmp_path / "invalid", driver_highest=True, driver_above_normal=True)

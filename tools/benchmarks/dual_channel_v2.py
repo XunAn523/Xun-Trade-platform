@@ -244,7 +244,11 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
               trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False, runtime_factory=OfflineRuntime,
               ems_catch_up=False, ems_above_normal=False, driver_above_normal=False,
               ems_highest=False, ems_performance_pool=False, driver_pool=False, driver_highest=False,
-              efficiency_pools=False):
+              efficiency_pools=False, priority_15=False):
+    if priority_15 and (not efficiency_pools or rate != 500_000 or not 1 <= orders <= 10_000
+                        or not 0 <= warmup <= 256 or ems_highest or ems_above_normal
+                        or driver_highest or driver_above_normal):
+        raise ValueError("priority 15 requires a short 500k trial with isolated pools and no other priority")
     if efficiency_pools and (ems_performance_pool or driver_pool):
         raise ValueError("conflicting hot CPU pools")
     if driver_above_normal and driver_highest:
@@ -258,7 +262,8 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
                  ems_performance_pool=ems_performance_pool, ems_efficiency_pools=efficiency_pools,
                  wal_max_segments=math.ceil((total * 3 + 1) / 8192),
                  trace_capacity=power2(total * 8 + 64) if trace else 0)
-    runtime = runtime_factory(directory / "wal", cfg, native_ingress=True)
+    runtime = runtime_factory(directory / "wal", cfg, native_ingress=True,
+                              **({"probe_15": True} if priority_15 else {}))
     raw = {"config": asdict(cfg), "rate": rate, "lanes": lanes,
            "driver_above_normal": driver_above_normal, "driver_pool": driver_pool,
            "driver_highest": driver_highest,
@@ -277,7 +282,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         if warmup:
             raw["warmup"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), warmup, rate, 1, 0,
                                               lanes, 5_000_000_000, int(drain_seconds * 1e9),
-                                              driver_above_normal, driver_pool, driver_highest, efficiency_pools)
+                                              driver_above_normal, driver_pool, driver_highest, efficiency_pools, priority_15)
             if not raw["warmup"]["settled"]:
                 raise RuntimeError("warmup did not drain")
             cbseq = raw["warmup"]["callback_sequence"]
@@ -299,7 +304,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         raw["driver"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), orders, rate,
                                           warmup + 1, cbseq, lanes, int(deadline_ms * 1e6),
                                           int(drain_seconds * 1e9), driver_above_normal, driver_pool, driver_highest,
-                                          efficiency_pools)
+                                          efficiency_pools, priority_15)
         stop_monitor.set()
         monitor.join(5)
         raw["resource_samples"].append(resource_snapshot(processes))
@@ -325,6 +330,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     report["driver_above_normal"] = driver_above_normal
     report["driver_pool"] = driver_pool
     report["driver_highest"] = driver_highest
+    report["priority_15"] = priority_15
     if raw["final"]["locked"] != lock_pages:
         report["errors"].append("shared page residency mismatch")
     report["config"] = asdict(cfg)
@@ -413,6 +419,7 @@ def main():
     priority = parser.add_mutually_exclusive_group()
     priority.add_argument("--ems-above-normal", action="store_true", help="Windows EMS thread above normal")
     priority.add_argument("--ems-highest", action="store_true", help="Windows EMS thread highest, non-realtime")
+    parser.add_argument("--priority-15", action="store_true", help="Both hot threads in short 500k probes only")
     parser.add_argument("--efficiency-pools", action="store_true", help="Separate Windows efficiency-core groups")
     parser.add_argument("--require-under-100us", action="store_true", help="Strictly below 100 us including schedule")
     parser.add_argument("--require-sub-ms", action="store_true",
@@ -445,6 +452,7 @@ def main():
                     ems_highest=args.ems_highest, ems_performance_pool=args.ems_performance_pool,
                     driver_above_normal=args.driver_above_normal, driver_pool=args.driver_pool,
                     driver_highest=args.driver_highest, efficiency_pools=args.efficiency_pools,
+                    priority_15=args.priority_15,
                 )
                 trial["name"] = name
                 trial["raw_file"] = f"{name}/raw.json.gz"
