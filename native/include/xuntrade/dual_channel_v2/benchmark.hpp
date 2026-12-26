@@ -24,5 +24,5 @@ BenchResult benchmark(Mapping&, std::uint64_t token, unsigned count, unsigned ra
                       unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns,
                       BenchDrain drain = BenchDrain::full, std::span<PublishSample> probes = {},
                       bool driver_above_normal = false, bool driver_pool = false, bool driver_highest = false,
-                      bool efficiency_pools = false);
+                      bool efficiency_pools = false, bool priority_15 = false);
 }

@@ -13,7 +13,8 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
                       std::uint64_t first, std::uint64_t callback_sequence,
                       unsigned lanes, std::uint64_t deadline_ns, std::uint64_t drain_ns,
                       BenchDrain drain, std::span<PublishSample> probes, bool driver_above_normal,
-                      bool driver_pool, bool driver_highest, bool efficiency_pools) {
+                      bool driver_pool, bool driver_highest, bool efficiency_pools, bool priority_15) {
+    if (priority_15 && !efficiency_pools) throw std::invalid_argument("priority 15 needs efficiency pools");
     if (driver_pool && efficiency_pools) throw std::invalid_argument("conflicting driver pools");
     if (!count || count > 1000000 || !rate || rate > 1000000 || !first || first > 10000000 ||
         !lanes || lanes > producers || deadline_ns > 3600000000000ULL ||
@@ -103,7 +104,7 @@ BenchResult benchmark(Mapping& m, std::uint64_t token, unsigned count, unsigned 
     {
         ScopedOwnerPool placement(driver_pool || efficiency_pools,
                                   efficiency_pools ? Placement::efficient_driver : Placement::driver);
-        ScopedThreadPriority priority(driver_above_normal, driver_highest);
+        ScopedThreadPriority priority(driver_above_normal, driver_highest, priority_15);
 #ifdef _WIN32
         PROCESS_MEMORY_COUNTERS prior{};
         const bool observed = GetProcessMemoryInfo(GetCurrentProcess(), &prior, sizeof(prior)) != 0;

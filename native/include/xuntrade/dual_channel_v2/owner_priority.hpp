@@ -17,14 +17,20 @@ class ScopedThreadPriority {
     int saved_{THREAD_PRIORITY_ERROR_RETURN};
 #endif
 public:
-    explicit ScopedThreadPriority(bool enabled, bool highest = false) {
-        if (enabled && highest) throw std::invalid_argument("choose one thread priority");
-        if (!enabled && !highest) return;
+    explicit ScopedThreadPriority(bool enabled, bool highest = false, bool priority_15 = false) {
+        if (int(enabled) + int(highest) + int(priority_15) > 1)
+            throw std::invalid_argument("choose one thread priority");
+        if (!enabled && !highest && !priority_15) return;
 #ifdef _WIN32
+        // TIME_CRITICAL means base 15 only outside the realtime class. Only allow
+        // a normal process; never elevate the whole process or its cold workers.
+        if (priority_15 && GetPriorityClass(GetCurrentProcess()) != NORMAL_PRIORITY_CLASS)
+            throw std::runtime_error("priority 15 requires normal process class");
         int previous = GetThreadPriority(GetCurrentThread());
         if (previous == THREAD_PRIORITY_ERROR_RETURN)
             throw std::runtime_error("cannot query thread priority");
-        const int target = highest ? THREAD_PRIORITY_HIGHEST : THREAD_PRIORITY_ABOVE_NORMAL;
+        const int target = priority_15 ? THREAD_PRIORITY_TIME_CRITICAL :
+                           highest ? THREAD_PRIORITY_HIGHEST : THREAD_PRIORITY_ABOVE_NORMAL;
         if (previous >= target) return;
         if (!SetThreadPriority(GetCurrentThread(), target))
             throw std::runtime_error("cannot set thread priority");

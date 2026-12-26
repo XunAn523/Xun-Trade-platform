@@ -86,7 +86,7 @@ void micro(unsigned warm, unsigned count, ScanPolicy policy) {
 void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false, ScanPolicy policy = ScanPolicy::single,
              bool above_normal = false, bool driver_priority = false, bool highest = false,
              bool performance_pool = false, bool lock_pages = false, bool driver_pool = false,
-             bool driver_highest = false, bool efficiency_pools = false) {
+             bool driver_highest = false, bool efficiency_pools = false, bool priority_15 = false) {
     Settings cfg;
     // Keep every fact, including warm-up, without simulating any durability progress.
     cfg.capacity = count < 100 ? 512 : 32768;
@@ -104,7 +104,7 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
         std::span<PublishSample> probes;
         if (diagnose) probes = std::span(published).subspan(offset, n);
         auto r = benchmark(m, 2, n, hz, offset + 1, offset, producers, 1000000000, 3000000000ULL,
-                           BenchDrain::hot_only, probes, driver_priority, driver_pool, driver_highest, efficiency_pools);
+                           BenchDrain::hot_only, probes, driver_priority, driver_pool, driver_highest, efficiency_pools, priority_15);
         require(!r.errors && r.callback_sequence == offset + n, "driver error or rejected command");
         for (const auto& s : r.samples)
             require(s.pushed && s.reply_kind == static_cast<unsigned>(Kind::sdk_accepted) &&
@@ -119,7 +119,7 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
             try {
                 ScopedOwnerPool placement(performance_pool || efficiency_pools,
                                           efficiency_pools ? Placement::efficient_owner : Placement::owner);
-                OwnerPriority priority(above_normal, highest);
+                OwnerPriority priority(above_normal, highest, priority_15);
                 ready.set_value();
                 if (diagnose) owner.run_observed(heads, policy);
                 else owner.run(policy);
@@ -223,15 +223,16 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
 
 int main(int argc, char** argv) try {
     bool diagnose = false, above_normal = false, driver_priority = false, highest = false, pool = false, lock_pages = false;
-    bool driver_pool = false, driver_highest = false, efficiency = false;
+    bool driver_pool = false, driver_highest = false, efficiency = false, priority_15 = false;
     auto policy = ScanPolicy::single;
-    require(argc >= 2 && argc <= 9, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] [--above-normal | --highest] [--driver-above-normal | --driver-highest] [--performance-pool] [--lock-pages] [--driver-pool] [--efficiency-pools] RATE");
+    require(argc >= 2 && argc <= 9, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] [--above-normal | --highest] [--driver-above-normal | --driver-highest] [--performance-pool] [--lock-pages] [--driver-pool] [--efficiency-pools [--priority-15]] RATE");
     for (int i = 1; i < argc - 1; ++i) {
         std::string_view flag(argv[i]);
         if (flag == "--driver-above-normal" && !driver_priority && !driver_highest) driver_priority = true;
         else if (flag == "--driver-highest" && !driver_priority && !driver_highest) driver_highest = true;
         else if (flag == "--above-normal" && !above_normal && !highest) above_normal = true;
         else if (flag == "--highest" && !highest && !above_normal) highest = true;
+        else if (flag == "--priority-15" && !priority_15) priority_15 = true;
         else if (flag == "--efficiency-pools" && !efficiency) efficiency = true;
         else if (flag == "--driver-pool" && !driver_pool) driver_pool = true;
         else if (flag == "--lock-pages" && !lock_pages) lock_pages = true;
@@ -240,6 +241,8 @@ int main(int argc, char** argv) try {
         else if (flag == "--catch-up" && policy == ScanPolicy::single) policy = ScanPolicy::catch_up;
         else throw std::invalid_argument("invalid or duplicate flag");
     }
+    require(!priority_15 || (efficiency && !highest && !driver_highest && !above_normal && !driver_priority),
+            "priority 15 requires separate efficiency pools and no other priority flags");
     require(!(efficiency && (pool || driver_pool)), "conflicting CPU pools");
     std::string_view arg(argv[argc - 1]);
     if (argc == 2 && arg == "--smoke") {
@@ -254,7 +257,9 @@ int main(int argc, char** argv) try {
         unsigned rate{};
         auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
         require(ec == std::errc{} && end == arg.data() + arg.size() && rate >= 1000 && rate <= 1000000, "rate");
-        traffic(rate, 256, 10000, diagnose, policy, above_normal, driver_priority, highest, pool, lock_pages, driver_pool, driver_highest, efficiency);
+        require(!priority_15 || rate == 500000, "priority 15 is limited to the short 500k/s offline probe");
+        traffic(rate, 256, 10000, diagnose, policy, above_normal, driver_priority, highest, pool, lock_pages, driver_pool,
+                driver_highest, efficiency, priority_15);
     }
     return 0;
 } catch (const std::exception& e) {

@@ -323,6 +323,14 @@ int main() {
     require(GetProcessWorkingSetSize(GetCurrentProcess(), &low_after, &high_after) &&
             low_after == low && high_after == high, "restore working set");
     auto before = GetThreadPriority(GetCurrentThread());
+    if (GetPriorityClass(GetCurrentProcess()) == NORMAL_PRIORITY_CLASS) {
+        {
+            ScopedThreadPriority hot(false, false, true);
+            require(GetThreadPriority(GetCurrentThread()) == THREAD_PRIORITY_TIME_CRITICAL, "hot priority");
+        }
+        require(GetThreadPriority(GetCurrentThread()) == before &&
+                GetPriorityClass(GetCurrentProcess()) == NORMAL_PRIORITY_CLASS, "restore non-realtime priority");
+    }
     GROUP_AFFINITY original{};
     require(GetThreadGroupAffinity(GetCurrentThread(), &original) != 0, "original placement");
     const auto mask = owner_pool_mask();

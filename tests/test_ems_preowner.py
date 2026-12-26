@@ -5,6 +5,21 @@ import pytest
 from tools.benchmarks import ems_preowner as pre
 
 
+@pytest.mark.parametrize("flags", [
+    ["--efficiency-pools"],
+    ["--fast-only"],
+    ["--fast-only", "--efficiency-pools", "--driver-highest"],
+    ["--fast-only", "--efficiency-pools", "--above-normal"],
+])
+def test_priority_15_only_for_short_isolated_probes(monkeypatch, tmp_path, flags, capsys):
+    monkeypatch.setattr("sys.argv", ["ems_preowner", "before", "after", str(tmp_path / "out"),
+                                    "--priority-15", *flags])
+    with pytest.raises(SystemExit) as error:
+        pre.main()
+    assert error.value.code == 2 and "priority 15" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
+
+
 def test_counterbalanced_rate_and_build_order():
     runs = list(pre.schedule(4))
     assert len(runs) == len(set(runs)) == 48

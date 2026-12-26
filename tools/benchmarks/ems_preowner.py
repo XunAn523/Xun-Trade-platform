@@ -71,6 +71,8 @@ def collect(args):
             flags.append("--highest")
         if build == "before" and args.baseline_performance_pool:
             flags.append("--performance-pool")
+        if build == "after" and args.priority_15:
+            flags.append("--priority-15")
         if build == "after" and args.efficiency_pools:
             flags.append("--efficiency-pools")
         if build == "after" and args.performance_pool:
@@ -98,6 +100,7 @@ def collect(args):
         "highest": args.highest,
         "performance_pool": args.performance_pool,
         "efficiency_pools": args.efficiency_pools,
+        "priority_15": args.priority_15,
         "lock_pages": args.lock_pages,
         "baseline_highest": args.baseline_highest,
         "baseline_performance_pool": args.baseline_performance_pool,
@@ -408,6 +411,7 @@ def main():
     policy = parser.add_mutually_exclusive_group()
     policy.add_argument("--above-normal", action="store_true")
     policy.add_argument("--highest", action="store_true", help="Windows owner only, non-realtime")
+    parser.add_argument("--priority-15", action="store_true", help="Both hot threads, normal process only")
     parser.add_argument("--efficiency-pools", action="store_true")
     parser.add_argument("--performance-pool", action="store_true")
     baseline = parser.add_mutually_exclusive_group()
@@ -426,6 +430,11 @@ def main():
     parser.add_argument("--require-sub-ms", action="store_true",
                         help="Fail after saving the report if any candidate span reaches 1 ms")
     args = parser.parse_args()
+    if args.priority_15 and not args.fast_only:
+        parser.error("priority 15 requires --fast-only for short 500k/s runs")
+    if args.priority_15 and (not args.efficiency_pools or args.above_normal or args.highest
+                             or args.driver_highest or args.driver_above_normal):
+        parser.error("priority 15 needs efficiency pools and no other candidate priority flags")
     if args.efficiency_pools and (args.performance_pool or args.driver_pool):
         parser.error("conflicting CPU pools")
     if args.blocks < 1:
