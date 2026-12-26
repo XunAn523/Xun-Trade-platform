@@ -98,6 +98,12 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
     authorize(m, owner);
     auto& h = m.header();
     // Single-writer buffers on different threads. Read only after the worker joins.
+#ifdef _WIN32
+    DWORD owner_tid{};
+    const DWORD driver_tid = diagnose ? GetCurrentThreadId() : 0;
+    LARGE_INTEGER qpc{}, frequency{};
+    Ns anchor{}, uncertainty{};
+#endif
     std::vector<PublishSample> published(diagnose ? warm + count : 0);
     std::vector<HeadSample> heads(diagnose ? warm + count : 0);
     auto drive = [&](unsigned n, unsigned hz, unsigned offset) {
@@ -120,6 +126,9 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
                 ScopedOwnerPool placement(performance_pool || efficiency_pools,
                                           efficiency_pools ? Placement::efficient_owner : Placement::owner);
                 OwnerPriority priority(above_normal, highest, priority_15);
+#ifdef _WIN32
+                if (diagnose) owner_tid = GetCurrentThreadId();
+#endif
                 ready.set_value();
                 if (diagnose) owner.run_observed(heads, policy);
                 else owner.run(policy);
@@ -133,6 +142,15 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
         } join{h, worker};
         started.get();
         drive(warm, 50000, 0);
+#ifdef _WIN32
+        if (diagnose) {
+            require(QueryPerformanceFrequency(&frequency) != 0, "QPC frequency");
+            const auto first = monotonic_ns();
+            require(QueryPerformanceCounter(&qpc) != 0, "QPC sample");
+            uncertainty = monotonic_ns() - first;
+            anchor = first + uncertainty / 2;
+        }
+#endif
         result = drive(count, rate, warm);
     }
     verify(h, count + warm);
@@ -182,6 +200,10 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
                      "ahead,depth,previous_callback,previous_callback_ns,prepare,release_window,"
                      "handoff_min,observed_to_owner,previous_poll_ns,handlers,previous_cpu,cpu,"
                      "cycle_start_ns,cycle_end_ns,thread_cycles";
+#ifdef _WIN32
+    if (diagnose)
+        std::cout << ",owner_tid,driver_tid,qpc_ticks,qpc_hz,anchor_ns,anchor_width_ns";
+#endif
     std::cout << '\n';
     for (unsigned i = 0; i < count; ++i) {
         auto& s = result.samples[i];
@@ -215,6 +237,10 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
                       << ',' << t.owner_seen - q.observed << ',' << q.previous_poll << ',' << q.handlers
                       << ',' << q.previous_cpu << ',' << q.cpu
                       << ',' << q.cycle_start_ns << ',' << q.cycle_end_ns << ',' << q.thread_cycles;
+#ifdef _WIN32
+            std::cout << ',' << owner_tid << ',' << driver_tid << ',' << qpc.QuadPart << ',' << frequency.QuadPart
+                      << ',' << anchor << ',' << uncertainty;
+#endif
         }
         std::cout << '\n';
     }
