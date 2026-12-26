@@ -229,13 +229,15 @@ def power2(n):
 
 def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
               trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False, runtime_factory=OfflineRuntime,
-              ems_catch_up=False, ems_above_normal=False, driver_above_normal=False):
+              ems_catch_up=False, ems_above_normal=False, driver_above_normal=False,
+              ems_highest=False, ems_performance_pool=False):
     directory.mkdir(parents=True, exist_ok=False)
     total = orders + warmup
     cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=1024,
                  retained_capacity=power2(total * 6 + 64), max_orders=power2(total * 2),
                  emergency_slots=64, lock_pages=lock_pages, ems_catch_up=ems_catch_up,
-                 ems_above_normal=ems_above_normal,
+                 ems_above_normal=ems_above_normal, ems_highest=ems_highest,
+                 ems_performance_pool=ems_performance_pool,
                  wal_max_segments=math.ceil((total * 3 + 1) / 8192),
                  trace_capacity=power2(total * 8 + 64) if trace else 0)
     runtime = runtime_factory(directory / "wal", cfg, native_ingress=True)
@@ -377,7 +379,10 @@ def main():
     parser.add_argument("--rates", type=int, nargs="+", default=[500, 2000])
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--driver-above-normal", action="store_true", help="Windows only, offline traffic interval")
-    parser.add_argument("--ems-above-normal", action="store_true", help="Windows only, EMS thread above normal")
+    priority = parser.add_mutually_exclusive_group()
+    priority.add_argument("--ems-above-normal", action="store_true", help="Windows EMS thread above normal")
+    priority.add_argument("--ems-highest", action="store_true", help="Windows EMS thread highest, non-realtime")
+    parser.add_argument("--ems-performance-pool", action="store_true", help="Windows hybrid CPU, EMS only")
     parser.add_argument("--ems-catch-up", action="store_true", help="allow a second order on backlogged lanes")
     parser.add_argument("--allow-dirty", action="store_true", help="diagnostic only")
     args = parser.parse_args()
@@ -390,7 +395,7 @@ def main():
                        "logical_cpus": psutil.cpu_count(), "physical_cpus": psutil.cpu_count(logical=False),
                        "ram_bytes": psutil.virtual_memory().total},
               "scope": "offline SDK, one native driver across four lanes, unlocked Windows/Linux development profile; not production SLA",
-              "method": "open loop; no admission retry; exact nearest-rank quantiles; trace off/on AB BA AB; no affinity changes",
+              "method": "open loop; no admission retry; exact nearest-rank quantiles; trace off/on AB BA AB",
               "runs": []}
     all_samples = []
     for rate in args.rates:
@@ -400,7 +405,8 @@ def main():
                 print(f"starting {name}", flush=True)
                 trial, samples = run_trial(args.output / name, orders=args.orders, warmup=args.warmup,
                                            rate=rate, trace=enabled, ems_catch_up=args.ems_catch_up,
-                                       ems_above_normal=args.ems_above_normal,
+                                       ems_above_normal=args.ems_above_normal, ems_highest=args.ems_highest,
+                                       ems_performance_pool=args.ems_performance_pool,
                                        driver_above_normal=args.driver_above_normal)
                 trial["name"] = name
                 trial["raw_file"] = f"{name}/raw.json.gz"

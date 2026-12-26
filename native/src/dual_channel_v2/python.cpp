@@ -113,7 +113,7 @@ struct OwnerHandle {
     PyObject* mapping_ref;
     OfflineSdk sdk;
     ScanPolicy policy;
-    bool above_normal{};
+    bool above_normal{}, highest{}, performance_pool{};
     std::unique_ptr<Owner> owner;
     OwnerHandle(PyObject* obj, Mapping& m, std::uint64_t token, Kind kind, ScanPolicy policy_)
         : mapping_ref(obj), sdk(kind), policy(policy_), owner(std::make_unique<Owner>(m, sdk, token)) { Py_INCREF(obj); }
@@ -125,14 +125,23 @@ PyObject* create_owner(PyObject*, PyObject* args) {
     PyObject* obj; unsigned long long token; unsigned outcome;
     PyObject* catch_up = Py_False;
     PyObject* above_normal = Py_False;
-    if (!PyArg_ParseTuple(args, "OKI|O!O!", &obj, &token, &outcome, &PyBool_Type, &catch_up,
-                          &PyBool_Type, &above_normal)) return nullptr;
+    PyObject* highest = Py_False;
+    PyObject* pool = Py_False;
+    if (!PyArg_ParseTuple(args, "OKI|O!O!O!O!", &obj, &token, &outcome, &PyBool_Type, &catch_up,
+                          &PyBool_Type, &above_normal, &PyBool_Type, &highest,
+                          &PyBool_Type, &pool)) return nullptr;
+    if (above_normal == Py_True && highest == Py_True) {
+        PyErr_SetString(PyExc_ValueError, "choose one EMS thread priority");
+        return nullptr;
+    }
     auto* m = mapping(obj); if (!m) return nullptr;
     if (outcome < 11 || outcome > 13) { PyErr_SetString(PyExc_ValueError, "invalid offline SDK outcome"); return nullptr; }
     try {
         auto policy = catch_up == Py_True ? ScanPolicy::catch_up : ScanPolicy::single;
         auto owner = std::make_unique<OwnerHandle>(obj, *m, token, static_cast<Kind>(outcome), policy);
         owner->above_normal = above_normal == Py_True;
+        owner->highest = highest == Py_True;
+        owner->performance_pool = pool == Py_True;
         auto* result = PyCapsule_New(owner.get(), owner_name, destroy_owner);
         if (result) owner.release(); return result;
     } catch (...) { translate(); return nullptr; }
@@ -142,14 +151,22 @@ PyObject* step_owner(PyObject*, PyObject* obj) {
     if (!owner) return nullptr;
     return PyBool_FromLong(owner->owner->step(monotonic_ns(), owner->policy));
 }
+struct AllowThreads {
+    PyThreadState* state = PyEval_SaveThread();
+    ~AllowThreads() { PyEval_RestoreThread(state); }
+};
+PyObject* pool_mask(PyObject*, PyObject*) {
+    try { return PyLong_FromUnsignedLongLong(owner_pool_mask()); }
+    catch (...) { translate(); return nullptr; }
+}
 PyObject* run_owner(PyObject*, PyObject* obj) {
     auto* owner = static_cast<OwnerHandle*>(PyCapsule_GetPointer(obj, owner_name));
     if (!owner) return nullptr;
     try {
-        OwnerPriority priority(owner->above_normal);
-        Py_BEGIN_ALLOW_THREADS
+        AllowThreads unlocked;
+        ScopedOwnerPool placement(owner->performance_pool);
+        OwnerPriority priority(owner->above_normal, owner->highest);
         owner->owner->run(owner->policy);
-        Py_END_ALLOW_THREADS
     } catch (...) { translate(); return nullptr; }
     Py_RETURN_NONE;
 }
@@ -159,10 +176,6 @@ PyObject* stop(PyObject*, PyObject* args) {
     auto* m = mapping(obj); if (!m) return nullptr;
     m->header().stop.value.fetch_or(mask, release); Py_RETURN_NONE;
 }
-struct AllowThreads {
-    PyThreadState* state = PyEval_SaveThread();
-    ~AllowThreads() { PyEval_RestoreThread(state); }
-};
 template<class T> struct WorkerHandle {
     PyObject* mapping_ref;
     std::unique_ptr<T> worker;
@@ -387,6 +400,7 @@ PyMethodDef methods[] = {
     {"push", push, METH_VARARGS, nullptr}, {"take", take, METH_VARARGS, nullptr},
     {"info", info, METH_O, nullptr}, {"claim", claim, METH_VARARGS, nullptr},
     {"unclaim", unclaim, METH_VARARGS, nullptr},
+    {"owner_pool_mask", pool_mask, METH_NOARGS, nullptr},
     {"offline_owner", create_owner, METH_VARARGS, nullptr}, {"owner_step", step_owner, METH_O, nullptr},
     {"owner_run", run_owner, METH_O, nullptr}, {"stop", stop, METH_VARARGS, nullptr},
     {"capture", create_capture, METH_VARARGS, nullptr}, {"capture_step", step_capture, METH_VARARGS, nullptr},

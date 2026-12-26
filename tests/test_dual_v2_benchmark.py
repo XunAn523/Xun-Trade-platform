@@ -7,6 +7,7 @@ from tools.benchmarks.dual_channel_outliers import inspect
 from tools.benchmarks.dual_channel_tail_probe import ProbeRuntime, Recorder, summarize
 from tools.benchmarks.dual_channel_v2 import METRICS, analyze, quantiles, run_trial
 from xuanling_tradecore.dual_channel_v2.config import Config
+from xuntrade_omsems import _dual_v2
 
 
 def test_nearest_rank_quantiles_and_empty():
@@ -68,7 +69,11 @@ def test_batch_ack_expansion_and_invalid_measurements():
 def test_native_driver_actual_five_process_chain(tmp_path, trace, deadline):
     report, samples = run_trial(tmp_path / "run", orders=32, warmup=8, rate=500, trace=trace,
                                 deadline_ms=deadline, lanes=4 if trace else 1,
-                                driver_above_normal=sys.platform == "win32" and not trace)
+                                driver_above_normal=sys.platform == "win32" and not trace,
+                                ems_highest=sys.platform == "win32" and trace,
+                                ems_performance_pool=bool(_dual_v2.owner_pool_mask()) and trace)
+    assert report["config"]["ems_highest"] == (sys.platform == "win32" and trace)
+    assert report["config"]["ems_performance_pool"] == (bool(_dual_v2.owner_pool_mask()) and trace)
     assert report["driver_above_normal"] == (sys.platform == "win32" and not trace)
     assert report["measurement_valid"], report["errors"]
     assert report["counts"]["offered"] == 32

@@ -37,18 +37,26 @@ class Config:
     trace_capacity: int = 0
     ems_catch_up: bool = False  # One more order per already backlogged lane, after a full pass.
 
-    ems_above_normal: bool = False  # Scope is the Windows Owner.run thread only.
+    # Scoped to Owner.run on Windows. The default keeps the caller's scheduling policy.
+    ems_above_normal: bool = False
+    ems_highest: bool = False
+    ems_performance_pool: bool = False
 
     def __post_init__(self):
         for field in fields(self):
-            if field.name not in ("enabled", "lock_pages", "durability", "trace_capacity", "ems_catch_up", "ems_above_normal"):
+            if field.name not in ("enabled", "lock_pages", "durability", "trace_capacity", "ems_catch_up",
+                                  "ems_above_normal", "ems_highest", "ems_performance_pool"):
                 value = getattr(self, field.name)
                 if type(value) is not int or not 0 < value < 2**63:
                     raise ValueError(f"invalid integer budget: {field.name}")
         if type(self.enabled) is not bool or type(self.lock_pages) is not bool:
             raise ValueError("enable/lock_pages must be bool")
-        if type(self.ems_above_normal) is not bool or (self.ems_above_normal and sys.platform != "win32"):
-            raise ValueError("ems_above_normal requires bool and can only be enabled on Windows")
+        for name in ("ems_above_normal", "ems_highest", "ems_performance_pool"):
+            value = getattr(self, name)
+            if type(value) is not bool or (value and sys.platform != "win32"):
+                raise ValueError(f"{name} requires bool and can only be enabled on Windows")
+        if self.ems_above_normal and self.ems_highest:
+            raise ValueError("choose one EMS thread priority")
         if type(self.ems_catch_up) is not bool:
             raise ValueError("ems_catch_up must be bool")
         if self.enabled and self.durability != "async_ram_v2":

@@ -23,7 +23,8 @@ def _worker(role: str, name: str, config: Config, root: str):
     token = os.getpid()
     if role == "owner":
         handle = _dual_v2.offline_owner(
-            transport.handle, token, int(Kind.SDK_ACCEPTED), config.ems_catch_up, config.ems_above_normal
+            transport.handle, token, int(Kind.SDK_ACCEPTED), config.ems_catch_up, config.ems_above_normal,
+            config.ems_highest, config.ems_performance_pool,
         )
         _dual_v2.owner_run(handle)
     elif role == "capture":

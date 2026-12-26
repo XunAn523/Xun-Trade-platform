@@ -9,21 +9,28 @@ def main() -> int:
     # -I loads the installed package. Only the benchmark harness comes from the checkout.
     sys.path.append(str(Path(__file__).resolve().parents[2]))
     from tools.benchmarks.dual_channel_v2 import run_trial
+    from xuntrade_omsems import _dual_v2
+
+    mask = _dual_v2.owner_pool_mask()
 
     with TemporaryDirectory(prefix="XunTrade-demo-") as folder:
         result, samples = run_trial(
             Path(folder) / "offline", orders=128, warmup=16, rate=2000, ems_catch_up=True,
-            ems_above_normal=sys.platform == "win32",
+            ems_above_normal=sys.platform == "win32" and not mask,
+            ems_highest=bool(mask), ems_performance_pool=bool(mask),
         )
         if not result["config"]["ems_catch_up"]:
             raise RuntimeError("EMS catch-up configuration missing")
-        if sys.platform == "win32" and not result["config"]["ems_above_normal"]:
+        if (result["config"]["ems_highest"] != bool(mask)
+                or result["config"]["ems_performance_pool"] != bool(mask)
+                or result["config"]["ems_above_normal"] != (sys.platform == "win32" and not mask)):
             raise RuntimeError("Windows EMS thread policy missing")
         stages = ("scheduling_lateness", "scheduled_to_strategy", "callback_to_fact", "fact_to_strategy")
         if any(len(samples[k]) != 128 for k in stages):
             raise RuntimeError("Incomplete offline driver or callback timeline")
         counts = result["counts"]
-        print("EMS above normal", result["config"]["ems_above_normal"])
+        print("EMS highest", result["config"]["ems_highest"], "| performance pool", hex(mask),
+              "| max scheduled-to-strategy (us)", max(samples["scheduled_to_strategy"]) / 1000)
         print("OFFLINE SDK | EMS catch-up enabled | accepted", counts.get("sdk_accepted"),
               "| callbacks", counts.get("callback_visible"),
               "| verified WAL records incl. warmup and grant", result.get("wal_verified_frames"))
