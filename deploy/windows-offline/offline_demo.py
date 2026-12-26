@@ -11,7 +11,7 @@ def main() -> int:
     from tools.benchmarks.dual_channel_v2 import run_trial
 
     with TemporaryDirectory(prefix="XunTrade-demo-") as folder:
-        result, _ = run_trial(
+        result, samples = run_trial(
             Path(folder) / "offline", orders=128, warmup=16, rate=2000, ems_catch_up=True,
             ems_above_normal=sys.platform == "win32",
         )
@@ -19,6 +19,9 @@ def main() -> int:
             raise RuntimeError("EMS catch-up configuration missing")
         if sys.platform == "win32" and not result["config"]["ems_above_normal"]:
             raise RuntimeError("Windows EMS thread policy missing")
+        stages = ("scheduling_lateness", "scheduled_to_strategy", "callback_to_fact", "fact_to_strategy")
+        if any(len(samples[k]) != 128 for k in stages):
+            raise RuntimeError("Incomplete offline driver or callback timeline")
         counts = result["counts"]
         print("EMS above normal", result["config"]["ems_above_normal"])
         print("OFFLINE SDK | EMS catch-up enabled | accepted", counts.get("sdk_accepted"),

@@ -1,4 +1,5 @@
 import copy
+import sys
 
 import pytest
 from tools.benchmarks.dual_channel_ems_tails import observations, tail_summary
@@ -40,6 +41,14 @@ def test_batch_ack_expansion_and_invalid_measurements():
     assert not report["errors"]
     assert samples["fact_to_durable"] == [45, 38, 25]
     assert samples["command_to_sdk"] == [9]
+    assert samples["sdk_to_reply"] == [9]
+    assert samples["reply_to_callback"] == [1]
+    assert samples["callback_to_fact"] == [4]
+    assert samples["fact_to_strategy"] == [5]
+    assert samples["scheduled_to_strategy"] == [30]
+    broken = copy.deepcopy(lanes)
+    broken[0]["rows"][-1][2] = 10
+    assert analyze(driver, broken, True)[0]["errors"]
     for mutation in ("overflow", "duplicate", "missing", "causality", "overlap"):
         broken = copy.deepcopy(lanes)
         if mutation == "overflow":
@@ -58,7 +67,9 @@ def test_batch_ack_expansion_and_invalid_measurements():
 @pytest.mark.parametrize("trace,deadline", [(True, 5000), (False, 5000), (True, 0)])
 def test_native_driver_actual_five_process_chain(tmp_path, trace, deadline):
     report, samples = run_trial(tmp_path / "run", orders=32, warmup=8, rate=500, trace=trace,
-                                deadline_ms=deadline)
+                                deadline_ms=deadline, lanes=4 if trace else 1,
+                                driver_above_normal=sys.platform == "win32" and not trace)
+    assert report["driver_above_normal"] == (sys.platform == "win32" and not trace)
     assert report["measurement_valid"], report["errors"]
     assert report["counts"]["offered"] == 32
     assert len({v["pid"] for v in report["final"]["workers"].values()}) == 5
@@ -66,6 +77,13 @@ def test_native_driver_actual_five_process_chain(tmp_path, trace, deadline):
     if deadline:
         assert report["counts"]["sdk_accepted"] == 32
         assert len(samples["callback_to_strategy"]) == 32
+        assert len(samples["scheduled_to_strategy"]) == len(samples["reply_to_callback"]) == 32
+        if trace:
+            for i in range(32):
+                assert sum(samples[k][i] for k in (
+                    "scheduling_lateness", "command_to_sdk", "sdk_call", "sdk_to_reply",
+                    "reply_to_callback", "callback_to_fact", "fact_to_strategy",
+                )) == samples["scheduled_to_strategy"][i]
         for name in METRICS:
             if trace:
                 assert len(samples[name]) == (96 if name.startswith("fact_") else 32)

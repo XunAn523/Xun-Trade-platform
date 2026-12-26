@@ -49,7 +49,9 @@ def analyze(driver, traces, enabled):
     counts = Counter(offered=len(rows))
     reasons = Counter()
     samples = {name: [] for name in (*METRICS, "command_to_reply", "scheduled_to_reply",
-                                    "scheduling_lateness", "fact_to_capture")}
+                                    "scheduling_lateness", "fact_to_capture", "sdk_to_reply",
+                                    "reply_to_callback", "scheduled_to_strategy", "callback_to_fact",
+                                    "fact_to_strategy")}
     stages = {n: {} for n in range(1, 17)}
     for lane in traces:
         if lane["dropped"]:
@@ -71,6 +73,13 @@ def analyze(driver, traces, enabled):
             if seq in durable:
                 errors.append("overlapping durable batch")
             durable[seq] = stamp
+    callback_facts = {}
+    if enabled:
+        for stamp, kind, seq, producer in stages[3].values():
+            if kind == 14:  # Exactly one synthetic fill per accepted offline command.
+                if (producer, seq) in callback_facts:
+                    errors.append("duplicate callback fact")
+                callback_facts[producer, seq] = stamp
     identities = set()
 
     def latency(name, start, end):
@@ -117,12 +126,19 @@ def analyze(driver, traces, enabled):
             exit_ns = stages[2].get(key, (0,))[0]
             latency("command_to_sdk", attempt, enter)
             latency("sdk_call", enter, exit_ns)
+            latency("sdk_to_reply", exit_ns, reply)
         if kind == 11:
             counts["callback_published"] += cb_pushed
             counts["callback_visible"] += bool(cb_seen)
             if not cb_pushed:
                 errors.append("callback ingress failure")
             latency("callback_to_strategy", cb_enter, cb_seen)
+            latency("reply_to_callback", reply, cb_enter)
+            latency("scheduled_to_strategy", scheduled, cb_seen)
+            if enabled:
+                published = callback_facts.get(key, 0)
+                latency("callback_to_fact", cb_enter, published)
+                latency("fact_to_strategy", published, cb_seen)
     selected_facts = []
     if enabled:
         all_facts = set(stages[3])
@@ -213,7 +229,7 @@ def power2(n):
 
 def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
               trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False, runtime_factory=OfflineRuntime,
-              ems_catch_up=False, ems_above_normal=False):
+              ems_catch_up=False, ems_above_normal=False, driver_above_normal=False):
     directory.mkdir(parents=True, exist_ok=False)
     total = orders + warmup
     cfg = Config(enabled=True, durability="async_ram_v2", ring_capacity=1024,
@@ -224,6 +240,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
                  trace_capacity=power2(total * 8 + 64) if trace else 0)
     runtime = runtime_factory(directory / "wal", cfg, native_ingress=True)
     raw = {"config": asdict(cfg), "rate": rate, "lanes": lanes,
+           "driver_above_normal": driver_above_normal,
            "driver_columns": DRIVER_COLUMNS, "trace_columns": TRACE_COLUMNS,
            "deadline_ms": deadline_ms, "resource_samples": []}
     stop_monitor = threading.Event()
@@ -238,7 +255,8 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         cbseq = 0
         if warmup:
             raw["warmup"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), warmup, rate, 1, 0,
-                                              lanes, 5_000_000_000, int(drain_seconds * 1e9))
+                                              lanes, 5_000_000_000, int(drain_seconds * 1e9),
+                                              driver_above_normal)
             if not raw["warmup"]["settled"]:
                 raise RuntimeError("warmup did not drain")
             cbseq = raw["warmup"]["callback_sequence"]
@@ -259,7 +277,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
         monitor.start()
         raw["driver"] = _dual_v2.benchmark(runtime.transport.handle, os.getpid(), orders, rate,
                                           warmup + 1, cbseq, lanes, int(deadline_ms * 1e6),
-                                          int(drain_seconds * 1e9))
+                                          int(drain_seconds * 1e9), driver_above_normal)
         stop_monitor.set()
         monitor.join(5)
         raw["resource_samples"].append(resource_snapshot(processes))
@@ -280,6 +298,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     report, samples = analyze(raw["driver"], raw["traces"], trace)
     report["rate_offered_per_second"] = rate
     report["trace_enabled"] = trace
+    report["driver_above_normal"] = driver_above_normal
     report["config"] = asdict(cfg)
     report["resources"] = resource_summary(raw["resource_samples"])
     watermarks = [s["watermarks"] for s in raw["resource_samples"] if "watermarks" in s]
@@ -357,6 +376,7 @@ def main():
     parser.add_argument("--warmup", type=int, default=256)
     parser.add_argument("--rates", type=int, nargs="+", default=[500, 2000])
     parser.add_argument("--rounds", type=int, default=3)
+    parser.add_argument("--driver-above-normal", action="store_true", help="Windows only, offline traffic interval")
     parser.add_argument("--ems-above-normal", action="store_true", help="Windows only, EMS thread above normal")
     parser.add_argument("--ems-catch-up", action="store_true", help="allow a second order on backlogged lanes")
     parser.add_argument("--allow-dirty", action="store_true", help="diagnostic only")
@@ -380,7 +400,8 @@ def main():
                 print(f"starting {name}", flush=True)
                 trial, samples = run_trial(args.output / name, orders=args.orders, warmup=args.warmup,
                                            rate=rate, trace=enabled, ems_catch_up=args.ems_catch_up,
-                                       ems_above_normal=args.ems_above_normal)
+                                       ems_above_normal=args.ems_above_normal,
+                                       driver_above_normal=args.driver_above_normal)
                 trial["name"] = name
                 trial["raw_file"] = f"{name}/raw.json.gz"
                 report["runs"].append(trial)
