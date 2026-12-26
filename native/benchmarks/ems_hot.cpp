@@ -84,7 +84,8 @@ void micro(unsigned warm, unsigned count, ScanPolicy policy) {
 }
 
 void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false, ScanPolicy policy = ScanPolicy::single,
-             bool above_normal = false, bool driver_priority = false) {
+             bool above_normal = false, bool driver_priority = false, bool highest = false,
+             bool performance_pool = false) {
     Settings cfg;
     // Keep every fact, including warm-up, without simulating any durability progress.
     cfg.capacity = count < 100 ? 512 : 32768;
@@ -115,7 +116,8 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
         auto started = ready.get_future();
         std::thread worker([&] {
             try {
-                OwnerPriority priority(above_normal);
+                ScopedOwnerPool placement(performance_pool);
+                OwnerPriority priority(above_normal, highest);
                 ready.set_value();
                 if (diagnose) owner.run_observed(heads, policy);
                 else owner.run(policy);
@@ -172,7 +174,8 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
     if (diagnose)
         std::cout << ",sequence,producer,attempt_ns,pre_release_ns,post_release_ns,observed_ns,"
                      "ahead,depth,previous_callback,previous_callback_ns,prepare,release_window,"
-                     "handoff_min,observed_to_owner,previous_poll_ns,handlers,previous_cpu,cpu";
+                     "handoff_min,observed_to_owner,previous_poll_ns,handlers,previous_cpu,cpu,"
+                     "cycle_start_ns,cycle_end_ns,thread_cycles";
     std::cout << '\n';
     for (unsigned i = 0; i < count; ++i) {
         auto& s = result.samples[i];
@@ -203,7 +206,8 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
                       << ',' << prev.sequence << ',' << prev.timestamp << ',' << p.before_release - s.attempt
                       << ',' << bound - p.before_release << ',' << q.observed - bound
                       << ',' << t.owner_seen - q.observed << ',' << q.previous_poll << ',' << q.handlers
-                      << ',' << q.previous_cpu << ',' << q.cpu;
+                      << ',' << q.previous_cpu << ',' << q.cpu
+                      << ',' << q.cycle_start_ns << ',' << q.cycle_end_ns << ',' << q.thread_cycles;
         }
         std::cout << '\n';
     }
@@ -211,13 +215,15 @@ void traffic(unsigned rate, unsigned warm, unsigned count, bool diagnose = false
 }
 
 int main(int argc, char** argv) try {
-    bool diagnose = false, above_normal = false, driver_priority = false;
+    bool diagnose = false, above_normal = false, driver_priority = false, highest = false, pool = false;
     auto policy = ScanPolicy::single;
-    require(argc >= 2 && argc <= 6, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] [--above-normal] [--driver-above-normal] RATE");
+    require(argc >= 2 && argc <= 7, "usage: xuntrade_ems_hot_bench --smoke | [--catch-up] --micro | [--catch-up] [--diagnose] [--above-normal | --highest] [--driver-above-normal] [--performance-pool] RATE");
     for (int i = 1; i < argc - 1; ++i) {
         std::string_view flag(argv[i]);
         if (flag == "--driver-above-normal" && !driver_priority) driver_priority = true;
-        else if (flag == "--above-normal" && !above_normal) above_normal = true;
+        else if (flag == "--above-normal" && !above_normal && !highest) above_normal = true;
+        else if (flag == "--highest" && !highest && !above_normal) highest = true;
+        else if (flag == "--performance-pool" && !pool) pool = true;
         else if (flag == "--diagnose" && !diagnose) diagnose = true;
         else if (flag == "--catch-up" && policy == ScanPolicy::single) policy = ScanPolicy::catch_up;
         else throw std::invalid_argument("invalid or duplicate flag");
@@ -230,12 +236,12 @@ int main(int argc, char** argv) try {
         traffic(2000, 8, 32, true);
         traffic(2000, 8, 32, true, ScanPolicy::catch_up);
     }
-    else if (!diagnose && !above_normal && !driver_priority && arg == "--micro") micro(256, 10000, policy);
+    else if (!diagnose && !pool && !above_normal && !highest && !driver_priority && arg == "--micro") micro(256, 10000, policy);
     else {
         unsigned rate{};
         auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
         require(ec == std::errc{} && end == arg.data() + arg.size() && rate >= 1000 && rate <= 1000000, "rate");
-        traffic(rate, 256, 10000, diagnose, policy, above_normal, driver_priority);
+        traffic(rate, 256, 10000, diagnose, policy, above_normal, driver_priority, highest, pool);
     }
     return 0;
 } catch (const std::exception& e) {

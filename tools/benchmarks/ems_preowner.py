@@ -15,9 +15,12 @@ from tools.benchmarks.ems_hot_ab import summarize
 
 SLOW, FAST = 100_000, 500_000
 COUNT = 10_000
+ONE_MS = 1_000_000
 FIELDS = (
     "to_owner",
     "owner_to_sdk",
+    "to_intent",
+    "intent_to_sdk",
     "command",
     "callback",
     "driver_late",
@@ -55,6 +58,10 @@ def collect(args):
             build == "before" and args.baseline_above_normal
         ):
             flags.append("--above-normal")
+        if build == "after" and args.performance_pool:
+            flags.append("--performance-pool")
+        if build == "after" and args.highest:
+            flags.append("--highest")
         if build == "after" and args.driver_above_normal:
             flags.append("--driver-above-normal")
         with (args.out / filename(block, rate, repeat, build)).open("wb") as stream:
@@ -66,6 +73,8 @@ def collect(args):
         "before": args.before.name,
         "after": args.after.name,
         "above_normal": args.above_normal,
+        "highest": args.highest,
+        "performance_pool": args.performance_pool,
         "baseline_above_normal": args.baseline_above_normal,
         "driver_above_normal": args.driver_above_normal,
         "catch_up": True,
@@ -169,6 +178,33 @@ def owner_gap(rows):
     }
 
 
+def latency_gate(values, paths):
+    """All stages are required. The planned-to-visible span includes every wait."""
+    if "scheduled_to_strategy" not in values:
+        return {"status": "unavailable", "reason": "missing planned-to-visible timeline"}
+    counts = {k: sum(t >= ONE_MS for t in v) for k, v in values.items()}
+    span = values["scheduled_to_strategy"]
+    worst = span.index(max(span))
+    return {
+        "status": "failed" if any(counts.values()) else "passed",
+        "exclusive_limit_ns": ONE_MS,
+        "at_or_above_limit": counts,
+        "orders_at_or_above_limit": counts["scheduled_to_strategy"],
+        "slowest": {
+            "file": paths[worst // COUNT].name,
+            "sequence": 257 + worst % COUNT,
+            **{name: v[worst] for name, v in values.items()},
+        },
+    }
+
+
+def require_sub_ms(result):
+    for cohort, group in result["cohorts"].items():
+        gate = group["after"]["latency_gate"]
+        if gate["status"] != "passed":
+            raise SystemExit(f"{cohort}: candidate must stay below 1 ms, see summary.json ({gate['status']})")
+
+
 def analyze(paths, rate):
     values = {k: [] for k in (*FIELDS, "callback_to_fact", "fact_to_strategy")}
     extra = ("sdk_to_reply", "reply_to_callback", "scheduled_to_strategy")
@@ -203,6 +239,7 @@ def analyze(paths, rate):
         "samples": len(values["command"]),
         "command_tail_by_run": tail_by_run,
         "driver_streaks": late_streaks(values["driver_late"], rate),
+        "latency_gate": latency_gate(values, paths),
         "command_p999_per_run_median": statistics.median(
             summarize(values["command"][i : i + COUNT])["p999"]
             for i in range(0, len(values["command"]), COUNT)
@@ -318,14 +355,21 @@ def main():
     parser.add_argument("after", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--blocks", type=int, default=12)
-    parser.add_argument("--above-normal", action="store_true")
+    policy = parser.add_mutually_exclusive_group()
+    policy.add_argument("--above-normal", action="store_true")
+    policy.add_argument("--highest", action="store_true", help="Windows owner only, non-realtime")
+    parser.add_argument("--performance-pool", action="store_true")
     parser.add_argument("--baseline-above-normal", action="store_true")
     parser.add_argument("--driver-above-normal", action="store_true")
+    parser.add_argument("--require-sub-ms", action="store_true",
+                        help="Fail after saving the report if any candidate span reaches 1 ms")
     args = parser.parse_args()
     if args.blocks < 1:
         parser.error("blocks must be positive")
     collect(args)
-    compare(args.out, args.blocks)
+    result = compare(args.out, args.blocks)
+    if args.require_sub_ms:
+        require_sub_ms(result)
 
 
 if __name__ == "__main__":

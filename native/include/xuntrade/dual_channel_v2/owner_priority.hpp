@@ -1,5 +1,8 @@
 #pragma once
 #include <stdexcept>
+#include <cstdint>
+#include <algorithm>
+#include <vector>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -14,18 +17,20 @@ class ScopedThreadPriority {
     int saved_{THREAD_PRIORITY_ERROR_RETURN};
 #endif
 public:
-    explicit ScopedThreadPriority(bool enabled) {
-        if (!enabled) return;
+    explicit ScopedThreadPriority(bool enabled, bool highest = false) {
+        if (enabled && highest) throw std::invalid_argument("choose one thread priority");
+        if (!enabled && !highest) return;
 #ifdef _WIN32
         int previous = GetThreadPriority(GetCurrentThread());
         if (previous == THREAD_PRIORITY_ERROR_RETURN)
             throw std::runtime_error("cannot query thread priority");
-        if (previous >= THREAD_PRIORITY_ABOVE_NORMAL) return;
-        if (!SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL))
+        const int target = highest ? THREAD_PRIORITY_HIGHEST : THREAD_PRIORITY_ABOVE_NORMAL;
+        if (previous >= target) return;
+        if (!SetThreadPriority(GetCurrentThread(), target))
             throw std::runtime_error("cannot set thread priority");
         saved_ = previous;
 #else
-        throw std::invalid_argument("above-normal thread priority requires Windows");
+        throw std::invalid_argument("thread priority override requires Windows");
 #endif
     }
     ~ScopedThreadPriority() {
@@ -37,4 +42,70 @@ public:
     ScopedThreadPriority& operator=(const ScopedThreadPriority&) = delete;
 };
 using OwnerPriority = ScopedThreadPriority;
+
+// Keep a choice of physical cores. The lower half of the fast cores remains
+// available to the scheduler without this busy poller. No CPU is reserved.
+inline std::uint64_t owner_pool_mask() {
+#ifdef _WIN32
+    if (GetActiveProcessorGroupCount() != 1) return 0;
+    DWORD bytes{};
+    GetLogicalProcessorInformationEx(RelationProcessorCore, nullptr, &bytes);
+    if (!bytes || GetLastError() != ERROR_INSUFFICIENT_BUFFER) return 0;
+    std::vector<unsigned char> data(bytes);
+    using Info = PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX;
+    if (!GetLogicalProcessorInformationEx(RelationProcessorCore, reinterpret_cast<Info>(data.data()), &bytes))
+        return 0;
+    unsigned fastest = 0, slowest = 255;
+    std::vector<std::uint64_t> cores;
+    for (DWORD offset = 0; offset < bytes;) {
+        const auto* info = reinterpret_cast<Info>(data.data() + offset);
+        if (!info->Size || info->Size > bytes - offset || info->Relationship != RelationProcessorCore)
+            return 0;
+        const auto& cpu = info->Processor;
+        if (cpu.GroupCount != 1 || cpu.GroupMask[0].Group) return 0;
+        const unsigned tier = cpu.EfficiencyClass;
+        slowest = std::min(slowest, tier);
+        if (tier > fastest) { fastest = tier; cores.clear(); }
+        if (tier == fastest) cores.push_back(cpu.GroupMask[0].Mask);
+        offset += info->Size;
+    }
+    if (fastest == slowest || cores.size() < 4) return 0;
+    std::sort(cores.begin(), cores.end());
+    std::uint64_t mask{};
+    for (auto i = (cores.size() + 1) / 2; i < cores.size(); ++i) mask |= cores[i];
+    DWORD_PTR allowed{}, system{};
+    if (!GetProcessAffinityMask(GetCurrentProcess(), &allowed, &system) || (mask & allowed) != mask)
+        return 0;
+    return mask;
+#else
+    return 0;
+#endif
+}
+
+class ScopedOwnerPool {
+#ifdef _WIN32
+    DWORD_PTR saved_{};
+#endif
+public:
+    explicit ScopedOwnerPool(bool enabled) {
+        if (!enabled) return;
+#ifdef _WIN32
+        auto mask = owner_pool_mask();
+        GROUP_AFFINITY prior{};
+        if (!mask || !GetThreadGroupAffinity(GetCurrentThread(), &prior) || (prior.Mask & mask) != mask)
+            throw std::runtime_error("no compatible EMS performance core pool");
+        saved_ = SetThreadAffinityMask(GetCurrentThread(), static_cast<DWORD_PTR>(mask));
+        if (!saved_) throw std::runtime_error("cannot configure EMS thread CPU pool");
+#else
+        throw std::invalid_argument("EMS performance core pool requires Windows");
+#endif
+    }
+    ~ScopedOwnerPool() {
+#ifdef _WIN32
+        if (saved_) SetThreadAffinityMask(GetCurrentThread(), saved_);
+#endif
+    }
+    ScopedOwnerPool(const ScopedOwnerPool&) = delete;
+    ScopedOwnerPool& operator=(const ScopedOwnerPool&) = delete;
+};
 }

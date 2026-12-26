@@ -53,6 +53,25 @@ def test_owner_gap_reconstructs_callback_facts_and_concurrent_offers():
     assert gap["max_attempt_gap_inside_ns"] == 10
 
 
+@pytest.mark.parametrize("duration,expected", [(999999, "passed"), (1000000, "failed"), (15953000, "failed")])
+def test_sub_millisecond_limit_includes_schedule_and_fails_closed(tmp_path, duration, expected):
+    values = {"driver_late": [duration // 2], "command": [duration - duration // 2],
+              "scheduled_to_strategy": [duration]}
+    gate = pre.latency_gate(values, [tmp_path / "case.csv"])
+    assert gate["status"] == expected
+    assert gate["orders_at_or_above_limit"] == int(duration >= 1000000)
+    assert gate["slowest"]["sequence"] == 257
+    result = {"cohorts": {"test": {"after": {"latency_gate": gate}}}}
+    if expected == "passed":
+        pre.require_sub_ms(result)
+    else:
+        with pytest.raises(SystemExit, match="below 1 ms"):
+            pre.require_sub_ms(result)
+    gate["status"] = "unavailable"
+    with pytest.raises(SystemExit, match="unavailable"):
+        pre.require_sub_ms(result)
+
+
 def test_elapsed_time_reconstruction_and_integrity(tmp_path, monkeypatch):
     monkeypatch.setattr(pre, "COUNT", 2)
     path = tmp_path / "sample.csv"
@@ -75,12 +94,14 @@ def test_elapsed_time_reconstruction_and_integrity(tmp_path, monkeypatch):
     assert data["metrics"]["scheduled_to_owner"]["mean"] == 11100
     assert data["max_pickup_window"] == [[258, 12000, 12200], [257, 0, 20000]]
     assert data["pre_dominant"] == 1
+    assert data["latency_gate"]["status"] == "unavailable"
     fields.extend(["sdk_to_reply", "reply_to_callback", "scheduled_to_strategy"])
     rows[0].extend([300, 100, 20700])
     rows[1].extend([0, 0, 2700])
     write()
     trace = pre.analyze([path], pre.SLOW)
     assert trace["metrics"]["scheduled_to_strategy"]["max"] == 20700
+    assert trace["latency_gate"]["status"] == "passed"
     rows[0][-1] += 1
     write()
     with pytest.raises(ValueError, match="inconsistent strategy phases"):

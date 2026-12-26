@@ -255,6 +255,21 @@ void credit() {
 int main() {
 #ifdef _WIN32
     auto before = GetThreadPriority(GetCurrentThread());
+    GROUP_AFFINITY original{};
+    require(GetThreadGroupAffinity(GetCurrentThread(), &original) != 0, "original placement");
+    const auto mask = owner_pool_mask();
+    {
+        ScopedOwnerPool pool(mask != 0);
+        OwnerPriority priority(false, true);
+        GROUP_AFFINITY current{};
+        require(GetThreadPriority(GetCurrentThread()) >= THREAD_PRIORITY_HIGHEST, "highest");
+        require(GetThreadGroupAffinity(GetCurrentThread(), &current) &&
+                current.Mask == (mask ? mask : original.Mask), "pool placement");
+    }
+    GROUP_AFFINITY restored{};
+    require(GetThreadGroupAffinity(GetCurrentThread(), &restored) && restored.Mask == original.Mask &&
+            restored.Group == original.Group, "restore placement");
+    require(GetThreadPriority(GetCurrentThread()) == before, "restore highest");
     {
         OwnerPriority priority(true);
         auto current = GetThreadPriority(GetCurrentThread());
@@ -263,12 +278,21 @@ int main() {
     }
     require(GetThreadPriority(GetCurrentThread()) == before, "restore priority");
 #else
+    require(!owner_pool_mask(), "no Windows pool");
+    bool invalid_pool = false;
+    try { ScopedOwnerPool pool(true); }
+    catch (const std::invalid_argument&) { invalid_pool = true; }
+    require(invalid_pool, "unsupported placement");
     OwnerPriority unchanged(false);
     bool rejected = false;
     try { OwnerPriority unsupported(true); }
     catch (const std::invalid_argument&) { rejected = true; }
     require(rejected, "unsupported platform");
 #endif
+    bool conflict = false;
+    try { OwnerPriority both(true, true); }
+    catch (const std::invalid_argument&) { conflict = true; }
+    require(conflict, "reject ambiguous priority");
     fairness(ScanPolicy::single);
     fairness(ScanPolicy::catch_up);
     for (auto action : {Arrival::report, Arrival::cancel, Arrival::fence, Arrival::stop, Arrival::delay, Arrival::lease})

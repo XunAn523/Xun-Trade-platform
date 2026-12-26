@@ -35,6 +35,8 @@ struct HeadSample {
     std::uint64_t observed{}, depth{}, producer{};
     std::uint64_t previous_poll{}, handlers{};
     unsigned previous_cpu{}, cpu{};
+    // Windows diagnostic interval, shared by successive observations. Not a per-order CPU duration.
+    std::uint64_t cycle_start_ns{}, cycle_end_ns{}, thread_cycles{};
 };
 class Owner {
     Mapping& m_;

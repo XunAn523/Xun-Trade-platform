@@ -97,11 +97,13 @@ void Owner::refuse(Event e, unsigned lane, const char* message) noexcept {
 bool Owner::congested(std::uint64_t now) noexcept {
     const auto pending = h_.published.value.load(relaxed) - h_.durable.value.load(acquire);
     const auto oldest = std::max(h_.first_undurable_ns.value.load(acquire), h_.durable_timestamp_ns.value.load(acquire));
-    bool value = h_.congested.value.load(relaxed) != 0;
+    const bool previous = h_.congested.value.load(relaxed) != 0;
+    bool value = previous;
     if (pending * 100 >= std::uint64_t(h_.settings.retained_capacity) * h_.settings.high ||
         (pending && now > oldest && now - oldest >= h_.settings.max_age_ns)) value = true;
     else if (pending * 100 <= std::uint64_t(h_.settings.retained_capacity) * h_.settings.low) value = false;
-    h_.congested.value.store(value, release); return value;
+    if (value != previous) h_.congested.value.store(value, release);
+    return value;
 }
 bool Owner::control(std::uint64_t now, Ring q, const Event& front) noexcept {
     if (!m_.ring(facts).free()) return false;
@@ -192,7 +194,9 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
         trace.append(sdk_exit, e.command_seq, exit, 0, 0, static_cast<unsigned>(e.producer));
         result = outcome.kind; e.native_id = outcome.native_id; e.vendor_code = outcome.vendor_code; e.reason = outcome.reason;
         if (result != Kind::sdk_accepted && result != Kind::sdk_rejected && result != Kind::unknown) result = Kind::unknown;
-        h_.sdk_calls.value.fetch_add(1, relaxed);
+        // Owner has the exclusive writer claim. Readers only need an atomic snapshot.
+        auto& calls = h_.sdk_calls.value;
+        calls.store(calls.load(relaxed) + 1, relaxed);
     }
     e.timestamp_ns = monotonic_ns();
     if (result != Kind::sdk_accepted && result != Kind::sdk_rejected && result != Kind::refused) result = Kind::unknown;
@@ -287,19 +291,44 @@ struct Owner::PollState {
     std::span<HeadSample> samples;
     std::array<Poll, producers> last{};
     std::uint64_t handlers{};
+#ifdef _WIN32
+    std::uint64_t sampled_at{}, previous_cycles{}, start{}, cycles{};
+    void sample_cycles(std::uint64_t now) noexcept {
+        // Diagnostics only. Never query a kernel counter in the ordinary scan.
+        if (now - sampled_at < 50000) return;
+        ULONG64 value{};
+        if (!QueryThreadCycleTime(GetCurrentThread(), &value)) {
+            sampled_at = start = cycles = 0;
+            return;
+        }
+        start = value >= previous_cycles ? sampled_at : 0;
+        cycles = start ? value - previous_cycles : 0;
+        sampled_at = now;
+        previous_cycles = value;
+    }
+#endif
 
     void record(unsigned lane, const Event* front, std::uint64_t depth) noexcept {
         auto now = monotonic_ns();
 #ifdef _WIN32
         unsigned cpu = GetCurrentProcessorNumber();
+        sample_cycles(now);
 #else
         unsigned cpu = ~0u; // No CPU identifier available.
 #endif
         auto& prior = last[lane];
         if (front && front->command_seq && front->command_seq <= samples.size()) {
             auto& dst = samples[front->command_seq - 1];
-            if (!dst.observed)
+            if (!dst.observed) {
                 dst = {now, depth, front->producer, prior.timestamp, handlers - prior.handlers, prior.cpu, cpu};
+#ifdef _WIN32
+                if (start) {
+                    dst.cycle_start_ns = start;
+                    dst.cycle_end_ns = sampled_at;
+                    dst.thread_cycles = cycles;
+                }
+#endif
+            }
         }
         prior = {now, handlers, cpu};
     }
