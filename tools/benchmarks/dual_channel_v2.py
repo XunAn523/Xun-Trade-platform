@@ -460,6 +460,9 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     report["measurement_valid"] = not report["errors"]
     report["hot_latency_gate"] = hot_latency_gate(samples, orders)
     report["gate_100us"] = hot_latency_gate(samples, orders, limit_ns=100_000)
+    if priority_15 and trace:
+        from tools.benchmarks.ems_attribution import installed
+        report["tail_attribution"], raw["tail_orders"] = installed(raw["driver"]["rows"], samples)
     raw["report"] = report
     payload = gzip.compress(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0)
     (directory / "raw.json.gz").write_bytes(payload)
