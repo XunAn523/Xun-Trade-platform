@@ -5,9 +5,22 @@ import pytest
 from tools.benchmarks.dual_channel_ems_tails import observations, tail_summary
 from tools.benchmarks.dual_channel_outliers import inspect
 from tools.benchmarks.dual_channel_tail_probe import ProbeRuntime, Recorder, summarize
-from tools.benchmarks.dual_channel_v2 import METRICS, analyze, quantiles, run_trial
+from tools.benchmarks.dual_channel_v2 import (
+    METRICS,
+    analyze,
+    hot_latency_gate,
+    quantiles,
+    run_trial,
+)
 from xuanling_tradecore.dual_channel_v2.config import Config
 from xuntrade_omsems import _dual_v2
+
+
+def test_hot_latency_gate_requires_all_planned_orders():
+    assert hot_latency_gate({"scheduled_to_strategy": [999999]}, 1)["passed"]
+    assert not hot_latency_gate({"scheduled_to_strategy": [1000000]}, 1)["passed"]
+    assert not hot_latency_gate({"scheduled_to_strategy": [1000]}, 2)["passed"]
+    assert not hot_latency_gate({"scheduled_to_strategy": []}, 0)["passed"]
 
 
 def test_nearest_rank_quantiles_and_empty():

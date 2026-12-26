@@ -227,6 +227,15 @@ def power2(n):
     return max(8, 1 << (n - 1).bit_length())
 
 
+def hot_latency_gate(samples, offered):
+    """Do not let a missing order or a delayed offer disappear from acceptance."""
+    spans = samples["scheduled_to_strategy"]
+    violations = sum(t >= 1_000_000 for t in spans)
+    complete = offered > 0 and len(spans) == offered
+    return {"passed": complete and not violations, "complete": complete,
+            "orders_at_or_above_1ms": violations, "max_ns": max(spans, default=None)}
+
+
 def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
               trace=True, deadline_ms=5000, drain_seconds=30, lock_pages=False, runtime_factory=OfflineRuntime,
               ems_catch_up=False, ems_above_normal=False, driver_above_normal=False,
@@ -301,6 +310,8 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
     report["rate_offered_per_second"] = rate
     report["trace_enabled"] = trace
     report["driver_above_normal"] = driver_above_normal
+    if raw["final"]["locked"] != lock_pages:
+        report["errors"].append("shared page residency mismatch")
     report["config"] = asdict(cfg)
     report["resources"] = resource_summary(raw["resource_samples"])
     watermarks = [s["watermarks"] for s in raw["resource_samples"] if "watermarks" in s]
@@ -349,6 +360,7 @@ def run_trial(directory: Path, *, orders=10000, warmup=256, rate=500, lanes=4,
                                   for p in (directory / "wal").glob("*.v2*")}
     report["errors"] = sorted(set(report["errors"]))
     report["measurement_valid"] = not report["errors"]
+    report["hot_latency_gate"] = hot_latency_gate(samples, orders)
     raw["report"] = report
     payload = gzip.compress(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0)
     (directory / "raw.json.gz").write_bytes(payload)
@@ -382,6 +394,9 @@ def main():
     priority = parser.add_mutually_exclusive_group()
     priority.add_argument("--ems-above-normal", action="store_true", help="Windows EMS thread above normal")
     priority.add_argument("--ems-highest", action="store_true", help="Windows EMS thread highest, non-realtime")
+    parser.add_argument("--require-sub-ms", action="store_true",
+                        help="Require every scheduled order to reach the strategy in under 1 ms")
+    parser.add_argument("--lock-pages", action="store_true", help="Require pinned shared RAM, order table and samples")
     parser.add_argument("--ems-performance-pool", action="store_true", help="Windows hybrid CPU, EMS only")
     parser.add_argument("--ems-catch-up", action="store_true", help="allow a second order on backlogged lanes")
     parser.add_argument("--allow-dirty", action="store_true", help="diagnostic only")
@@ -394,7 +409,7 @@ def main():
               "host": {"os": platform.platform(), "machine": platform.machine(),
                        "logical_cpus": psutil.cpu_count(), "physical_cpus": psutil.cpu_count(logical=False),
                        "ram_bytes": psutil.virtual_memory().total},
-              "scope": "offline SDK, one native driver across four lanes, unlocked Windows/Linux development profile; not production SLA",
+              "scope": "offline SDK, one native driver across four lanes, Windows/Linux development profile",
               "method": "open loop; no admission retry; exact nearest-rank quantiles; trace off/on AB BA AB",
               "runs": []}
     all_samples = []
@@ -403,11 +418,12 @@ def main():
             for enabled in ((False, True) if repeat % 2 == 0 else (True, False)):
                 name = f"r{rate}-n{repeat + 1}-trace{int(enabled)}"
                 print(f"starting {name}", flush=True)
-                trial, samples = run_trial(args.output / name, orders=args.orders, warmup=args.warmup,
-                                           rate=rate, trace=enabled, ems_catch_up=args.ems_catch_up,
-                                       ems_above_normal=args.ems_above_normal, ems_highest=args.ems_highest,
-                                       ems_performance_pool=args.ems_performance_pool,
-                                       driver_above_normal=args.driver_above_normal)
+                trial, samples = run_trial(
+                    args.output / name, orders=args.orders, warmup=args.warmup, rate=rate, trace=enabled,
+                    ems_catch_up=args.ems_catch_up, lock_pages=args.lock_pages, ems_above_normal=args.ems_above_normal,
+                    ems_highest=args.ems_highest, ems_performance_pool=args.ems_performance_pool,
+                    driver_above_normal=args.driver_above_normal,
+                )
                 trial["name"] = name
                 trial["raw_file"] = f"{name}/raw.json.gz"
                 report["runs"].append(trial)
@@ -416,6 +432,9 @@ def main():
                 (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
                 print(json.dumps({"name": name, "valid": trial["measurement_valid"], "counts": trial["counts"],
                                   "errors": trial["errors"]}), flush=True)
+    if args.require_sub_ms and any(not r["hot_latency_gate"]["passed"] for r in report["runs"]):
+        print("Hot latency check failed. See hot_latency_gate for each run in report.json.")
+        return 1
     return 0 if all(r["measurement_valid"] for r in report["runs"]) else 1
 
 
