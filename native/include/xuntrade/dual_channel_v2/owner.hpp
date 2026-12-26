@@ -28,7 +28,7 @@ struct Record {
     Event command{}, reply{};
     std::int64_t remaining{}, cumulative{}, executed_value{}, fees{};
     std::uint32_t terminal_status{};
-    bool occupied{}, terminal{};
+    bool terminal{};
 };
 enum class ScanPolicy { single, catch_up };
 struct HeadSample {
@@ -42,13 +42,28 @@ class Owner {
     Mapping& m_;
     Header& h_;
     Sdk& sdk_;
+    // Only the Owner writes this directory. Never move or recycle a live record.
+    struct Entry {
+        std::uint32_t id{}, tag{};
+    };
+    struct Lookup {
+        Record* match{};
+        Entry* vacancy{};
+        std::uint32_t tag{};
+    };
+    std::unique_ptr<Entry[]> index_;
     std::unique_ptr<Record[]> table_;
+    std::uint32_t used_{};
+    // A hint for near-term SDK reports. Entries never own or recycle records.
+    static constexpr std::size_t recent_slots = 64;
+    std::array<std::array<Record*, recent_slots>, producers> recent_{};
     std::uint64_t token_, grant_seq_{}, grant_id_{}, lease_{}, quota_{}, held_{}, spent_{};
     std::array<std::uint64_t, producers> high_seq_{};
     std::array<std::uint64_t, 8> callback_seq_{};
     std::array<Event, 8> callback_last_{};
-    bool killed_{}, table_locked_{};
-    Record* find(std::uint64_t producer, std::uint64_t seq, bool empty) noexcept;
+    bool killed_{}, table_locked_{}, index_locked_{};
+    void unlock_tables() noexcept;
+    Lookup find(std::uint64_t producer, std::uint64_t seq) noexcept;
     bool matches(const Event&) const noexcept;
     void publish(Event&) noexcept;
     void refuse(Event, unsigned lane, const char*) noexcept;

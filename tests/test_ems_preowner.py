@@ -72,6 +72,23 @@ def test_sub_millisecond_limit_includes_schedule_and_fails_closed(tmp_path, dura
         pre.require_sub_ms(result)
 
 
+@pytest.mark.parametrize("elapsed,passed", [(99999, True), (100000, False), (100001, False)])
+def test_strict_100us_gate_includes_late_driver(tmp_path, elapsed, passed):
+    values = {"driver_late": [elapsed - 1000], "command": [1000], "scheduled_to_strategy": [elapsed]}
+    gate = pre.latency_gate(values, [tmp_path / "fast.csv"], pre.HUNDRED_US)
+    result = {"cohorts": {"fast": {"after": {"gate_100us": gate}}}}
+    assert gate["at_or_above_limit"]["command"] == 0
+    assert gate["orders_at_or_above_limit"] == int(not passed)
+    if passed:
+        pre.require_under_100us(result)
+    else:
+        with pytest.raises(SystemExit, match="100 us"):
+            pre.require_under_100us(result)
+    gate["status"] = "unavailable"
+    with pytest.raises(SystemExit):
+        pre.require_under_100us(result)
+
+
 def test_elapsed_time_reconstruction_and_integrity(tmp_path, monkeypatch):
     monkeypatch.setattr(pre, "COUNT", 2)
     path = tmp_path / "sample.csv"

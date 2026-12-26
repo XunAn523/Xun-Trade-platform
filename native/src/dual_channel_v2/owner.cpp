@@ -29,38 +29,42 @@ SdkResult OfflineSdk::send(const Event& c) noexcept {
     return result;
 }
 Owner::Owner(Mapping& m, Sdk& sdk, std::uint64_t token)
-    : m_(m), h_(m.header()), sdk_(sdk), table_(std::make_unique<Record[]>(h_.settings.max_orders)), token_(token) {
+    : m_(m), h_(m.header()), sdk_(sdk), index_(std::make_unique<Entry[]>(h_.settings.max_orders)),
+      table_(std::make_unique<Record[]>(h_.settings.max_orders)), token_(token) {
     if (h_.published.value.load(acquire) || h_.sdk_calls.value.load(acquire))
         throw std::runtime_error("owner restart requires reconciled state; no automatic SDK replay");
-    if (m.locked()) {
-        table_locked_ = detail::lock_region(table_.get(), sizeof(Record) * h_.settings.max_orders);
-        if (!table_locked_) throw std::runtime_error("strict EMS table locking failed");
-    }
-    try { m_.claim(0, token_); }
-    catch (...) {
-        if (table_locked_) {
-            detail::unlock_region(table_.get(), sizeof(Record) * h_.settings.max_orders);
+    try {
+        if (m.locked()) {
+            table_locked_ = detail::lock_region(table_.get(), sizeof(Record) * h_.settings.max_orders);
+            if (!table_locked_) throw std::runtime_error("strict EMS table locking failed");
+            index_locked_ = detail::lock_region(index_.get(), sizeof(Entry) * h_.settings.max_orders);
+            if (!index_locked_) throw std::runtime_error("strict EMS index locking failed");
         }
-        throw;
-    }
+        m_.claim(0, token_);
+    } catch (...) { unlock_tables(); throw; }
     h_.ready.value.fetch_or(1, release);
+}
+void Owner::unlock_tables() noexcept {
+    if (index_locked_) detail::unlock_region(index_.get(), sizeof(Entry) * h_.settings.max_orders);
+    if (table_locked_) detail::unlock_region(table_.get(), sizeof(Record) * h_.settings.max_orders);
 }
 Owner::~Owner() {
     h_.ready.value.fetch_and(~1ULL, release); m_.unclaim(0, token_);
-    if (table_locked_) {
-        detail::unlock_region(table_.get(), sizeof(Record) * h_.settings.max_orders);
-    }
+    unlock_tables();
 }
-Record* Owner::find(std::uint64_t producer, std::uint64_t seq, bool empty) noexcept {
+Owner::Lookup Owner::find(std::uint64_t producer, std::uint64_t seq) noexcept {
     const auto mask = h_.settings.max_orders - 1;
     auto hash = (seq ^ (producer * 0x9e3779b97f4a7c15ULL));
     hash ^= hash >> 30; hash *= 0xbf58476d1ce4e5b9ULL; hash ^= hash >> 27;
+    const auto tag = static_cast<std::uint32_t>(hash >> 32);
     for (unsigned n = 0; n < std::min(32u, h_.settings.max_orders); ++n) {
-        auto& r = table_[(hash + n) & mask];
-        if (!r.occupied) return empty ? &r : nullptr;
-        if (r.command.producer == producer && r.command.command_seq == seq) return &r;
+        auto& slot = index_[(hash + n) & mask];
+        if (!slot.id) return {nullptr, &slot, tag};
+        if (slot.tag != tag) continue;
+        auto& r = table_[slot.id - 1];
+        if (r.command.producer == producer && r.command.command_seq == seq) return {&r};
     }
-    return nullptr;
+    return {};
 }
 bool Owner::matches(const Event& e) const noexcept {
     return e.account == h_.settings.account && e.generation == h_.settings.generation && e.epoch == h_.settings.epoch;
@@ -124,8 +128,8 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
         refuse(e, lane, "INVALID_IDENTITY"); return true;
     }
     // Single writer, no deletions. Keep the probe result but claim a free slot only after validation.
-    auto* record = find(e.producer, e.command_seq, true);
-    if (record && record->occupied) {
+    const auto lookup = find(e.producer, e.command_seq);
+    if (auto* record = lookup.match) {
         if (!same_request(record->command, e)) {
             h_.fault.value.fetch_or(integrity, release); refuse(e, lane, "ID_CONFLICT");
         } else m_.ring(replies + lane).push(record->reply);
@@ -141,11 +145,13 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
     if (now >= e.deadline_ns) { refuse(e, lane, "DEADLINE_EXPIRED"); return true; }
     if (now >= lease_) { refuse(e, lane, "AUTH_EXPIRED"); return true; }
     if (!cancel_request && congested(now)) { refuse(e, lane, "DURABILITY_BUDGET"); return true; }
-    if (!record) { refuse(e, lane, "IDENTITY_CAPACITY"); return true; }
+    if (!lookup.vacancy || used_ >= h_.settings.max_orders) {
+        refuse(e, lane, "IDENTITY_CAPACITY"); return true;
+    }
     Record* target = nullptr;
     std::uint64_t amount = 0;
     if (cancel_request) {
-        target = find(e.reference_producer, e.reference_seq, false);
+        target = find(e.reference_producer, e.reference_seq).match;
         if (!target || target->command.kind != Kind::new_order || target->terminal || !target->reply.native_id[0]) {
             refuse(e, lane, "UNKNOWN_NATIVE_ID"); return true;
         }
@@ -160,7 +166,11 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
             refuse(e, lane, "QUOTA_EXHAUSTED"); return true;
         }
     }
-    record->occupied = true; record->command = e;
+    // Append in admission order. Rejects before this point never spend an ID.
+    auto* record = &table_[used_];
+    record->command = e;
+    *lookup.vacancy = {++used_, lookup.tag};
+    if (!cancel_request) recent_[lane][e.command_seq % recent_slots] = record;
     record->remaining = static_cast<std::int64_t>(amount); held_ += amount;
     h_.held.value.store(held_, release);
     e.hold = static_cast<std::int64_t>(amount); e.kind = Kind::intent; publish(e);
@@ -176,7 +186,8 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
         auto enter = trace.clock();
         auto outcome = cancel_request ? sdk_.cancel(record->command, e.native_id) : sdk_.send(record->command);
         auto exit = trace.clock();
-        trace.append(sdk_enter, e.command_seq, enter, 0, 0, static_cast<unsigned>(e.producer));
+        // Reuse the actual dequeue clock. No additional timer on the SDK path.
+        trace.append(sdk_enter, e.command_seq, enter, now, 0, static_cast<unsigned>(e.producer));
         trace.append(sdk_exit, e.command_seq, exit, 0, 0, static_cast<unsigned>(e.producer));
         result = outcome.kind; e.native_id = outcome.native_id; e.vendor_code = outcome.vendor_code; e.reason = outcome.reason;
         if (result != Kind::sdk_accepted && result != Kind::sdk_rejected && result != Kind::unknown) result = Kind::unknown;
@@ -199,7 +210,13 @@ bool Owner::command(unsigned lane, bool cancel_request, std::uint64_t now,
 bool Owner::callback(Ring q, const Event& front) noexcept {
     if (!m_.ring(facts).free()) return false;
     auto raw = front; q.pop_multi();
-    auto* r = find(raw.producer, raw.command_seq, false);
+    Record* r = nullptr;
+    if (raw.producer && raw.producer <= producers) {
+        r = recent_[raw.producer - 1][raw.command_seq % recent_slots];
+        // A delayed or colliding callback still has the full bounded directory.
+        if (!r || r->command.command_seq != raw.command_seq || r->command.producer != raw.producer)
+            r = find(raw.producer, raw.command_seq).match;
+    }
     bool valid = matches(raw) && raw.kind == Kind::callback && raw.sdk_source < callback_seq_.size() &&
         raw.sdk_seq && r && r->command.kind == Kind::new_order && raw.native_id == r->reply.native_id &&
         r->reply.kind != Kind::sdk_rejected && r->reply.kind != Kind::refused &&

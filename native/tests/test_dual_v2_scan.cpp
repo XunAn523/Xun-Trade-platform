@@ -104,6 +104,51 @@ struct Fixture {
     void step() { require(owner.step(0, ScanPolicy::catch_up), "progress"); }
 };
 
+void order_directory() {
+    Settings cfg{};
+    cfg.max_orders = 8;
+    Mapping m("directory_" + std::to_string(monotonic_ns()), true, cfg, false);
+    OfflineSdk sdk;
+    Owner owner(m, sdk, 9);
+    Event e{};
+    e.kind = Kind::grant;
+    e.account = e.generation = e.epoch = e.grant_id = e.grant_seq = 1;
+    e.quota = 100000; e.lease_ns = monotonic_ns() + 60000000000ULL;
+    require(m.ring(controls).push(e) && owner.step(0), "directory grant");
+    e.kind = Kind::new_order; e.price = 100; e.quantity = e.side = 1; e.symbol[0] = 'X';
+    e.deadline_ns = e.lease_ns;
+    auto submit = [&](unsigned lane, unsigned seq) {
+        e.producer = lane + 1; e.command_seq = seq;
+        require(m.ring(commands + lane).push(e) && owner.step(0), "directory order");
+        auto replies_in = m.ring(replies + lane);
+        require(replies_in.front() != nullptr, "directory response");
+        auto reply = *replies_in.front(); replies_in.pop();
+        return reply;
+    };
+    e.price = 0;
+    require(submit(0, 1).kind == Kind::refused, "reject before allocation");
+    e.price = 100;
+    // Force the same recent slot for different sequences on all four lanes.
+    std::array<Event, 8> accepted{};
+    for (unsigned i = 0; i < accepted.size(); ++i) {
+        accepted[i] = submit(i % producers, 64 * (i / producers) + 2);
+        require(accepted[i].kind == Kind::sdk_accepted, "distinct producer identities");
+    }
+    auto full = submit(0, 67);
+    require(full.kind == Kind::refused && std::string(full.reason.data()) == "IDENTITY_CAPACITY",
+            "directory capacity");
+    for (unsigned i = 0; i < accepted.size(); ++i)
+        require(submit(i % producers, 64 * (i / producers) + 2) == accepted[i], "replay at capacity");
+    for (unsigned i = 0; i < accepted.size(); ++i) {
+        auto cb = accepted[accepted.size() - 1 - i];
+        cb.kind = Kind::callback; cb.sdk_seq = i + 1; cb.status = 3;
+        cb.cumulative = 1; cb.executed_value = 100;
+        require(m.ring(callbacks).push_multi(cb) && owner.step(0), "reverse-order fill");
+    }
+    require(m.header().spent.value.load() == 800 && !m.header().held.value.load() &&
+            m.header().sdk_calls.value.load() == 8 && !m.header().fault.value.load(), "directory accounting");
+}
+
 void fairness(ScanPolicy policy) {
     Fixture f;
     for (unsigned seq = 1; seq <= 12; ++seq) f.post((seq - 1) % producers, seq);
@@ -253,6 +298,11 @@ void credit() {
 }
 
 int main() {
+    const std::vector<std::uint64_t> unordered{8, 16, 32, 64, 128, 1, 2, 4};
+    require(efficient_half(unordered, 255, false) == 15 && efficient_half(unordered, 255, true) == 240,
+            "independent physical core halves");
+    require(!efficient_half(unordered, 127, false) && !efficient_half({1, 2}, 255, true) &&
+            !efficient_half({1, 2, 4, 8, 16, 32, 64, 64}, 255, true), "reject restricted pool layouts");
 #ifdef _WIN32
     SIZE_T low{}, high{}, low_after{}, high_after{};
     require(GetProcessWorkingSetSize(GetCurrentProcess(), &low, &high) != 0, "read working set");
@@ -293,6 +343,14 @@ int main() {
                     "driver placement");
         }
     }
+    for (auto role : {Placement::efficient_owner, Placement::efficient_driver}) {
+        auto selected = cpu_pool_mask(role);
+        if (!selected || (original.Mask & selected) != selected) continue;
+        ScopedOwnerPool scope(true, role);
+        GROUP_AFFINITY actual{};
+        require(GetThreadGroupAffinity(GetCurrentThread(), &actual) && actual.Mask == selected,
+                "verify efficiency pool");
+    }
     GROUP_AFFINITY restored{};
     require(GetThreadGroupAffinity(GetCurrentThread(), &restored) && restored.Mask == original.Mask &&
             restored.Group == original.Group, "restore placement");
@@ -320,6 +378,7 @@ int main() {
     try { OwnerPriority both(true, true); }
     catch (const std::invalid_argument&) { conflict = true; }
     require(conflict, "reject ambiguous priority");
+    order_directory();
     fairness(ScanPolicy::single);
     fairness(ScanPolicy::catch_up);
     for (auto action : {Arrival::report, Arrival::cancel, Arrival::fence, Arrival::stop, Arrival::delay, Arrival::lease})

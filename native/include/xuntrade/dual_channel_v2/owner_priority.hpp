@@ -45,7 +45,22 @@ using OwnerPriority = ScopedThreadPriority;
 
 // Keep a choice of physical cores. The lower half of the fast cores remains
 // available to the scheduler without this busy poller. No CPU is reserved.
-enum class Placement { owner, driver };
+enum class Placement { owner, driver, efficient_owner, efficient_driver };
+
+// Use complete physical cores and keep the two hot threads off each other's pool.
+// Unsupported, asymmetric and partially allowed layouts require an explicit fallback.
+inline std::uint64_t efficient_half(std::vector<std::uint64_t> cores, std::uint64_t allowed, bool upper) {
+    if (cores.size() < 8 || cores.size() % 2) return 0;
+    std::sort(cores.begin(), cores.end());
+    std::uint64_t used{}, selected{};
+    for (std::size_t i = 0; i < cores.size(); ++i) {
+        const auto mask = cores[i];
+        if (!mask || (used & mask) || (mask & allowed) != mask) return 0;
+        used |= mask;
+        if ((i >= cores.size() / 2) == upper) selected |= mask;
+    }
+    return selected;
+}
 
 inline std::uint64_t cpu_pool_mask(Placement role) {
 #ifdef _WIN32
@@ -58,7 +73,7 @@ inline std::uint64_t cpu_pool_mask(Placement role) {
     if (!GetLogicalProcessorInformationEx(RelationProcessorCore, reinterpret_cast<Info>(data.data()), &bytes))
         return 0;
     unsigned fastest = 0, slowest = 255;
-    std::vector<std::uint64_t> cores;
+    std::vector<std::uint64_t> cores, efficient;
     for (DWORD offset = 0; offset < bytes;) {
         const auto* info = reinterpret_cast<Info>(data.data() + offset);
         if (!info->Size || info->Size > bytes - offset || info->Relationship != RelationProcessorCore)
@@ -66,18 +81,22 @@ inline std::uint64_t cpu_pool_mask(Placement role) {
         const auto& cpu = info->Processor;
         if (cpu.GroupCount != 1 || cpu.GroupMask[0].Group) return 0;
         const unsigned tier = cpu.EfficiencyClass;
-        slowest = std::min(slowest, tier);
+        if (tier < slowest) { slowest = tier; efficient.clear(); }
+        if (tier == slowest) efficient.push_back(cpu.GroupMask[0].Mask);
         if (tier > fastest) { fastest = tier; cores.clear(); }
         if (tier == fastest) cores.push_back(cpu.GroupMask[0].Mask);
         offset += info->Size;
     }
-    if (fastest == slowest || cores.size() < 4) return 0;
+    if (fastest == slowest) return 0;
+    DWORD_PTR allowed{}, system{};
+    if (!GetProcessAffinityMask(GetCurrentProcess(), &allowed, &system)) return 0;
+    if (role == Placement::efficient_owner || role == Placement::efficient_driver)
+        return efficient_half(efficient, allowed, role == Placement::efficient_owner);
+    if (cores.size() < 4) return 0;
     std::sort(cores.begin(), cores.end());
     std::uint64_t mask{};
     for (auto i = (cores.size() + 1) / 2; i < cores.size(); ++i) mask |= cores[i];
-    DWORD_PTR allowed{}, system{};
-    if (!GetProcessAffinityMask(GetCurrentProcess(), &allowed, &system) || (mask & allowed) != mask)
-        return 0;
+    if ((mask & allowed) != mask) return 0;
     if (role == Placement::driver) {
         // Avoid the owner's SMT siblings and the first fast core. Leave the
         // driver free to migrate between the remaining fast and efficient cores.
@@ -104,12 +123,12 @@ public:
         auto mask = cpu_pool_mask(role);
         GROUP_AFFINITY prior{};
         if (!mask || !GetThreadGroupAffinity(GetCurrentThread(), &prior) || (prior.Mask & mask) != mask)
-            throw std::runtime_error("no compatible EMS performance core pool");
+            throw std::runtime_error("no compatible CPU pool for the selected hot thread");
         saved_ = SetThreadAffinityMask(GetCurrentThread(), static_cast<DWORD_PTR>(mask));
         if (!saved_) throw std::runtime_error("cannot configure EMS thread CPU pool");
 #else
         (void)role;
-        throw std::invalid_argument("EMS performance core pool requires Windows");
+        throw std::invalid_argument("hot thread placement requires Windows");
 #endif
     }
     ~ScopedOwnerPool() {

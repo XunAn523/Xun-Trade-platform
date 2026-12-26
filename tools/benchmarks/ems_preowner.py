@@ -16,6 +16,7 @@ from tools.benchmarks.ems_hot_ab import summarize
 SLOW, FAST = 100_000, 500_000
 COUNT = 10_000
 ONE_MS = 1_000_000
+HUNDRED_US = 100_000
 FIELDS = (
     "to_owner",
     "owner_to_sdk",
@@ -52,18 +53,26 @@ def filename(block, rate, repeat, build):
 def collect(args):
     args.out.mkdir(parents=True, exist_ok=False)
     for block, rate, repeat, build in schedule(args.blocks):
+        if args.fast_only and rate != FAST:
+            continue
         program = args.after if build == "after" else args.before
         flags = ["--catch-up"]
         if (build == "after" and args.above_normal) or (
             build == "before" and args.baseline_above_normal
         ):
             flags.append("--above-normal")
+        if build == "before" and args.baseline_driver_highest:
+            flags.append("--driver-highest")
+        if build == "before" and args.baseline_lock_pages:
+            flags.append("--lock-pages")
         if build == "after" and args.lock_pages:
             flags.append("--lock-pages")
         if build == "before" and args.baseline_highest:
             flags.append("--highest")
         if build == "before" and args.baseline_performance_pool:
             flags.append("--performance-pool")
+        if build == "after" and args.efficiency_pools:
+            flags.append("--efficiency-pools")
         if build == "after" and args.performance_pool:
             flags.append("--performance-pool")
         if build == "after" and args.highest:
@@ -80,11 +89,15 @@ def collect(args):
             )
     setup = {
         "blocks": args.blocks,
+        "fast_only": args.fast_only,
+        "baseline_driver_highest": args.baseline_driver_highest,
+        "baseline_lock_pages": args.baseline_lock_pages,
         "before": args.before.name,
         "after": args.after.name,
         "above_normal": args.above_normal,
         "highest": args.highest,
         "performance_pool": args.performance_pool,
+        "efficiency_pools": args.efficiency_pools,
         "lock_pages": args.lock_pages,
         "baseline_highest": args.baseline_highest,
         "baseline_performance_pool": args.baseline_performance_pool,
@@ -193,16 +206,16 @@ def owner_gap(rows):
     }
 
 
-def latency_gate(values, paths):
+def latency_gate(values, paths, limit_ns=ONE_MS):
     """All stages are required. The planned-to-visible span includes every wait."""
     if "scheduled_to_strategy" not in values:
         return {"status": "unavailable", "reason": "missing planned-to-visible timeline"}
-    counts = {k: sum(t >= ONE_MS for t in v) for k, v in values.items()}
+    counts = {k: sum(t >= limit_ns for t in v) for k, v in values.items()}
     span = values["scheduled_to_strategy"]
     worst = span.index(max(span))
     return {
         "status": "failed" if any(counts.values()) else "passed",
-        "exclusive_limit_ns": ONE_MS,
+        "exclusive_limit_ns": limit_ns,
         "at_or_above_limit": counts,
         "orders_at_or_above_limit": counts["scheduled_to_strategy"],
         "slowest": {
@@ -218,6 +231,14 @@ def require_sub_ms(result):
         gate = group["after"]["latency_gate"]
         if gate["status"] != "passed":
             raise SystemExit(f"{cohort}: candidate must stay below 1 ms, see summary.json ({gate['status']})")
+
+
+def require_under_100us(result):
+    for name, group in result["cohorts"].items():
+        gate = group["after"]["gate_100us"]
+        if gate["status"] != "passed":
+            raise SystemExit(f"{name}: expected <100 us, violations: "
+                             f"{gate.get('orders_at_or_above_limit', 'missing timeline')}, see summary.json")
 
 
 def analyze(paths, rate):
@@ -264,6 +285,7 @@ def analyze(paths, rate):
         "process_faults": {"measured_runs": len(faults), "total": sum(faults) if faults else None,
                            "max_per_run": max(faults, default=None)},
         "latency_gate": latency_gate(values, paths),
+        "gate_100us": latency_gate(values, paths, HUNDRED_US),
         "command_p999_per_run_median": statistics.median(
             summarize(values["command"][i : i + COUNT])["p999"]
             for i in range(0, len(values["command"]), COUNT)
@@ -318,13 +340,15 @@ def analyze(paths, rate):
     return result
 
 
-def compare(root: Path, blocks: int):
+def compare(root: Path, blocks: int, fast_only=False):
     result = {"unit": "ns", "blocks": blocks, "cohorts": {}}
     for name, rate, repeats in (
         ("100k", SLOW, 1),
         ("500k_equal_count", FAST, 1),
         ("500k_equal_time", FAST, 5),
     ):
+        if fast_only and (rate != FAST or repeats == 1):
+            continue
         group = {}
         for build in ("before", "after"):
             files = [
@@ -332,6 +356,8 @@ def compare(root: Path, blocks: int):
             ]
             data = analyze(files, rate)
             group[build] = data
+            gate = data["gate_100us"]
+            print(name, build, ">=100us", gate.get("at_or_above_limit", "missing timeline"), flush=True)
             print(name, build, "ns: mean p50 p99 p999 max over10us over100us", flush=True)
             for k in (
                 "to_owner",
@@ -382,6 +408,7 @@ def main():
     policy = parser.add_mutually_exclusive_group()
     policy.add_argument("--above-normal", action="store_true")
     policy.add_argument("--highest", action="store_true", help="Windows owner only, non-realtime")
+    parser.add_argument("--efficiency-pools", action="store_true")
     parser.add_argument("--performance-pool", action="store_true")
     baseline = parser.add_mutually_exclusive_group()
     baseline.add_argument("--baseline-above-normal", action="store_true")
@@ -392,13 +419,21 @@ def main():
     driver = parser.add_mutually_exclusive_group()
     driver.add_argument("--driver-above-normal", action="store_true")
     driver.add_argument("--driver-highest", action="store_true")
+    parser.add_argument("--baseline-driver-highest", action="store_true")
+    parser.add_argument("--baseline-lock-pages", action="store_true")
+    parser.add_argument("--fast-only", action="store_true", help="Run five matched 500k/s trials per block")
+    parser.add_argument("--require-under-100us", action="store_true", help="Strict per-order limit including schedule")
     parser.add_argument("--require-sub-ms", action="store_true",
                         help="Fail after saving the report if any candidate span reaches 1 ms")
     args = parser.parse_args()
+    if args.efficiency_pools and (args.performance_pool or args.driver_pool):
+        parser.error("conflicting CPU pools")
     if args.blocks < 1:
         parser.error("blocks must be positive")
     collect(args)
-    result = compare(args.out, args.blocks)
+    result = compare(args.out, args.blocks, args.fast_only)
+    if args.require_under_100us:
+        require_under_100us(result)
     if args.require_sub_ms:
         require_sub_ms(result)
 
